@@ -28,6 +28,8 @@ def test_screening(tmp_path):
     assert report.feasible_count == 4
     assert any(c.point == (1., 1.) for c in report.front)
     assert report.sha256 == screen_multivariate(data, split, constraints, targets, axes).sha256
-    blocked = screen_multivariate(data, split, constraints, (Target("y", "maximize", 0.01),),
-                                  axes)
-    assert blocked.front == report.front
+    path.write_text("\n".join(rows[:-1] + ["b1,b,bs1,1,1,50"]), encoding="utf-8")
+    changed = load_csv(path, ("x", "z", "y"))
+    changed_split = BatchSplit(changed.ref, split.train_ids, split.test_ids, 0)
+    blocked = screen_multivariate(changed, changed_split, constraints, targets, axes)
+    assert blocked.blockers and not blocked.front and blocked.evaluated == 0
