@@ -8,6 +8,15 @@ from ingot_core.artifacts import canonical_json, digest
 MAX_BYTES = 20_000_000
 
 
+def _unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate evidence JSON key")
+        result[key] = value
+    return result
+
+
 def store(root: Path, body: dict) -> str:
     checksum = digest(body)
     raw = canonical_json({"body": body, "sha256": checksum})
@@ -30,7 +39,7 @@ def load(root: Path, checksum: str) -> dict:
         raw = stream.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise ValueError("Evidence too large")
-    artifact = json.loads(raw)
+    artifact = json.loads(raw, object_pairs_hook=_unique_pairs)
     if (not isinstance(artifact, dict) or set(artifact) != {"body", "sha256"}
             or artifact["sha256"] != checksum or digest(artifact["body"]) != checksum
             or not isinstance(artifact["body"], dict)):
@@ -49,7 +58,8 @@ def verify_round(root: Path, checksum: str) -> dict:
     )}
     p, r, f = items["proposal"], items["review"], items["feedback"]
     before, after = items["before"], items["after"]
-    if (p["inputs"]["screening"] != manifest["screening"]
+    if (len(after["rounds"]) != len(before["rounds"]) + 1
+            or p["inputs"]["screening"] != manifest["screening"]
             or p["inputs"]["schema_sha256"] != manifest["measurement_schema"]
             or r["inputs"]["proposal"] != manifest["proposal"]
             or f["inputs"]["proposal"] != manifest["proposal"]
@@ -59,6 +69,8 @@ def verify_round(root: Path, checksum: str) -> dict:
             or after["protocol_sha256"] != manifest["protocol"]
             or after["rounds"][:-1] != before["rounds"]):
         raise ValueError("Evidence linkage mismatch")
+    if "dataset_sha256" in p["inputs"] and p["inputs"]["dataset_sha256"] != before["dataset"]["ref"]["sha256"]:
+        raise ValueError("Proposal dataset mismatch")
     last = after["rounds"][-1]
     for key in ("proposal", "feedback", "batch_id", "sample_id"):
         if last[key] != manifest[key]:
