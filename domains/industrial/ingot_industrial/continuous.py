@@ -2,6 +2,7 @@
 from dataclasses import asdict, dataclass, replace
 import math
 from pathlib import Path
+from typing import overload
 
 from ingot_core import DatasetRef
 from ingot_core.artifacts import digest
@@ -15,7 +16,7 @@ from .multivariate_protocol import MultivariateProtocol
 from .multivariate_screening import MultivariateScreening
 from . import multivariate_experiment
 from .splitting import BatchSplit, validate_split
-from .workflow import ScreeningReport, screen
+from .workflow import ScreeningReport
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +64,14 @@ def freeze_protocol(state: ResearchState, protocol: ResearchProtocol | Multivari
     if state.status != "ready" or state.rounds or state.protocol_sha256 is not None:
         raise ValueError("Protocol can only be frozen once at campaign start")
     return replace(state, protocol_sha256=protocol.sha256)
+
+
+@overload
+def screen_frozen(state: ResearchState, protocol: ResearchProtocol) -> ScreeningReport: ...
+
+
+@overload
+def screen_frozen(state: ResearchState, protocol: MultivariateProtocol) -> MultivariateScreening: ...
 
 
 def screen_frozen(state: ResearchState, protocol: ResearchProtocol | MultivariateProtocol) -> ScreeningReport | MultivariateScreening:
