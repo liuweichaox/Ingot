@@ -145,6 +145,18 @@ def incorporate(
         store(evidence_root, asdict(updated))
         if state.protocol_sha256 is not None:
             store(evidence_root, asdict(declared))
+        store(evidence_root, {
+            "schema": "industrial-round-evidence/1",
+            "before": state.sha256, "after": updated.sha256,
+            "proposal": proposal["sha256"], "review": approval["sha256"],
+            "feedback": feedback["sha256"], "screening": report.sha256,
+            "measurement_schema": store(evidence_root, asdict(schema)),
+            "measurements": store(evidence_root, {"records": measurements}),
+            "candidate_index": index, "procedure": protocol,
+            "reviewer": reviewer, "source": source,
+            "batch_id": batch_id, "sample_id": sample_id,
+            "protocol": state.protocol_sha256,
+        })
     return updated
 
 
