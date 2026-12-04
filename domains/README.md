@@ -16,3 +16,5 @@ Status: initial industrial dataset, batch holdout and descriptive within-batch a
 - `physics/`
 
 The industrial extension also provides training-only linear regression and per-held-out-batch error metrics against a training-mean baseline. This is descriptive historical evaluation, not prospective acceptance.
+
+Industrial feasibility checks support named parameters with declared units, inclusive bounds, linear joint limits, fixed and reference-change costs, and a budget. Coefficients must be supplied in compatible units by domain experts. Feasibility is not safety certification or experiment approval.
