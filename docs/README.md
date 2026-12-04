@@ -4,9 +4,9 @@
 
 Maintain bilingual design, decisions and implementation status.
 
-Status: design only, not implemented.
+Status: initial research engine implementation exists; full stage acceptance remains pending.
 
-## Planned capabilities
+## Documentation directories
 
 - `architecture/`
 - `science/`
