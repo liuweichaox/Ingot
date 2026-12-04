@@ -13,7 +13,7 @@ from ingot_industrial.evidence import store, verify_round
 from ingot_industrial.experiment import propose, review
 from ingot_industrial.persistence import load, save
 from ingot_industrial.protocol import ResearchProtocol
-from ingot_industrial.replay import replay_round
+from ingot_industrial.replay import replay_history, replay_round
 from ingot_industrial.splitting import split_batches
 from ingot_industrial.workflow import Target, screen
 
@@ -86,12 +86,15 @@ def main(argv):
     p.add_argument("--decision", choices=("accepted_for_manual_reviewed_work", "rejected"), required=True)
     p.add_argument("--rationale", required=True)
     p = command("renew", ("state", "input", "output"))
+    p.add_argument("--evidence-dir", type=Path)
     p.add_argument("--source-kind", choices=("synthetic", "measured_attestation"), required=True)
     command("status", ("state",))
     p = command("verify", ("evidence-dir",))
     p.add_argument("--manifest", required=True)
     p = command("replay", ("evidence-dir",))
     p.add_argument("--manifest", required=True)
+    p = command("replay-history", ("evidence-dir", "state"))
+    p.add_argument("--manifest", action="append", required=True)
     args = parser.parse_args(argv)
     try:
         if args.action == "init":
@@ -99,6 +102,8 @@ def main(argv):
             state = start(dataset, split_batches(dataset, test_fraction=args.test_fraction,
                           seed=args.seed), args.budget, args.max_rounds, args.source_kind)
             save(state, args.output)
+        elif args.action == "replay-history":
+            print(canonical_json(replay_history(args.evidence_dir, tuple(args.manifest), load(args.state))).decode())
         elif args.action == "replay":
             print(canonical_json(replay_round(args.evidence_dir, args.manifest)).decode())
         elif args.action == "verify":
@@ -121,7 +126,7 @@ def main(argv):
                 save(frozen, args.output)
             elif args.action == "renew":
                 fresh = load_csv(args.input, state.dataset.columns)
-                save(renew_holdout(state, fresh, args.source_kind), args.output)
+                save(renew_holdout(state, fresh, args.source_kind, evidence_root=args.evidence_dir), args.output)
             else:
                 schema = read_schema(args.schema) if args.schema else None
                 report = _report(state, read(args.spec), schema, args.protocol)
