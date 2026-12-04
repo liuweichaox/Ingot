@@ -98,6 +98,11 @@ jobs:
           ingot design --schema examples/industrial/schema.json --spec examples/industrial/experiment_spec.json --output experiment.json
           ingot verify experiment.json
           python -c "import json; r=json.load(open('experiment.json'))['body']['result']; assert r['required_runs']==12 and r['status']=='requires_review' and not r['execution_authorized']"
+      - name: Select information-ranked experimental candidates
+        run: |
+          ingot active --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --spec examples/industrial/active_spec.json --output active.json
+          ingot verify active.json
+          python -c "import json; r=json.load(open('active.json'))['body']['result']; assert len(r['selected'])==2 and r['spent']<=20 and r['logdet_gain']>0 and not r['execution_authorized']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -117,3 +122,4 @@ jobs:
             tools.json
             benchmark.json
             experiment.json
+            active.json
