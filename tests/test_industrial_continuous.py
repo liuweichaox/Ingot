@@ -1,3 +1,4 @@
+from dataclasses import replace
 import pytest
 
 from ingot_data.table import Schema, Variable
@@ -31,6 +32,15 @@ def test_append_preserves_holdout(tmp_path):
     def update(s, m, batch="c"):
         return incorporate(s, report, schema, 1, "protocol", approval,
                            [m], "r", "test", batch, "new-sample")
+    forged = replace(report, blockers=("fabricated",))
+    with pytest.raises(ValueError, match="does not reproduce"):
+        incorporate(state, forged, schema, 1, "protocol", approval,
+                    [measurement], "r", "test", "c", "new-sample")
+    bounded = Schema("id", (Variable("x", "1", maximum=2),
+                           Variable("y", "1", "response")))
+    with pytest.raises(ValueError, match="Historical measurement"):
+        incorporate(state, report, bounded, 1, "protocol", approval,
+                    [measurement], "r", "test", "c", "new-sample")
     updated = update(state, measurement)
     assert updated.status == "requires_fresh_holdout"
     assert updated.dataset.ref != data.ref
