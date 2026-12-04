@@ -1,0 +1,12 @@
+[
+  {
+    "run_id": "run-0001",
+    "point": {
+      "x": 3
+    },
+    "status": "completed",
+    "response": 5,
+    "actual_cost": 3,
+    "note": "Synthetic fixture, not measured evidence"
+  }
+]
