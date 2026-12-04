@@ -62,6 +62,18 @@ def picture(page, kind, zh=False, cls="diagram"):
         light, dark = stem+".svg", stem+".dark.svg"
         alt = ("Ingot 科研图示" if zh else "Ingot scientific diagram")
     return f'<picture class="{cls}"><source media="(prefers-color-scheme: dark)" srcset="{rel(page,dark)}"><img src="{rel(page,light)}" alt="{alt}"></picture>'
+\ndef atlas_picture(page, name, zh=True):
+    labels = {
+      'research-loop': ('自主科研闭环', 'Autonomous Research Loop'),
+      'capability-map': ('AI Scientist 能力图谱', 'AI Scientist Capability Map'),
+      'evidence-graph': ('科学证据关系图', 'Scientific Evidence Graph'),
+      'compute-landscape': ('科学计算能力地图', 'Scientific Computing Landscape'),
+      'domain-ecosystem': ('跨学科领域扩展', 'Cross-domain Ecosystem'),
+      'scientific-objects': ('统一科学对象模型', 'Scientific Object Model'),
+      'trust-boundaries': ('可信性与安全边界', 'Trust and Safety Boundaries')
+    }
+    alt = labels[name][0 if zh else 1]
+    return f'<img class="atlas-art" src="{rel(page, f\'assets/diagrams/atlas-{name}.svg\')}" alt="{escape(alt)}" loading="lazy" decoding="async">'
 
 def link(page,target,label,cls=""):
     href = target if target.startswith("https://") else rel(page,target)
@@ -128,6 +140,7 @@ def landing(zh):
   <div class="architecture-visual">{picture(page, "architecture", zh, "architecture-plate")}</div>
   <div class="architecture-link">{link(page, docs+"architecture/index.html", "查看系统架构 ↗" if zh else "EXPLORE THE ARCHITECTURE ↗", "text-link")}</div>
 </section>
+<section class="atlas-section" id="architecture-atlas"><div class="section-heading"><div><span class="section-no">04 — THE ARCHITECTURE ATLAS</span><h2>{"不止一张架构图。<em>一整套科学系统图谱。</em>" if zh else "More than a diagram.<br><em>A complete scientific atlas.</em>"}</h2></div><p>{"从研究闭环、能力协作到证据溯源、计算体系与安全边界。每张图解释一个真实的系统问题，而不是装饰。" if zh else "From research loops and capability collaboration to evidence lineage, computation and safety boundaries. Each diagram explains a real system concern — not just decoration."}</p></div><div class="atlas-grid"><figure class="atlas-card"><div class="atlas-card-head"><span>FIG. 01</span><span>INGOT / ATLAS</span></div>{atlas_picture(page, "research-loop", zh)}<figcaption><strong>{"自主科研闭环" if zh else "Autonomous Research Loop"}</strong><span>{"研究状态、反馈和可证伪路径" if zh else "Research state, feedback and falsifiable paths"}</span></figcaption></figure><figure class="atlas-card"><div class="atlas-card-head"><span>FIG. 02</span><span>INGOT / ATLAS</span></div>{atlas_picture(page, "capability-map", zh)}<figcaption><strong>{"AI Scientist 能力图谱" if zh else "AI Scientist Capability Map"}</strong><span>{"智能技术与科研职责的边界" if zh else "Boundaries between AI and scientific roles"}</span></figcaption></figure><figure class="atlas-card"><div class="atlas-card-head"><span>FIG. 03</span><span>INGOT / ATLAS</span></div>{atlas_picture(page, "evidence-graph", zh)}<figcaption><strong>{"科学证据关系图" if zh else "Scientific Evidence Graph"}</strong><span>{"从问题到发现的完整证据链" if zh else "Evidence lineage from question to finding"}</span></figcaption></figure><figure class="atlas-card"><div class="atlas-card-head"><span>FIG. 04</span><span>INGOT / ATLAS</span></div>{atlas_picture(page, "compute-landscape", zh)}<figcaption><strong>{"科学计算能力地图" if zh else "Scientific Computing Landscape"}</strong><span>{"可组合、可替换的计算方法" if zh else "Composable and replaceable methods"}</span></figcaption></figure><figure class="atlas-card"><div class="atlas-card-head"><span>FIG. 05</span><span>INGOT / ATLAS</span></div>{atlas_picture(page, "domain-ecosystem", zh)}<figcaption><strong>{"跨学科领域扩展" if zh else "Cross-domain Ecosystem"}</strong><span>{"通用内核与领域专业知识解耦" if zh else "Domain expertise separated from the core"}</span></figcaption></figure><figure class="atlas-card"><div class="atlas-card-head"><span>FIG. 06</span><span>INGOT / ATLAS</span></div>{atlas_picture(page, "scientific-objects", zh)}<figcaption><strong>{"统一科学对象模型" if zh else "Scientific Object Model"}</strong><span>{"跨模块共享的科学语义" if zh else "Shared scientific semantics across subsystems"}</span></figcaption></figure><figure class="atlas-card"><div class="atlas-card-head"><span>FIG. 07</span><span>INGOT / ATLAS</span></div>{atlas_picture(page, "trust-boundaries", zh)}<figcaption><strong>{"可信性与安全边界" if zh else "Trust & Safety Boundaries"}</strong><span>{"权限、审批、复现与安全控制" if zh else "Permissions, approvals, reproducibility and safety"}</span></figcaption></figure></div></section>
 <section class="principle-section">
   <span class="section-no">03 — THE STANDARD</span>
   <div class="principle-quote">{"科学结论，必须经得起证据的追问。" if zh else "A scientific claim must survive the scrutiny of evidence."}</div>
