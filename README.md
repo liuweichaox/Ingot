@@ -7,171 +7,171 @@
     </picture>
   </a>
   <h1>Ingot</h1>
-  <p><strong>Open-source Scientific Discovery Engine</strong></p>
-  <p>From experimental data to scientific discovery and solutions.</p>
-  <p><a href="https://liuweichaox.github.io/Ingot/">Website</a> · <a href="https://liuweichaox.github.io/Ingot/docs/">Docs</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="docs/roadmap.md">Roadmap</a> · <a href="https://github.com/liuweichaox/Ingot/issues">Issues</a></p>
+  <p><strong>开源科学发现引擎</strong></p>
+  <p>从实验数据，到科学发现与问题解决。</p>
+  <p><a href="https://liuweichaox.github.io/Ingot/">官网</a> · <a href="https://liuweichaox.github.io/Ingot/docs/">文档站</a> · <a href="README.en.md">English</a> · <a href="ARCHITECTURE.zh-CN.md">架构文档</a> · <a href="docs/roadmap.zh-CN.md">研发路线</a> · <a href="https://github.com/liuweichaox/Ingot/issues">问题与建议</a></p>
   <p>
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/liuweichaox/Ingot?style=flat-square"></a>
-    <a href="docs/roadmap.md"><img alt="Development stage: architecture" src="https://img.shields.io/badge/stage-architecture-D99A28?style=flat-square"></a>
+    <a href="docs/roadmap.zh-CN.md"><img alt="Development stage: architecture" src="https://img.shields.io/badge/stage-architecture-D99A28?style=flat-square"></a>
   </p>
-  <p><strong>Science First · AI Native · Evidence Driven</strong></p>
+  <p><strong>科学优先 · AI 原生 · 证据驱动</strong></p>
 </div>
 
 > [!NOTE]
-> Ingot is at the architecture baseline stage. The research capabilities below are design goals; no runnable research engine, release or experimental validation results are available yet.
+> 当前处于架构基线阶段。以下科研能力为设计目标，尚无可运行的科研引擎、发布版本或实验验证结果。
 
 <details>
-<summary>Contents</summary>
+<summary>目录</summary>
 <ul>
-  <li><a href="#project-overview">Project overview</a></li>
-  <li><a href="#research-capabilities">Research capabilities</a></li>
-  <li><a href="#system-architecture">System architecture</a></li>
-  <li><a href="#scientific-workflow">Scientific workflow</a></li>
-  <li><a href="#technology-direction">Technology direction</a></li>
-  <li><a href="#getting-started">Getting started</a></li>
-  <li><a href="#development-roadmap">Development roadmap</a></li>
-  <li><a href="#contributing">Contributing</a></li>
-  <li><a href="#license-and-contact">License and contact</a></li>
+  <li><a href="#项目概览">项目概览</a></li>
+  <li><a href="#科研能力">科研能力</a></li>
+  <li><a href="#系统架构">系统架构</a></li>
+  <li><a href="#科研工作流">科研工作流</a></li>
+  <li><a href="#技术路线">技术路线</a></li>
+  <li><a href="#开始使用">开始使用</a></li>
+  <li><a href="#研发路线图">研发路线图</a></li>
+  <li><a href="#参与贡献">参与贡献</a></li>
+  <li><a href="#许可证与联系">许可证与联系</a></li>
 </ul>
 </details>
 
-## Project overview
+## 项目概览
 
-Ingot is a greenfield AI for Science research system that brings scientific computing, artificial intelligence, experimental data and domain knowledge together to solve complex research problems and enable verifiable discoveries. Its initial focus is small-sample, expensive, multivariate industrial experiments, without restricting the scientific core to one industry.
+Ingot 是一个从零设计的 AI for Science 研究系统，旨在将科学计算、人工智能、实验数据与领域知识结合，解决复杂科研问题并推动可验证的科学发现。首个应用场景是小样本、高成本、多变量工业实验研发，但科学内核不限定行业。
 
-It is not a replacement for industrial databases, MES, SCADA or LIMS, nor a general-purpose chatbot. Its focus is scientific research and evidence-driven problem solving.
+目标不是替代工业数据库、MES、SCADA 或 LIMS，也不是构建通用聊天机器人；Ingot 专注科学研究和证据驱动的问题求解。
 
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
 ---
 
-## Research capabilities
+## 科研能力
 
-| Planned capability | Research value |
+| 目标能力 | 研究价值 |
 | --- | --- |
-| Scientific data analysis | Identify quality issues, anomalies and candidate patterns |
-| Scientific computing | Select appropriate statistical, ML, simulation and optimization methods |
-| Scientific reasoning | Combine knowledge and evidence to formulate competing testable hypotheses |
-| Autonomous problem solving | Assess candidate solutions within objectives, cost and safety constraints |
-| Scientific discovery | Seek counterevidence and test causal and mechanistic hypotheses |
-| Experimental feedback | Design discriminating experiments and revise findings using verified feedback |
+| 科学数据分析 | 识别数据质量问题、异常与候选规律 |
+| 科学计算 | 按适用条件选择统计、机器学习、仿真与优化方法 |
+| 科学推理 | 结合知识与证据形成可检验的竞争性假设 |
+| 自主问题求解 | 在目标、成本与安全约束下评估候选方案 |
+| 科学发现 | 寻找反证、检验因果与机制假设 |
+| 实验闭环 | 设计区分性实验，并依据经核实的反馈更新判断 |
 
-Target domains: industrial R&D, biology, biomanufacturing, chemistry, materials science and physics. Each domain requires independent validation.
+目标领域：工业研发、生物学、生物制造、化学、材料科学与物理学。各领域能力须经独立验证。
 
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
 ---
 
-## System architecture
+## 系统架构
 
-Eight core subsystems live at repository root, organized by stable scientific responsibilities rather than specific AI frameworks.
+八大核心子系统直接位于仓库根目录，按稳定科研职责划分，不按特定 AI 框架划分。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture.en.dark.svg">
-  <img src="assets/diagrams/architecture.en.svg" alt="Ingot logical architecture" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture.zh-CN.dark.svg">
+  <img src="assets/diagrams/architecture.zh-CN.svg" alt="Ingot 逻辑架构" width="100%">
 </picture>
 
-| Subsystem | Responsibility |
+| 核心模块 | 职责 |
 | --- | --- |
-| [`core/`](core/README.md) | Shared scientific contracts and capability interfaces |
-| [`data/`](data/README.md) | Experimental datasets, quality and provenance |
-| [`compute/`](compute/README.md) | Mathematics, statistics, ML, DL, RL, causal inference and optimization |
-| [`knowledge/`](knowledge/README.md) | Literature, reviewed claims and evidence |
-| [`intelligence/`](intelligence/README.md) | Model-neutral reasoning, agents and tools |
-| [`discovery/`](discovery/README.md) | Hypotheses, falsification, validation and solutions |
-| [`scientist/`](scientist/README.md) | Research strategy, problem solving and feedback |
-| [`runtime/`](runtime/README.md) | Execution, isolation, scheduling and resources |
+| [`core/`](core/README.zh-CN.md) | 共享科学契约与能力接口 |
+| [`data/`](data/README.zh-CN.md) | 实验数据集、质量与溯源 |
+| [`compute/`](compute/README.zh-CN.md) | 数学、统计、机器学习、深度学习、强化学习、因果推断与优化 |
+| [`knowledge/`](knowledge/README.zh-CN.md) | 文献、经复核的知识声明与证据 |
+| [`intelligence/`](intelligence/README.zh-CN.md) | 模型无关的推理、智能体与工具 |
+| [`discovery/`](discovery/README.zh-CN.md) | 假设、证伪、验证与解决方案 |
+| [`scientist/`](scientist/README.zh-CN.md) | 研究策略、问题求解与反馈 |
+| [`runtime/`](runtime/README.zh-CN.md) | 执行、隔离、调度与资源管理 |
 
-Domain extensions, external adapters, infrastructure and application entry points live in [domains/](domains/README.md), [integrations/](integrations/README.md), [infrastructure/](infrastructure/README.md), [apps/](apps/README.md).
+领域扩展、外部适配、基础设施和应用入口分别位于 [domains/](domains/README.zh-CN.md), [integrations/](integrations/README.zh-CN.md), [infrastructure/](infrastructure/README.zh-CN.md), [apps/](apps/README.zh-CN.md)。
 
-Extensibility relies on versioned scientific contracts, capability registration, plugin interfaces and independent validation. Compute is independent of LLMs and databases; runtime does not determine scientific truth.
+扩展依赖版本化科学契约、能力注册、插件接口与独立验证。计算不依赖大模型或数据库；运行时不判断科学真伪。
 
-**[Full architecture and repository layout](ARCHITECTURE.md)**
+**[完整架构与目录设计](ARCHITECTURE.zh-CN.md)**
 
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
 ---
 
-## Scientific workflow
+## 科研工作流
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/workflow.en.dark.svg">
-  <img src="assets/diagrams/workflow.en.svg" alt="Ingot research workflow" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/workflow.zh-CN.dark.svg">
+  <img src="assets/diagrams/workflow.zh-CN.svg" alt="Ingot 科研闭环" width="100%">
 </picture>
 
-Each research run should record data versions, methods, parameters, assumptions, uncertainty and provenance. Association is not causation, and LLM output is not scientific evidence. Rejected hypotheses, inconclusive outcomes and termination are valid; discoveries are not guaranteed and equipment is not controlled autonomously.
+每次研究应记录数据版本、方法、参数、假设、不确定性与证据来源。相关性不等于因果，大模型输出不等于科学证据。允许否定假设、证据不足与终止研究；不承诺必然发现新知识，也不自主控制设备。
 
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
 ---
 
-## Technology direction
+## 技术路线
 
-The following are candidates from the architecture, not installed or integrated dependencies.
+以下为架构文档中的候选技术，并非已经安装或集成的依赖。
 
-| Area | Technology candidates |
+| 方向 | 候选技术 |
 | --- | --- |
-| Scientific computing | Python, NumPy, SciPy, Polars, Arrow |
-| ML and uncertainty | scikit-learn, PyTorch, PyMC |
-| Experiment optimization and causality | BoTorch, DoWhy, EconML, PySR |
-| Application layer | FastAPI, React, TypeScript |
-| Storage and deployment | PostgreSQL, S3-compatible storage, Docker Compose |
+| 科学计算 | Python, NumPy, SciPy, Polars, Arrow |
+| 机器学习与不确定性 | scikit-learn, PyTorch, PyMC |
+| 实验优化与因果 | BoTorch, DoWhy, EconML, PySR |
+| 应用层 | FastAPI, React, TypeScript |
+| 存储与部署 | PostgreSQL, S3-compatible storage, Docker Compose |
 
-Dependencies will be introduced according to research needs, with license, compatibility and performance checks; complex infrastructure is deferred.
+依赖按科研需求逐步引入，并评估许可证、兼容性及性能；不提前部署复杂基础设施。
 
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
 ---
 
-## Getting started
+## 开始使用
 
-The source tree and design documents are available for review. Installation, execution and demo commands are not yet available. Git is required to clone the repository.
+当前可获取源码与设计文档，暂不提供安装、运行或演示命令。需要 Git 以克隆仓库。
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
 ```
 
-Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md) and [Engineering rules](AGENTS.md).
+建议首先阅读 [架构](ARCHITECTURE.zh-CN.md), [文档索引](docs/README.zh-CN.md) 与 [工程规范](AGENTS.md)。
 
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
 ---
 
-## Development roadmap
+## 研发路线图
 
-| Milestone | Planned deliverable |
+| 阶段 | 计划交付 |
 | --- | --- |
-| V0.1 | Trusted data and reproducible baseline analysis |
-| V0.2 | Hypothesis testing, falsification and solution assessment |
-| V0.3 | Budgeted autonomous research and recoverable execution |
-| V0.4 | Experiment design, approval and verified feedback |
-| V0.5 | Industrial pilot and domain extensions |
-| V1.0 | Independent scientific, security and deployment acceptance |
+| V0.1 | 可信数据与可复现基线分析 |
+| V0.2 | 假设检验、证伪与方案评估 |
+| V0.3 | 有预算约束的自主研究与可恢复执行 |
+| V0.4 | 实验设计、审批与经核实的反馈 |
+| V0.5 | 工业试点与领域扩展 |
+| V1.0 | 独立科学评估、安全与部署验收 |
 
-All milestones await implementation and acceptance. See the [research roadmap](docs/roadmap.md).
+全部阶段尚待实现与验收。详见 [完整研发路线图](docs/roadmap.zh-CN.md)。
 
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
-
----
-
-## Contributing
-
-Contributions are welcome in scientific methods, reproducible computation, domain knowledge, validation and software architecture. Follow [AGENTS.md](AGENTS.md) and keep bilingual documentation consistent, distinguishing plans from implementation.
-
-Discuss substantial changes in [Issues](https://github.com/liuweichaox/Ingot/issues) before creating a branch in your fork and submitting a [Pull Request](https://github.com/liuweichaox/Ingot/pulls). Include validation methods, data provenance and known limitations; do not commit confidential experimental data or secrets.
-
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
 ---
 
-## License and contact
+## 参与贡献
 
-The project aims to be open source, but no formal repository license has been selected or published yet. Public visibility does not grant permission to copy, modify or distribute; obtain authorization or wait for the formal license.
+欢迎围绕科学方法、可复现计算、领域知识、验证方法及软件架构提出建议。贡献应遵循 [AGENTS.md](AGENTS.md)，保持双语文档一致，区分规划与实际实现。
 
-Project discussion and contact: [GitHub Issues](https://github.com/liuweichaox/Ingot/issues) · [GitHub](https://github.com/liuweichaox/Ingot).
+建议先在 [Issues](https://github.com/liuweichaox/Ingot/issues) 中讨论重大变更，再从自己的 fork 创建分支并提交 [Pull Request](https://github.com/liuweichaox/Ingot/pulls)。 请附验证方法、数据来源和已知限制；不要提交机密实验数据或密钥。
+
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
+
+---
+
+## 许可证与联系
+
+项目以开源为目标，但目前仓库尚未正式选定并发布许可证。公开可见不等于获得复制、修改或分发授权；请等待正式许可或取得权利人授权。
+
+项目讨论与联系渠道: [GitHub Issues](https://github.com/liuweichaox/Ingot/issues) · [GitHub](https://github.com/liuweichaox/Ingot).
 
 
-<p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+<p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
