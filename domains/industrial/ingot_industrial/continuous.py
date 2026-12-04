@@ -95,8 +95,6 @@ def incorporate(
     if not report.validation or any(v.split != state.split for v in report.validation):
         raise ValueError("Screening split mismatch")
     multi = isinstance(report, MultivariateScreening)
-    if multi and evidence_root is not None:
-        raise ValueError("Multivariate evidence replay not yet supported")
     declared = (MultivariateProtocol(report.constraints, report.targets, report.axes, schema.digest, protocol)
                 if isinstance(report, MultivariateScreening) else
                 ResearchProtocol(report.constraints, report.targets, report.axis, schema.digest, protocol))
