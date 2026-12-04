@@ -169,8 +169,8 @@ def validate():
 
 def origin(value):
     u = urlsplit(value)
-    if u.scheme != "https" or not u.hostname or u.username or u.password or u.query or u.fragment or u.path not in ("", "/"):
-        raise argparse.ArgumentTypeError("Expected an HTTPS origin without path, credentials or query")
+    if u.scheme != "https" or not u.hostname or u.username or u.password or u.query or u.fragment:
+        raise argparse.ArgumentTypeError("Expected an HTTPS URL without credentials, query or fragment")
     return value.rstrip("/") + "/"
 
 def main():
