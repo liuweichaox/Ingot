@@ -4,13 +4,18 @@ from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import os
+import argparse
 import re
 import shutil
 import xml.etree.ElementTree as ET
 import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "website" / "dist"
+DIST = ROOT / "website" / "dist"
+OUT = DIST / "pages"
+TARGET = "combined"
+HOME_URL = "https://ingotstack.com/"
+DOCS_URL = "https://docs.ingotstack.com/"
 REPO = "https://github.com/liuweichaox/Ingot"
 MODULES = ("core","data","compute","knowledge","intelligence","discovery","scientist","runtime","domains","integrations","infrastructure","apps","tests","benchmarks","examples","deploy","scripts")
 LABELS = {
@@ -28,8 +33,23 @@ for zh in (False, True):
 PAGES["AGENTS.md"]="docs/engineering/index.html"
 PAGES["docs/adr/0001-root-monorepo.md"]="docs/adr/root-monorepo/index.html"
 
+def is_docs(page):
+    return page.startswith("docs/")
+
+def physical(page):
+    return page.removeprefix("docs/") if TARGET == "docs" else page
+
+def public_path(page):
+    return page.removesuffix("index.html")
+
 def rel(page, target):
-    return os.path.relpath(target, str(Path(page).parent)).replace(os.sep,"/")
+    asset = target.startswith("assets/") or target == "styles.css"
+    if not asset and TARGET != "combined" and is_docs(page) != is_docs(target):
+        if is_docs(target):
+            return DOCS_URL + public_path(target.removeprefix("docs/"))
+        return HOME_URL + public_path(target)
+    local_target = target if asset else physical(target)
+    return os.path.relpath(local_target, str(Path(physical(page)).parent)).replace(os.sep,"/")
 
 def picture(page, kind, zh=False, cls="diagram"):
     if kind == "logo":
@@ -50,12 +70,16 @@ def shell(page,zh,title,content,docs=False,alternate=None):
     doc = "docs/zh-CN/index.html" if zh else "docs/index.html"
     alternate = alternate or ("docs/index.html" if zh and docs else "docs/zh-CN/index.html" if docs else "index.html" if zh else "zh-CN/index.html")
     nav = f'<a class="brand" href="{rel(page,home)}">{picture(page,"logo",zh,"")} Ingot</a><span class="spacer"></span>'+link(page,home,"官网" if zh else "Home")+link(page,doc,"文档" if zh else "Docs")+link(page,REPO,"GitHub")+link(page,alternate,"English" if zh else "简体中文")
+    canonical = ""
+    if TARGET != "combined":
+        origin = DOCS_URL if docs else HOME_URL
+        canonical = f'<link rel="canonical" href="{escape(origin+public_path(physical(page)),quote=True)}">'
     return f'''<!doctype html>
-<html lang="{"zh-CN" if zh else "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ingot — evidence-driven scientific discovery and problem solving"><title>{escape(title)} · Ingot</title><link rel="icon" href="{rel(page,"assets/branding/ingot-mark.svg")}" type="image/svg+xml"><link rel="stylesheet" href="{rel(page,"styles.css")}"></head>
+<html lang="{"zh-CN" if zh else "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ingot — evidence-driven scientific discovery and problem solving"><title>{escape(title)} · Ingot</title>{canonical}<link rel="icon" href="{rel(page,"assets/branding/ingot-mark.svg")}" type="image/svg+xml"><link rel="stylesheet" href="{rel(page,"styles.css")}"></head>
 <body><a class="skip" href="#content">{"跳至正文" if zh else "Skip to content"}</a><header><nav class="nav" aria-label="Primary">{nav}</nav></header>{content}<footer><div class="wrap">Ingot · Science First · AI Native · Evidence Driven · <a href="{REPO}">GitHub</a></div></footer></body></html>'''
 
 def write(page,html):
-    target=OUT/page
+    target=OUT/physical(page)
     target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(html,encoding="utf-8")
 
@@ -141,14 +165,40 @@ def validate():
                 raise ValueError(f"Broken local link: {page.relative_to(OUT)}: {value}")
     print(f"Validated {len(list(OUT.rglob('*.html')))} HTML pages and {len(list(OUT.rglob('*.svg')))} SVG files.")
 
+def origin(value):
+    u = urlsplit(value)
+    if u.scheme != "https" or not u.hostname or u.username or u.password or u.query or u.fragment or u.path not in ("", "/"):
+        raise argparse.ArgumentTypeError("Expected an HTTPS origin without path, credentials or query")
+    return value.rstrip("/") + "/"
+
 def main():
+    global OUT, TARGET, HOME_URL, DOCS_URL
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=("combined","home","docs"), default="combined")
+    parser.add_argument("--home-url", type=origin, default=HOME_URL)
+    parser.add_argument("--docs-url", type=origin, default=DOCS_URL)
+    args = parser.parse_args()
+    TARGET, HOME_URL, DOCS_URL = args.target, args.home_url, args.docs_url
+    OUT = DIST / {"combined":"pages","home":"home","docs":"docs"}[TARGET]
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     shutil.copytree(ROOT/"assets",OUT/"assets")
     shutil.copy2(ROOT/"website"/"styles.css",OUT/"styles.css")
     (OUT/".nojekyll").touch()
-    for zh in (False,True): landing(zh)
-    for source,page in PAGES.items(): documentation(source,page)
+    if TARGET != "docs":
+        for zh in (False,True): landing(zh)
+    if TARGET != "home":
+        for source,page in PAGES.items(): documentation(source,page)
+    if TARGET == "home":
+        # Preserve the previous site's English entry point without keeping stale generated pages.
+        alias = OUT / "en" / "index.html"
+        alias.parent.mkdir(parents=True, exist_ok=True)
+        alias.write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="'+escape(HOME_URL,quote=True)+'"><title>Ingot</title></head><body><a href="../">Ingot home</a></body></html>',encoding="utf-8")
     validate()
+    expected = {"home":3,"docs":len(PAGES),"combined":len(PAGES)+2}[TARGET]
+    actual = len(list(OUT.rglob("*.html")))
+    if actual != expected:
+        raise ValueError(f"Unexpected page count: {actual} != {expected}")
+    print(f"Build target {TARGET}: {OUT.relative_to(ROOT)}")
 
 if __name__=="__main__": main()

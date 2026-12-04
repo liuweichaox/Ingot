@@ -18,11 +18,26 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r website/requirements.txt
-      - run: python website/build.py
+      - name: Build and validate all deployment targets
+        run: |
+          python website/build.py --target combined
+          python website/build.py --target home
+          python website/build.py --target docs
+          python website/check_deployments.py
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
-          path: website/dist
+          path: website/dist/pages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ingot-home
+          path: website/dist/home
+          include-hidden-files: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ingot-docs
+          path: website/dist/docs
+          include-hidden-files: true
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
