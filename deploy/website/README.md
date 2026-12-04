@@ -1,31 +1,43 @@
 # Website deployment / 网站部署
 
-## Source of truth / 唯一源码
+## Temporary publishing policy / 临时发布策略
 
-Ingot main is the source for branding, diagrams, project pages and documentation. The existing liuweichaox.github.io repository contains a generated legacy Next.js site and should be treated as a publishing destination only if its existing domain binding is confirmed. Do not edit generated JavaScript or manually patch old HTML. / 主仓库维护品牌、图形、官网和文档；旧发布仓库仅在确认其域名绑定后作为发布目标，不手工修改编译产物。
+For this phase, all public website links must use GitHub Pages only. Do not configure, publish, or reference any Ingot custom domain. / 当前阶段所有公开网站链接仅使用 GitHub Pages；不配置、不发布、不引用 Ingot 自定义域名。
 
-## Independent hosting / 独立托管
+- Product website: https://liuweichaox.github.io/Ingot/
+- Documentation: https://liuweichaox.github.io/Ingot/docs/
+- Source repository: https://github.com/liuweichaox/Ingot
 
-Configure two static projects, both tracking Ingot main. / 两个静态项目均跟踪主仓库 main。
+The Ingot repository is the single source of truth for product pages, documentation, branding, and diagrams. / Ingot 仓库是官网、文档、品牌素材和图表的唯一源码。
 
-| Setting | Home | Docs |
-| --- | --- | --- |
-| Root | repository root | repository root |
-| Build | python -m pip install -r website/requirements.txt && python website/build.py --target home | python -m pip install -r website/requirements.txt && python website/build.py --target docs |
-| Output | website/dist/home | website/dist/docs |
-| Domain | ingotstack.com | docs.ingotstack.com |
+## GitHub Pages build / 构建与发布
 
-Configure DNS and HTTPS at the actual hosting provider. Do not change the apex DNS before testing the replacement and recording a rollback plan. / 在实际托管商配置 DNS 和 HTTPS；替换站点验证完成且具备回滚方案前不修改主域名 DNS。
+The workflow `.github/workflows/pages.yml` builds the combined site from the repository root and deploys `website/dist/pages` to the Ingot project Pages site.
 
-## GitHub Pages / GitHub Pages 备用站
+```sh
+python -m pip install -r website/requirements.txt
+python website/build.py --target combined
+python website/check_deployments.py
+```
 
-The existing workflow publishes the combined target and uploads separate home/docs artifacts. If the user-site repository is used for the apex, deploy the home artifact to that repository using its configured Pages source; cross-repository automation requires explicit write authorization. Docs requires its own hosting project or Pages site. A single Pages site cannot bind two independent origins to different subpaths. / 现有工作流发布组合站并上传独立产物；若用户站仓库承载根域名，按其 Pages 发布源部署 home 产物，跨仓库自动化需单独授权；Docs 需要独立托管项目或 Pages 站点。
+The resulting project site is served beneath the repository path `/Ingot/`. All internal links and assets must remain relative so that the project site works without a custom domain. / 项目站发布在 `/Ingot/` 路径下，内部链接和静态资源必须使用相对路径，不依赖自定义域名。
 
-## Cutover checklist / 切换检查
+## Independent build targets / 独立构建目标
 
-- Verify the existing domain mapping and current site source. / 确认域名映射及当前站点来源。
-- Build and test all three targets; inspect light/dark and mobile layouts. / 构建并检查三种产物及深浅主题、移动端。
-- Test independent hosts with preview URLs before binding domains. / 先测试独立预览站点。
-- Keep the previous deployment commit and DNS records for rollback. / 保留旧部署提交及 DNS 记录以回滚。
-- Verify HTTPS, navigation, localized paths and assets on both domains. / 验证双域名 HTTPS、导航、语言路径及资源。
-- Switch README public links only after both domains are verified. / 双域名验证上线后再切换 README 公共入口。
+The `home` and `docs` build targets remain available for future hosting decisions. They are CI artifacts only for now and are not separate public deployments. / `home` 和 `docs` 两种构建目标暂时仅作为 CI 产物，不单独公开部署。
+
+## Release checklist / 发布检查
+
+- Confirm the workflow deploys from the Ingot repository's `main` branch.
+- Verify `/Ingot/`, `/Ingot/docs/`, Chinese and English navigation.
+- Check SVG, CSS, logo and all relative asset paths.
+- Test desktop and mobile layouts.
+- Ensure no custom-domain reference is emitted in generated HTML.
+- Keep the previous successful deployment available for rollback.
+
+- 确认 Ingot 仓库 `main` 分支触发部署。
+- 验证官网、文档、中英文导航。
+- 检查 SVG、CSS、Logo 和相对资源路径。
+- 检查桌面端和移动端。
+- 确保构建产物不包含自定义域名引用。
+- 保留上一个成功部署版本以便回滚。
