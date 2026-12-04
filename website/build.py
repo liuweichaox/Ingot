@@ -111,7 +111,7 @@ def landing(zh):
     <div class="hero-actions">{link(page, docs+"index.html", "阅读研究文档 ↗" if zh else "READ THE DOCUMENTATION ↗", "action-primary")}{link(page, REPO, "探索开源仓库 ↗" if zh else "EXPLORE THE SOURCE ↗", "action-secondary")}</div>
     <p class="hero-status"><i></i>{status}</p>
   </div>
-  <div class="specimen" aria-label="Scientific discovery visualization"><canvas class="ingot-scene" data-scene="ingot" aria-hidden="true"></canvas>
+  <div class="specimen" aria-label="Scientific discovery visualization">
     <div class="specimen-top"><span>FIELD STUDY / 0001</span><span>FIG. A</span></div>
     <div class="specimen-graphic">{picture(page, "architecture", zh, "specimen-diagram")}</div>
     <div class="specimen-bottom"><span>DATA → MODEL → EVIDENCE</span><span>INGOT / SCIENCE ENGINE</span></div>
