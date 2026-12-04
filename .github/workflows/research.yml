@@ -108,6 +108,14 @@ jobs:
           ingot bayes --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --spec examples/industrial/bayesian_spec.json --output bayesian.json
           ingot verify bayesian.json
           python -c "import json; r=json.load(open('bayesian.json'))['body']['result']; assert r['status']=='requires_review' and r['selected']['cost']<=10 and r['selected']['latent_sd']>=0 and not r['execution_authorized']"
+      - name: Review and ingest synthetic experimental feedback
+        run: |
+          ingot feedback review --proposal experiment.json --reviewer ci-fixture --decision accepted_for_manual_reviewed_work --rationale "Synthetic only" --output experiment-review.json
+          python -c "import json; p=json.load(open('experiment.json'))['body']; s=p['parameters']['spec']; json.dump([dict(run_id=r['run_id'],point=dict(zip(s['factors'],r['levels'])),status='completed',response=20.0,actual_cost=10,note='Synthetic fixture') for r in p['result']['runs']],open('measurements.json','w'))"
+          ingot feedback collect --proposal experiment.json --review experiment-review.json --measurements measurements.json --schema examples/industrial/schema.json --reviewer ci-fixture --source synthetic-fixture/1 --source-kind synthetic --output feedback.json
+          ingot verify feedback.json
+          ingot feedback augment --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --feedback feedback.json --allow-synthetic --output augmented.csv
+          python -c "import csv,json; assert len(list(csv.DictReader(open('augmented.csv'))))==36; assert not json.load(open('feedback.json'))['body']['result']['externally_verified']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -129,3 +137,6 @@ jobs:
             experiment.json
             active.json
             bayesian.json
+            experiment-review.json
+            feedback.json
+            augmented.csv
