@@ -11,6 +11,8 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "discover":
+        return discover_main(argv[1:])
     if argv and argv[0] == "regress":
         return regress_main(argv[1:])
     if argv and argv[0] == "verify":
@@ -94,4 +96,26 @@ def verify_main(argv):
     except (ValueError,OSError,TypeError) as e:
         parser.exit(2,f"ingot verify: {e}\n")
     print("Artifact digest verified (integrity only, not authenticity or scientific validity).")
+    return 0
+
+def discover_main(argv):
+    from ingot_data.table import read_schema,load_table
+    from ingot_compute.inference import estimate,CAPABILITY
+    from ingot_discovery.hypotheses import Hypothesis,assess_interval,combine
+    from ingot_scientist.discovery import discover
+    parser=argparse.ArgumentParser(prog="ingot discover")
+    for name in ("explore","validate","schema","output"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    parser.add_argument("--feature",action="append",required=True)
+    parser.add_argument("--threshold",type=float,required=True)
+    args=parser.parse_args(argv)
+    try:
+        schema=read_schema(args.schema)
+        report=discover(load_table(args.explore,schema),load_table(args.validate,schema),
+                        args.feature,args.threshold,Hypothesis,estimate,assess_interval,combine,CAPABILITY)
+        payload=json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
+        with args.output.open("x",encoding="utf-8") as f:
+            f.write(payload)
+    except (ValueError,OSError,csv.Error,ArithmeticError) as e:
+        parser.exit(2,f"ingot discover: {e}\n")
     return 0

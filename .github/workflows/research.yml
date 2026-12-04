@@ -32,6 +32,11 @@ jobs:
           ingot regress --train examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --output regression.json
           ingot verify regression.json
           python -c "import json; r=json.load(open('regression.json')); assert r['body']['result']['beats_constant_baseline']"
+      - name: Evaluate competing scientific hypotheses
+        run: |
+          ingot discover --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --feature pressure_kpa --threshold 0.3 --output discovery.json
+          ingot verify discovery.json
+          python -c "import json; r=json.load(open('discovery.json')); assert len(r['body']['result']['hypotheses'])==6 and r['body']['result']['hypotheses'][0]['outcome']=='replicated_association'"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -39,3 +44,4 @@ jobs:
             report.json
             profile.json
             regression.json
+            discovery.json
