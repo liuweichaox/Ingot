@@ -5,10 +5,9 @@ import math
 from ingot_core import DatasetRef
 from ingot_core.artifacts import digest
 from ingot_data.table import Schema
-from ingot_scientist.feedback import collect
 
 from .dataset import Experiment, IndustrialDataset
-from .experiment import compare, propose
+from .experiment import collect, compare, propose
 from .splitting import BatchSplit, validate_split
 from .workflow import ScreeningReport, screen
 
