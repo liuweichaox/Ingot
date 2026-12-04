@@ -83,6 +83,11 @@ jobs:
         run: |
           ingot adaptive --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --knowledge reviewed.json --replay examples/industrial/adaptive_proposals.json --question temperature --feature temperature_c --feature pressure_kpa --threshold 0.3 --approve-association-study --checkpoint adaptive.db --output adaptive.json
           python -c "import json; r=json.load(open('adaptive.json')); assert r['status']=='completed'; f=r['results']['freeze']['body']['result']['plan']; assert f['priority_features']==['temperature_c'] and len(f['confirmatory_features'])==2; assert not r['results']['decision']['body']['result']['experiment_authorized']"
+      - name: Select and execute a bounded scientific tool
+        run: |
+          ingot tools --list
+          ingot tools --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --replay examples/industrial/tool_proposal.json --feature temperature_c --feature pressure_kpa --allow-tool association --allow-tool regression --approve-local-analysis --checkpoint tools.db --output tools.json
+          python -c "import json; r=json.load(open('tools.json')); assert r['status']=='completed'; e=r['results']['execute']['body']['result']; assert e['status']=='completed' and e['evidence_kind']=='prediction' and not e['physical_execution_authorized']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -99,3 +104,4 @@ jobs:
             knowledge.json
             study.json
             adaptive.json
+            tools.json

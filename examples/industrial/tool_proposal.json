@@ -1,0 +1,4 @@
+{
+  "tool": "regression",
+  "rationale": "Compare a prespecified multivariate predictive model on a held-out dataset."
+}
