@@ -32,3 +32,6 @@ Holdout renewal now resumes a paused industrial research state with disjoint exp
 Local industrial checkpoints support versioned JSON save/load, exclusive creation, bounded reads, content checksum and structural checks. They are not authenticated, transactional or rollback-proof.
 
 The `ingot industrial` CLI exposes `init`, `screen`, `propose`, `review`, `feedback`, `renew` and `status`. Use `--help` for each command. Feedback recomputes the screening proposal from the same checkpoint, specification, schema, candidate index and protocol; the review must match its digest. Outputs are exclusively created, not overwritten. Local checkpoints do not prevent rollback or concurrent forks.
+
+### Two-round synthetic CLI demo
+From the repository root run `uv sync --locked` and `uv run --locked python examples/industrial/demo.py --output industrial-demo-output`. The output directory must not exist. The demo uses `demo-schema.json`, not the existing multivariate schema. Expected final status: `round_limit`, two rounds, cost 6 of budget 10. All measurements and reviews are synthetic fixtures, not industrial validation. Inspect the final state with `uv run --locked ingot industrial status --state industrial-demo-output/state-2.json`.
