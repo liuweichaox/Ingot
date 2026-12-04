@@ -11,6 +11,8 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "causal":
+        return causal_main(argv[1:])
     if argv and argv[0] == "adjust":
         return adjust_main(argv[1:])
     if argv and argv[0] == "discover":
@@ -141,4 +143,29 @@ def adjust_main(argv):
             f.write(payload)
     except (ValueError,OSError,csv.Error,ArithmeticError,np.linalg.LinAlgError) as e:
         parser.exit(2,f"ingot adjust: {e}\n")
+    return 0
+
+def causal_main(argv):
+    import numpy as np
+    from ingot_data.table import read_schema,load_table
+    from ingot_discovery.causal import DAG,identify,check_backdoor
+    from ingot_compute.causal import estimate,CAPABILITY
+    from ingot_scientist.causal import causal_report
+    parser=argparse.ArgumentParser(prog="ingot causal")
+    for name in ("input","schema","graph","output"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    parser.add_argument("--treatment",required=True)
+    parser.add_argument("--outcome",required=True)
+    parser.add_argument("--control",action="append")
+    args=parser.parse_args(argv)
+    try:
+        g=json.loads(args.graph.read_text(encoding="utf-8"))
+        graph=DAG(tuple(g["nodes"]),tuple(tuple(e) for e in g["edges"]),tuple(g["observed"]))
+        artifact=causal_report(load_table(args.input,read_schema(args.schema)),graph,args.treatment,args.outcome,
+                               args.control,identify,check_backdoor,estimate,CAPABILITY,{"numpy":np.__version__})
+        payload=json.dumps(artifact,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
+        with args.output.open("x",encoding="utf-8") as f:
+            f.write(payload)
+    except (ValueError,OSError,csv.Error,ArithmeticError,KeyError,TypeError,np.linalg.LinAlgError) as e:
+        parser.exit(2,f"ingot causal: {e}\n")
     return 0

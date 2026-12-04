@@ -1,0 +1,26 @@
+{
+  "nodes": [
+    "temperature_c",
+    "pressure_kpa",
+    "response_index"
+  ],
+  "edges": [
+    [
+      "pressure_kpa",
+      "temperature_c"
+    ],
+    [
+      "pressure_kpa",
+      "response_index"
+    ],
+    [
+      "temperature_c",
+      "response_index"
+    ]
+  ],
+  "observed": [
+    "temperature_c",
+    "pressure_kpa",
+    "response_index"
+  ]
+}

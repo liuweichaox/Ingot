@@ -41,6 +41,11 @@ jobs:
         run: |
           ingot adjust --train examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --feature pressure_kpa --output adjusted.json
           ingot verify adjusted.json
+      - name: Exercise conditional causal estimation
+        run: |
+          ingot causal --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --graph examples/industrial/causal_graph.json --treatment temperature_c --outcome response_index --output causal.json
+          ingot verify causal.json
+          python -c "import json; r=json.load(open('causal.json')); assert r['body']['result']['status']=='estimated_under_assumptions' and r['body']['parameters']['controls']==['pressure_kpa']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -50,3 +55,4 @@ jobs:
             regression.json
             discovery.json
             adjusted.json
+            causal.json
