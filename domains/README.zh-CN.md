@@ -32,3 +32,6 @@
 工业科研本地检查点支持版本化 JSON 保存与恢复、禁止覆盖、读取大小限制、内容摘要及结构检查。不提供身份认证、事务保证或防回滚能力。
 
 `ingot industrial` CLI 提供 `init`、`screen`、`propose`、`review`、`feedback`、`renew` 和 `status`，各命令可通过 `--help` 查看参数。反馈根据同一检查点、规格、模式、候选索引及协议重建提案，审查摘要必须匹配。输出禁止覆盖；本地检查点不能防止回滚或并发分叉。
+
+### 两轮合成工业科研示例
+在仓库根目录执行 `uv sync --locked`，再执行 `uv run --locked python examples/industrial/demo.py --output industrial-demo-output`。输出目录必须不存在。示例使用 `demo-schema.json`，不修改原有多变量模式。预期最终状态为 `round_limit`，完成两轮，预算 10 中消耗 6。全部测量和审查均为合成测试，不代表真实工业验证。通过 `uv run --locked ingot industrial status --state industrial-demo-output/state-2.json` 查询最终状态。
