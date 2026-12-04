@@ -1,5 +1,5 @@
 """Append reviewed industrial feedback without contaminating historical holdouts."""
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import math
 
 from ingot_core import DatasetRef
@@ -34,6 +34,7 @@ class ResearchState:
     rounds: tuple[RoundRecord, ...] = ()
     spent: float = 0.0
     status: str = "ready"
+    retired_holdouts: tuple[BatchSplit, ...] = ()
 
     @property
     def sha256(self) -> str:
@@ -102,4 +103,36 @@ def incorporate(
               "round_limit" if len(rounds) >= state.max_rounds else
               "budget_exhausted" if spent >= state.budget else "requires_fresh_holdout")
     return ResearchState(dataset, split, state.budget, state.max_rounds, state.source_kind,
-                         rounds, spent, status)
+                         rounds, spent, status, state.retired_holdouts)
+
+
+def renew_holdout(state: ResearchState, fresh: IndustrialDataset, source_kind: str) -> ResearchState:
+    """Enroll a new holdout; retire the old one into historical training.
+
+    Freshness and source kind are caller attestations, not proof of independence.
+    """
+    if state.status != "requires_fresh_holdout":
+        raise ValueError("State does not permit holdout renewal")
+    if source_kind != state.source_kind or fresh.columns != state.dataset.columns:
+        raise ValueError("Source kind or measurement columns mismatch")
+    if fresh.ref == state.dataset.ref:
+        raise ValueError("Dataset reference already used")
+    for field in ("experiment_id", "batch_id", "sample_id"):
+        existing = {getattr(r, field) for r in state.dataset.records}
+        if field != "experiment_id":
+            existing.update(getattr(r, field) for r in state.rounds)
+        if existing.intersection(getattr(r, field) for r in fresh.records):
+            raise ValueError(f"Holdout identity overlap: {field}")
+    for batch in {r.batch_id for r in fresh.records}:
+        if len({r.sample_id for r in fresh.records if r.batch_id == batch}) < 2:
+            raise ValueError("Each fresh batch needs at least two samples")
+    ref = DatasetRef(digest({
+        "parent": asdict(state.dataset.ref), "holdout": asdict(fresh.ref),
+        "records": [asdict(r) for r in fresh.records],
+    }), "industrial-renew/1")
+    dataset = IndustrialDataset(ref, fresh.columns, (*state.dataset.records, *fresh.records))
+    split = BatchSplit(ref, tuple(r.experiment_id for r in state.dataset.records),
+                       tuple(r.experiment_id for r in fresh.records), state.split.seed)
+    validate_split(dataset, split)
+    return replace(state, dataset=dataset, split=split, status="ready",
+                   retired_holdouts=(*state.retired_holdouts, state.split))
