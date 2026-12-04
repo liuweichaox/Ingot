@@ -44,6 +44,8 @@ def public_path(page):
 
 def rel(page, target):
     asset = target.startswith("assets/") or target == "styles.css"
+    if target == "styles.css" and TARGET == "combined" and is_docs(page):
+        target = "docs/styles.css"
     if not asset and TARGET != "combined" and is_docs(page) != is_docs(target):
         if is_docs(target):
             return DOCS_URL + public_path(target.removeprefix("docs/"))
@@ -76,7 +78,7 @@ def shell(page,zh,title,content,docs=False,alternate=None):
         canonical = f'<link rel="canonical" href="{escape(origin+public_path(physical(page)),quote=True)}">'
     return f'''<!doctype html>
 <html lang="{"zh-CN" if zh else "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ingot — evidence-driven scientific discovery and problem solving"><title>{escape(title)} · Ingot</title>{canonical}<link rel="icon" href="{rel(page,"assets/branding/ingot-mark.svg")}" type="image/svg+xml"><link rel="stylesheet" href="{rel(page,"styles.css")}"></head>
-<body><a class="skip" href="#content">{"跳至正文" if zh else "Skip to content"}</a><header><nav class="nav" aria-label="Primary">{nav}</nav></header>{content}<footer><div class="wrap">Ingot · Science First · AI Native · Evidence Driven · <a href="{REPO}">GitHub</a></div></footer></body></html>'''
+<body class="site-{"docs" if docs else "home"}"><a class="skip" href="#content">{"跳至正文" if zh else "Skip to content"}</a><header><nav class="nav" aria-label="Primary">{nav}</nav></header>{content}<footer><div class="wrap">Ingot · Science First · AI Native · Evidence Driven · <a href="{REPO}">GitHub</a></div></footer></body></html>'''
 
 def write(page,html):
     target=OUT/physical(page)
@@ -183,7 +185,12 @@ def main():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     shutil.copytree(ROOT/"assets",OUT/"assets")
-    shutil.copy2(ROOT/"website"/"styles.css",OUT/"styles.css")
+    if TARGET in ("combined", "home"):
+        shutil.copy2(ROOT/"website"/"styles-home.css", OUT/"styles.css")
+    if TARGET in ("combined", "docs"):
+        docs_css = OUT / "docs" / "styles.css" if TARGET == "combined" else OUT / "styles.css"
+        docs_css.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT/"website"/"styles-docs.css", docs_css)
     (OUT/".nojekyll").touch()
     if TARGET != "docs":
         for zh in (False,True): landing(zh)

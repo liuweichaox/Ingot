@@ -1,14 +1,18 @@
-# Website design system / 官网与文档视觉系统
+# Independent visual systems / 独立视觉体系
 
-The visual refresh takes design cues (not copied source code) from MIT-licensed ScrewFast and Astro Starlight. Ingot keeps its existing lightweight Python/Markdown static generator; no third-party template source has been copied into this repository.
+The Ingot product website and developer documentation are separate experiences. They share brand assets and content contracts, not a page template or stylesheet. The Liu Weichao personal website remains a separate repository and brand.
 
-本次视觉升级参考 MIT 项目 ScrewFast 与 Astro Starlight（仅借鉴设计方向，不复制源码）。Ingot 保留现有 Python/Markdown 静态构建器，不引入未经验证的完整前端框架迁移。
+Ingot 产品官网与开发者文档是两种独立体验：共享品牌资产与内容契约，不共享页面模板或样式表。刘伟超个人网站位于独立仓库，保持独立品牌。
 
-- Editorial product hero, generous spacing, restrained gold accent and layered visual panel. / 编辑式产品首屏、大留白、克制金色强调与层次视觉面板。
-- Sticky translucent navigation, responsive feature cards, restrained motion. / 半透明粘性导航、响应式能力卡片、克制动效。
-- Documentation uses a sticky, scrollable sidebar, active-page state, readable article measure, refined tables, and high-contrast code blocks. / 文档使用粘性可滚动侧栏、当前页状态、舒适正文宽度、精细表格和高对比代码块。
-- Light/dark themes follow system preference; reduced-motion preference is respected. / 自动适配深浅主题，并尊重减少动态效果设置。
-- Existing SVG diagrams, bilingual Markdown, routes, and build targets remain canonical. / 保留现有 SVG、双语 Markdown、路由及构建目标。
-- No unverified product claims, testimonials, usage metrics, or fabricated research results. / 不加入未经证实的产品能力、客户评价、使用数据或科研成果。
+## Product website / 产品官网
+- Deep navy, restrained gold, cyan data accents; science-oriented hero and visual panels.
+- Capability cards, architecture and research workflow diagrams.
+- Explains mission, system concepts, current maturity, and roadmap; no fabricated results or customer claims.
 
-Run all three build targets and deployment checks in website/README.md before public domain cutover. / 正式切换域名前执行三种构建和部署检查。
+## Documentation / 技术文档
+- Neutral documentation-first palette, compact navigation, readable article width.
+- Dedicated sidebar, active-page state, code blocks, tables, and mobile navigation.
+- Technical reference rather than product marketing.
+
+## Build / 构建
+The generator selects styles-home.css and styles-docs.css independently. Combined output places the documentation stylesheet at docs/styles.css; standalone home and docs targets each receive their own styles.css.
