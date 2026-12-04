@@ -1,0 +1,106 @@
+"""Local industrial research CLI; no physical execution."""
+import argparse
+import csv
+from dataclasses import asdict
+from pathlib import Path
+
+from ingot_core.artifacts import canonical_json
+from ingot_data.table import read_schema
+from ingot_industrial.constraints import ConstraintSet, LinearLimit, Parameter
+from ingot_industrial.continuous import incorporate, renew_holdout, start
+from ingot_industrial.dataset import load_csv
+from ingot_industrial.experiment import propose
+from ingot_industrial.persistence import load, save
+from ingot_industrial.splitting import split_batches
+from ingot_industrial.workflow import Target, screen
+from ingot_scientist.feedback import review
+
+from .feedback import read
+
+
+def _report(state, spec):
+    if state.status != "ready":
+        raise ValueError("Research state not ready")
+    constraints = ConstraintSet(
+        tuple(Parameter(**p) for p in spec["parameters"]),
+        min(spec["budget"], state.budget - state.spent),
+        tuple(LinearLimit(r["name"], tuple(r["coefficients"]), r["upper"])
+              for r in spec.get("limits", [])),
+        spec.get("fixed_cost", 0.0),
+    )
+    return screen(state.dataset, state.split, constraints,
+                  tuple(Target(**t) for t in spec["targets"]), tuple(spec["axis"]))
+
+
+def _write(path, value):
+    with path.open("xb") as stream:
+        stream.write(canonical_json(value) + b"\n")
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(prog="ingot industrial")
+    sub = parser.add_subparsers(dest="action", required=True)
+
+    def command(name, paths):
+        p = sub.add_parser(name)
+        for key in paths:
+            p.add_argument("--" + key, type=Path, required=True)
+        return p
+
+    p = command("init", ("input", "output"))
+    p.add_argument("--column", action="append", required=True)
+    p.add_argument("--budget", type=float, required=True)
+    p.add_argument("--max-rounds", type=int, required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--test-fraction", type=float, default=0.25)
+    p.add_argument("--source-kind", choices=("synthetic", "measured_attestation"), required=True)
+    command("screen", ("state", "spec", "output"))
+    for name, paths in (
+        ("propose", ("state", "spec", "schema", "output")),
+        ("feedback", ("state", "spec", "schema", "approval", "measurements", "output")),
+    ):
+        p = command(name, paths)
+        p.add_argument("--index", type=int, required=True)
+        p.add_argument("--protocol", required=True)
+        if name == "feedback":
+            for key in ("reviewer", "source", "batch-id", "sample-id"):
+                p.add_argument("--" + key, required=True)
+    p = command("review", ("proposal", "output"))
+    p.add_argument("--reviewer", required=True)
+    p.add_argument("--decision", choices=("accepted_for_manual_reviewed_work", "rejected"), required=True)
+    p.add_argument("--rationale", required=True)
+    p = command("renew", ("state", "input", "output"))
+    p.add_argument("--source-kind", choices=("synthetic", "measured_attestation"), required=True)
+    command("status", ("state",))
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "init":
+            dataset = load_csv(args.input, tuple(args.column))
+            state = start(dataset, split_batches(dataset, test_fraction=args.test_fraction,
+                          seed=args.seed), args.budget, args.max_rounds, args.source_kind)
+            save(state, args.output)
+        elif args.action == "review":
+            _write(args.output, review(read(args.proposal), args.reviewer, args.decision, args.rationale))
+        else:
+            state = load(args.state)
+            if args.action == "status":
+                print(canonical_json({"status": state.status, "sha256": state.sha256,
+                      "spent": state.spent, "remaining_budget": max(0, state.budget-state.spent),
+                      "rounds": len(state.rounds), "dataset": asdict(state.dataset.ref)}).decode())
+            elif args.action == "renew":
+                fresh = load_csv(args.input, state.dataset.columns)
+                save(renew_holdout(state, fresh, args.source_kind), args.output)
+            else:
+                report = _report(state, read(args.spec))
+                if args.action == "screen":
+                    _write(args.output, {"sha256": report.sha256, "body": asdict(report)})
+                elif args.action == "propose":
+                    _write(args.output, propose(report, read_schema(args.schema), args.index, args.protocol))
+                else:
+                    updated = incorporate(state, report, read_schema(args.schema), args.index,
+                        args.protocol, read(args.approval), read(args.measurements), args.reviewer,
+                        args.source, args.batch_id, args.sample_id)
+                    save(updated, args.output)
+        return 0
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, ArithmeticError, csv.Error) as exc:
+        parser.exit(2, f"ingot industrial: {type(exc).__name__}; operation failed\n")
