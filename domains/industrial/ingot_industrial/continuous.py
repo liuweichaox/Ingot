@@ -10,7 +10,7 @@ from ingot_scientist.feedback import collect
 from .dataset import Experiment, IndustrialDataset
 from .experiment import compare, propose
 from .splitting import BatchSplit, validate_split
-from .workflow import ScreeningReport
+from .workflow import ScreeningReport, screen
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +65,17 @@ def incorporate(
         raise ValueError("Research state not ready")
     if not report.validation or any(v.split != state.split for v in report.validation):
         raise ValueError("Screening split mismatch")
+    expected = screen(state.dataset, state.split, report.constraints, report.targets, report.axis)
+    if expected.sha256 != report.sha256:
+        raise ValueError("Screening report does not reproduce from current dataset")
+    if set(state.dataset.columns) != {v.name for v in schema.variables}:
+        raise ValueError("Measurement schema does not cover dataset")
+    for row in state.dataset.records:
+        for variable in schema.variables:
+            value = row.values[state.dataset.columns.index(variable.name)]
+            if ((variable.minimum is not None and value < variable.minimum)
+                    or (variable.maximum is not None and value > variable.maximum)):
+                raise ValueError("Historical measurement violates schema")
     if not batch_id.strip() or not sample_id.strip() or batch_id != batch_id.strip() or sample_id != sample_id.strip():
         raise ValueError("Fresh batch and sample identifiers required")
     if any(r.batch_id == batch_id or r.sample_id == sample_id for r in state.dataset.records) or any(
