@@ -14,13 +14,13 @@
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/liuweichaox/Ingot?style=flat-square"></a>
-    <a href="docs/roadmap.zh-CN.md"><img alt="Development stage: architecture" src="https://img.shields.io/badge/stage-architecture-D99A28?style=flat-square"></a>
+    <a href="docs/roadmap.zh-CN.md"><img alt="Development stage: implementation" src="https://img.shields.io/badge/stage-implementation-3578A8?style=flat-square"></a>
   </p>
   <p><strong>科学优先 · AI 原生 · 证据驱动</strong></p>
 </div>
 
 > [!NOTE]
-> 当前已实现首个本地科研纵向切片（开发版 0.1.0.dev0）：CSV 导入、数据质量检查、相关分析、独立数据检验及证据报告。其余科研能力仍为设计目标，尚无正式发布或真实实验验证结果。
+> 当前八大核心子系统均已有初始实现：数据质量、统计与回归、竞争性假设、条件因果估计、受约束方案搜索、检查点运行时、模型提案及知识复核。尚无正式发布或真实工业实验验收。
 
 <details>
 <summary>目录</summary>
@@ -127,15 +127,14 @@ Ingot 是一个从零设计的 AI for Science 研究系统，旨在将科学计�
 
 ## 开始使用
 
-需要 Python 3.11 或以上版本及 Git。首个本地科研案例无需外部服务。
+需要 Git 和 uv。默认 Python 3.12，兼容测试保留 3.11。首个本地科研案例无需外部服务。
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
-python -m venv .venv
-# 激活虚拟环境后执行：
-python -m pip install .
-python -m unittest discover -s tests -v
+uv python install 3.12
+uv sync
+uv run pytest
 ```
 
 运行示例：[合成工业实验与证据报告](examples/industrial/README.md)。
@@ -157,7 +156,7 @@ python -m unittest discover -s tests -v
 | V0.5 | 工业试点与领域扩展 |
 | V1.0 | 独立科学评估、安全与部署验收 |
 
-全部阶段尚待实现与验收。详见 [完整研发路线图](docs/roadmap.zh-CN.md)。
+V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎已通过测试；完整科研验收仍待完成。详见 [完整研发路线图](docs/roadmap.zh-CN.md)。
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 

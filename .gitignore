@@ -11,3 +11,5 @@ dist/
 artifacts/
 
 website/dist/
+
+.ruff_cache/

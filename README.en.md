@@ -14,13 +14,13 @@
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/liuweichaox/Ingot?style=flat-square"></a>
-    <a href="docs/roadmap.md"><img alt="Development stage: architecture" src="https://img.shields.io/badge/stage-architecture-D99A28?style=flat-square"></a>
+    <a href="docs/roadmap.md"><img alt="Development stage: implementation" src="https://img.shields.io/badge/stage-implementation-3578A8?style=flat-square"></a>
   </p>
   <p><strong>Science First · AI Native · Evidence Driven</strong></p>
 </div>
 
 > [!NOTE]
-> Ingot has an initial local research vertical slice (development version 0.1.0.dev0): CSV ingestion, quality checks, correlation analysis, independent-dataset checks and evidence reporting. Other capabilities remain design goals. No formal release or real experimental validation is available.
+> All eight core subsystems have initial implementations: data quality, statistics and regression, competing hypotheses, conditional causal estimation, bounded solution search, checkpointed execution, model proposals and knowledge review. No formal release or real industrial experimental acceptance yet.
 
 <details>
 <summary>Contents</summary>
@@ -127,15 +127,14 @@ Dependencies will be introduced according to research needs, with license, compa
 
 ## Getting started
 
-Python 3.11 or later and Git are required. The initial local research example needs no external services.
+Git and uv are required. Python 3.12 is the development default; compatibility testing retains 3.11. The local research example needs no external services.
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
-python -m venv .venv
-# Activate the virtual environment, then:
-python -m pip install .
-python -m unittest discover -s tests -v
+uv python install 3.12
+uv sync
+uv run pytest
 ```
 
 Run the [synthetic industrial example](examples/industrial/README.md).
@@ -157,7 +156,7 @@ Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md
 | V0.5 | Industrial pilot and domain extensions |
 | V1.0 | Independent scientific, security and deployment acceptance |
 
-All milestones await implementation and acceptance. See the [research roadmap](docs/roadmap.md).
+Initial V0.1 and V0.2 slices and V0.3 runtime, model proposals and knowledge have passed tests; full scientific acceptance remains pending. See the [research roadmap](docs/roadmap.md).
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 

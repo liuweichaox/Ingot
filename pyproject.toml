@@ -25,3 +25,17 @@ ingot_cli = "apps/cli/ingot_cli"
 ingot_runtime = "runtime/ingot_runtime"
 ingot_intelligence = "intelligence/ingot_intelligence"
 ingot_knowledge = "knowledge/ingot_knowledge"
+
+[dependency-groups]
+dev = ["pytest==8.3.5", "ruff==0.11.13", "pyright==1.1.401"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.pyright]
+pythonVersion = "3.11"
+include = ["core", "data", "compute", "knowledge", "intelligence", "discovery", "scientist", "runtime", "apps/cli"]
+typeCheckingMode = "basic"
