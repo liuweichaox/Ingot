@@ -2,16 +2,10 @@
 
 [简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
 
-Own sourced claims, literature, known mechanisms and evidence indexes; do not promote unreviewed hypotheses to knowledge.
+Own sourced claims, literature references and evidence indexes; do not promote unreviewed hypotheses to knowledge.
 
-Status: design only, not implemented.
+Implemented: local sources, claims, supporting and contradictory evidence, review records, immutable snapshots, SHA-256 integrity checks and basic Chinese/English lexical retrieval. Only accepted claims are retrieved, retaining counterevidence and scope.
 
-## Planned capabilities
+Reviews are local attestations, not authenticated peer review. Sources are not automatically verified externally; synthetic data are not real scientific knowledge. Graphs, literature acquisition, semantic retrieval and mechanism libraries remain design goals.
 
-- `literature/`
-- `retrieval/`
-- `graph/`
-- `ontology/`
-- `mechanisms/`
-- `evidence/`
-- `review/`
+Run `ingot knowledge --help` for commands.

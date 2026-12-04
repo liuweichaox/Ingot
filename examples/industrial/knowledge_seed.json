@@ -1,0 +1,30 @@
+{
+  "sources": {
+    "demo": {
+      "title": "Ingot synthetic industrial demonstration",
+      "locator": "examples/industrial/multivariate.csv",
+      "version": "synthetic-fixture/1",
+      "kind": "synthetic"
+    }
+  },
+  "claims": [
+    {
+      "statement": "The synthetic temperature and response fixture is intended to demonstrate positive association testing.",
+      "scope": "Artificial Ingot example only",
+      "limitations": "Not a claim about any real physical process.",
+      "tags": [
+        "temperature",
+        "温度",
+        "synthetic"
+      ],
+      "evidence": [
+        {
+          "source": "demo",
+          "location": "fixture construction",
+          "relation": "supports",
+          "note": "Artificial demonstration data; no independent experimental evidence."
+        }
+      ]
+    }
+  ]
+}

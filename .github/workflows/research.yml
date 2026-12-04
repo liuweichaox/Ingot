@@ -60,6 +60,14 @@ jobs:
         run: |
           ingot plan --schema examples/industrial/schema.json --question "Assess experimental factors" --threshold 0.3 --replay examples/industrial/model_proposal.json --output plan.json
           python -c "import json; r=json.load(open('plan.json')); assert r['plan']['action']=='discover' and not r['execution_authorized'] and not r['reasoning']['scientific_evidence']"
+      - name: Import, review and retrieve synthetic knowledge
+        run: |
+          ingot knowledge import --input examples/industrial/knowledge_seed.json --output pending.json > claims.json
+          CLAIM=$(python -c "import json; print(json.load(open('claims.json'))['claims'][0]['id'])")
+          ingot knowledge query --input pending.json --query temperature --output pending-query.json
+          ingot knowledge review --input pending.json --claim "$CLAIM" --reviewer ci-fixture --decision accepted --rationale "Synthetic scope only" --output reviewed.json
+          ingot knowledge query --input reviewed.json --query temperature --output knowledge.json
+          python -c "import json; assert not json.load(open('pending-query.json'))['matches']; r=json.load(open('knowledge.json')); assert len(r['matches'])==1 and r['matches'][0]['synthetic_only']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -73,3 +81,4 @@ jobs:
             solutions.json
             run.json
             plan.json
+            knowledge.json
