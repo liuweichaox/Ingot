@@ -111,8 +111,8 @@ def landing(zh):
   </div>
   <div class="specimen" aria-label="Scientific discovery visualization">
     <div class="specimen-top"><span>{"科学发现" if zh else "SCIENTIFIC DISCOVERY"}</span><span>01</span></div>
-    <div class="specimen-graphic" id="field-demo"><img class="hero-field" src="{rel(page, "assets/diagrams/discovery-surface.svg")}" alt="{"数学曲面艺术示意" if zh else "Conceptual mathematical surface"}"></div>
-    <div class="field-controls"><label for="field-phase">{"曲面相位" if zh else "Surface phase"}</label><input id="field-phase" type="range" min="0" max="628" value="0" step="1"><button type="button" id="field-play">{"播放" if zh else "Play"}</button></div><p class="field-note">{"数学函数示意，非实验数据或引擎运行结果。" if zh else "Illustrative mathematical function, not experimental data or engine output."}</p><div class="specimen-bottom"><span>{"数据 → 模型 → 证据" if zh else "DATA → MODEL → EVIDENCE"}</span><span>Ingot</span></div>
+    <div class="specimen-graphic"><img class="hero-field" src="{rel(page, "assets/diagrams/discovery-surface.svg")}" alt="{"数学曲面艺术示意" if zh else "Conceptual mathematical surface"}"></div>
+    <div class="specimen-bottom"><span>{"数据 → 模型 → 证据" if zh else "DATA → MODEL → EVIDENCE"}</span><span>Ingot</span></div>
   </div>
   <div class="hero-index">I<br>N<br>G<br>O<br>T</div>
 </section>
