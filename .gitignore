@@ -9,3 +9,5 @@ build/
 dist/
 .pytest_cache/
 artifacts/
+
+website/dist/
