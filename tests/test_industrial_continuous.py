@@ -10,7 +10,7 @@ from ingot_industrial.evidence import load as load_evidence, verify_round
 from ingot_industrial.experiment import propose
 from ingot_industrial.persistence import load, save
 from ingot_industrial.protocol import ResearchProtocol
-from ingot_industrial.replay import replay_history, replay_round
+from ingot_industrial.replay import discover_history, replay_history, replay_round
 from ingot_industrial.workflow import Target, screen
 from ingot_industrial.experiment import review
 
@@ -128,7 +128,20 @@ def test_append_preserves_holdout(tmp_path):
         if body.get("schema") in ("industrial-round-evidence/1", "industrial-renewal-evidence/1"):
             by_after[body["after"]] = path.stem
     history = tuple(by_after[s.sha256] for s in (updated, resumed, final))
+    assert discover_history(archive, final) == history
     result = replay_history(archive, history, final)
+    from ingot_industrial.evidence import store
+    duplicate = {**load_evidence(archive, history[-1]), "extra": "ambiguous"}
+    duplicate_hash = store(archive, duplicate)
+    with pytest.raises(ValueError, match="ambiguous"):
+        discover_history(archive, final)
+    (archive / (duplicate_hash + ".json")).unlink()
+    missing = archive / (history[1] + ".json")
+    saved = missing.read_bytes()
+    missing.unlink()
+    with pytest.raises(ValueError, match="Missing"):
+        discover_history(archive, final)
+    missing.write_bytes(saved)
     assert result["replayed"] and result["rounds"] == 2 and result["renewals"] == 1
     with pytest.raises(ValueError):
         replay_history(archive, (history[0], history[2]), final)
