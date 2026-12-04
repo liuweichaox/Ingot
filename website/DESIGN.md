@@ -1,18 +1,30 @@
-# Independent visual systems / 独立视觉体系
+# Ingot web design system / 官网与文档设计规范
 
-The Ingot product website and developer documentation are separate experiences. They share brand assets and content contracts, not a page template or stylesheet. The Liu Weichao personal website remains a separate repository and brand.
+This repository contains two separate web experiences with separate visual systems. Do not merge their CSS, typography, layout patterns, or navigation conventions.
 
-Ingot 产品官网与开发者文档是两种独立体验：共享品牌资产与内容契约，不共享页面模板或样式表。刘伟超个人网站位于独立仓库，保持独立品牌。
+本仓库包含两个独立的网站体验，必须分别维护视觉系统。禁止合并 CSS、字体体系、布局模式和导航约定。
 
 ## Product website / 产品官网
-- Deep navy, restrained gold, cyan data accents; science-oriented hero and visual panels.
-- Capability cards, architecture and research workflow diagrams.
-- Explains mission, system concepts, current maturity, and roadmap; no fabricated results or customer claims.
+- Identity: scientific instrument / research lab, not generic SaaS.
+- Palette: near-black blue-black canvas, mineral cyan for data, restrained brass for evidence and emphasis.
+- Typography: Manrope + Noto Sans SC; IBM Plex Mono for technical annotations.
+- Layout: spacious editorial hero, custom scientific-field SVG, angular instrument-like surfaces, restrained capability panels.
+- Graphics: source-controlled SVG; explain real system concepts, never decorative pseudo-metrics.
+- Content: distinguish current architecture from implemented and validated capabilities.
 
 ## Documentation / 技术文档
-- Neutral documentation-first palette, compact navigation, readable article width.
-- Dedicated sidebar, active-page state, code blocks, tables, and mobile navigation.
-- Technical reference rather than product marketing.
+- Identity: technical reference desk, not marketing.
+- Palette: cool paper, slate ink, desaturated teal; automatic dark theme.
+- Typography: Inter + Noto Sans SC; Fira Code for code; Source Serif 4 for major article headings.
+- Layout: narrow readable article measure, persistent compact sidebar, strong heading hierarchy, plain tables and code blocks.
+- Navigation: documentation-first, active location, responsive sidebar.
 
-## Build / 构建
-The generator selects styles-home.css and styles-docs.css independently. Combined output places the documentation stylesheet at docs/styles.css; standalone home and docs targets each receive their own styles.css.
+## Shared constraints / 共同约束
+- Use the Ingot mark and approved diagrams only.
+- Preserve bilingual parity and relative-link integrity.
+- Respect keyboard focus, reduced motion, contrast, and narrow-screen behavior.
+- Do not invent performance numbers, customer stories, product capabilities, or scientific findings.
+- Keep the personal website's editorial identity in its own repository.
+
+## Quality gates / 质量门禁
+Build all three targets; validate all local links and SVG XML; inspect desktop and mobile renders; verify no docs stylesheet is used on the product home and no product stylesheet is used in docs.
