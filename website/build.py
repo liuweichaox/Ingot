@@ -30,8 +30,10 @@ for zh in (False, True):
     prefix = "docs/" if zh else "docs/en/"
     for src, slug in [(f"docs/README{suffix}.md",""),(f"ARCHITECTURE{suffix}.md","architecture/"),(f"docs/roadmap{suffix}.md","roadmap/"),(("README.md" if zh else "README.en.md"),"overview/")]+[(f"{m}/README{suffix}.md",f"modules/{m}/") for m in MODULES]:
         PAGES[src] = prefix + slug + "index.html"
-PAGES["AGENTS.md"]="docs/en/engineering/index.html"
-PAGES["docs/adr/0001-root-monorepo.md"]="docs/en/adr/root-monorepo/index.html"
+PAGES["docs/engineering.md"]="docs/en/engineering/index.html"
+PAGES["docs/engineering.zh-CN.md"]="docs/engineering/index.html"
+PAGES["docs/adr/0001-root-monorepo.en.md"]="docs/en/adr/root-monorepo/index.html"
+PAGES["docs/adr/0001-root-monorepo.zh-CN.md"]="docs/adr/root-monorepo/index.html"
 
 def is_docs(page):
     return page.startswith("docs/")
@@ -79,7 +81,7 @@ def shell(page,zh,title,content,docs=False,alternate=None):
         canonical = f'<link rel="canonical" href="{escape(origin+public_path(physical(page)),quote=True)}">'
     return f'''<!doctype html>
 <html lang="{"zh-CN" if zh else "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ingot — evidence-driven scientific discovery and problem solving"><title>{escape(title)} · Ingot</title>{canonical}<link rel="icon" href="{rel(page,"assets/branding/ingot-mark.svg")}" type="image/svg+xml"><link rel="stylesheet" href="{rel(page,"styles.css")}"></head>
-<body class="site-{"docs" if docs else "home"}"><a class="skip" href="#content">{"跳至正文" if zh else "Skip to content"}</a><header><nav class="nav" aria-label="Primary">{nav}</nav></header>{content}<footer><div class="wrap">Ingot · Science First · AI Native · Evidence Driven · <a href="{REPO}">GitHub</a></div></footer><script defer src="{rel(page,"scene.js")}"></script></body></html>'''
+<body class="site-{"docs" if docs else "home"}"><a class="skip" href="#content">{"跳至正文" if zh else "Skip to content"}</a><header><nav class="nav" aria-label="{"主导航" if zh else "Primary"}">{nav}</nav></header>{content}<footer><div class="wrap">Ingot · {"科学优先 · AI 原生 · 证据驱动" if zh else "Science First · AI Native · Evidence Driven"} · <a href="{REPO}">GitHub</a></div></footer><script defer src="{rel(page,"scene.js")}"></script></body></html>'''
 
 def write(page,html):
     target=OUT/physical(page)
@@ -155,6 +157,10 @@ def rewrite(html,source,page):
             raise ValueError(f"Link escapes repository: {source}: {value}")
         if name == "README.zh-CN.md":
             name = "README.md"
+        if name == "AGENTS.md":
+            name = "docs/engineering.md" if page.startswith("docs/en/") else "docs/engineering.zh-CN.md"
+        if name == "docs/adr/0001-root-monorepo.md":
+            name = "docs/adr/0001-root-monorepo.en.md" if page.startswith("docs/en/") else "docs/adr/0001-root-monorepo.zh-CN.md"
         if name in PAGES:
             result=rel(page,PAGES[name])
         elif name.startswith("assets/") and target.is_file():
@@ -177,7 +183,7 @@ def documentation(source,page):
         target=PAGES[src]
         active=' aria-current="page"' if target==page else ""
         return f'<a href="{rel(page,target)}"{active}>{escape(label)}</a>'
-    for src,label in [(f"docs/README{suffix}.md","文档首页" if zh else "Documentation"),(("README.md" if zh else "README.en.md"),"项目概览" if zh else "Overview"),(f"ARCHITECTURE{suffix}.md","系统架构" if zh else "Architecture"),(f"docs/roadmap{suffix}.md","研发路线" if zh else "Roadmap"),("AGENTS.md","工程规范" if zh else "Engineering rules"),("docs/adr/0001-root-monorepo.md","架构决策" if zh else "Architecture decision")]:
+    for src,label in [(f"docs/README{suffix}.md","文档首页" if zh else "Documentation"),(("README.md" if zh else "README.en.md"),"项目概览" if zh else "Overview"),(f"ARCHITECTURE{suffix}.md","系统架构" if zh else "Architecture"),(f"docs/roadmap{suffix}.md","研发路线" if zh else "Roadmap"),(f"docs/engineering{suffix}.md","工程规范" if zh else "Engineering rules"),(("docs/adr/0001-root-monorepo.zh-CN.md" if zh else "docs/adr/0001-root-monorepo.en.md"),"架构决策" if zh else "Architecture decision")]:
         sidebar.append(item(src,label))
     sidebar.append(f'<h3>{"模块" if zh else "Subsystems"}</h3>')
     for m in MODULES:
@@ -194,6 +200,8 @@ def documentation(source,page):
     counterpart=source.replace(".zh-CN.md",".md") if zh else source[:-3]+".zh-CN.md"
     if source in ("README.md","README.en.md"):
         counterpart = "README.en.md" if zh else "README.md"
+    if source.startswith("docs/adr/0001-root-monorepo."):
+        counterpart = "docs/adr/0001-root-monorepo.en.md" if zh else "docs/adr/0001-root-monorepo.zh-CN.md"
     alt=PAGES.get(counterpart,"docs/index.html" if not zh else "docs/en/index.html")
     atlas = ""
     if source in ("compute/README.md", "compute/README.zh-CN.md"):
@@ -203,7 +211,7 @@ def documentation(source,page):
         atlas = f'<figure class="docs-atlas-figure"><a href="{src}"><img src="{src}" alt="{title}" loading="lazy"></a><figcaption>{title}</figcaption></figure>'
     search_label = "筛选文档目录" if zh else "Filter documentation"
     search = f'<label class="doc-filter-label" for="doc-filter">{search_label}</label><input id="doc-filter" type="search" placeholder="{search_label}" autocomplete="off"><p id="doc-filter-status" role="status"></p>'
-    content=f'<main id="content" class="docs"><aside class="sidebar">{search}<nav aria-label="Documentation">{"".join(sidebar)}</nav></aside><article>{html}{atlas}</article></main>'
+    content=f'<main id="content" class="docs"><aside class="sidebar">{search}<nav aria-label="{"文档导航" if zh else "Documentation"}">{"".join(sidebar)}</nav></aside><article>{html}{atlas}</article></main>'
     write(page,shell(page,zh,source.split("/")[-1].replace(".md",""),content,True,alt))
 
 class Links(HTMLParser):
@@ -263,8 +271,6 @@ def main():
         for source, page in PAGES.items():
             if ".zh-CN.md" in source or source == "README.md":
                 aliases["docs/zh-CN/" + page.removeprefix("docs/")] = page
-        aliases["docs/engineering/index.html"] = PAGES["AGENTS.md"]
-        aliases["docs/adr/root-monorepo/index.html"] = PAGES["docs/adr/0001-root-monorepo.md"]
     for alias, target in aliases.items():
         href = escape(rel(alias, target), quote=True)
         lang = "en" if target.startswith("docs/en/") else "zh-CN"
