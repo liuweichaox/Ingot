@@ -11,6 +11,9 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "campaign":
+        from .campaign import main as campaign_main
+        return campaign_main(argv[1:])
     if argv and argv[0] == "feedback":
         from .feedback import main as feedback_main
         return feedback_main(argv[1:])

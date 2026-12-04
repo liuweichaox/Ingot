@@ -116,6 +116,17 @@ jobs:
           ingot verify feedback.json
           ingot feedback augment --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --feedback feedback.json --allow-synthetic --output augmented.csv
           python -c "import csv,json; assert len(list(csv.DictReader(open('augmented.csv'))))==36; assert not json.load(open('feedback.json'))['body']['result']['externally_verified']"
+      - name: Run two-round synthetic research campaign
+        run: |
+          ingot campaign init --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --spec examples/industrial/bayesian_spec.json --budget 20 --max-rounds 2 --target 1000 --source-kind synthetic --db campaign.db
+          for ROUND in 1 2; do
+            ingot campaign next --schema examples/industrial/schema.json --db campaign.db --output campaign-proposal-$ROUND.json
+            ingot feedback review --proposal campaign-proposal-$ROUND.json --reviewer ci-fixture --decision accepted_for_manual_reviewed_work --rationale "Synthetic only" --output campaign-review-$ROUND.json
+            python -c "import json,sys; n=sys.argv[1]; p=json.load(open('campaign-proposal-'+n+'.json'))['body']; s=p['result']['selected']; json.dump([dict(run_id='run-0001',point=dict(zip(p['parameters']['spec']['features'],s['point'])),status='completed',response=30.0,actual_cost=10,note='Synthetic fixture')],open('campaign-measurement-'+n+'.json','w'))" "$ROUND"
+            ingot campaign record --schema examples/industrial/schema.json --db campaign.db --review campaign-review-$ROUND.json --measurements campaign-measurement-$ROUND.json --reviewer ci-fixture --source synthetic-fixture/1
+          done
+          ingot campaign status --db campaign.db > campaign-status.json
+          python -c "import json; r=json.load(open('campaign-status.json')); assert r['rounds']==2 and r['spent']==20 and r['status']=='round_limit'; a=json.load(open('campaign-proposal-1.json')); b=json.load(open('campaign-proposal-2.json')); assert a['body']['inputs']['snapshot']!=b['body']['inputs']['snapshot']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -140,3 +151,5 @@ jobs:
             experiment-review.json
             feedback.json
             augmented.csv
+            campaign-status.json
+            campaign-proposal-*.json
