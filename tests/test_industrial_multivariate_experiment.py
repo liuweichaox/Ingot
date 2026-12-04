@@ -89,6 +89,32 @@ def test_reviewed_multivariate_run(tmp_path):
     assert replay_history(root, history, final)["rounds"] == 2
     with pytest.raises(ValueError):
         replay_history(root, history[1:], final)
+    from concurrent.futures import ThreadPoolExecutor
+    from shutil import copytree
+    from ingot_industrial.campaign import initialize, commit, head
+
+    journal = tmp_path / "journal"
+    initialize(journal, state)
+    copytree(root, journal / "evidence", dirs_exist_ok=True)
+    assert head(journal) == state
+
+    def attempt(_):
+        try:
+            return commit(journal, state.sha256, history[0])
+        except (ValueError, FileExistsError):
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(attempt, range(2)))
+    assert results.count(updated) == 1
+    assert results.count(None) == 1
+    assert head(journal) == updated
+    with pytest.raises(ValueError, match="Stale"):
+        commit(journal, state.sha256, history[0])
+    assert commit(journal, updated.sha256, history[1]) == renewed
+    assert commit(journal, renewed.sha256, history[2]) == final
+    assert head(journal) == final
+
     evidence = root / (final.rounds[-1].feedback + ".json")
     evidence.write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError):
