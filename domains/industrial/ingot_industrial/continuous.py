@@ -10,6 +10,7 @@ from ingot_data.table import Schema
 
 from .dataset import Experiment, IndustrialDataset
 from .evidence import store
+from .environment import fingerprint
 from .experiment import collect, compare, propose
 from .protocol import ResearchProtocol
 from .multivariate_protocol import MultivariateProtocol
@@ -165,6 +166,7 @@ def incorporate(
             store(evidence_root, asdict(declared))
         store(evidence_root, {
             "schema": "industrial-round-evidence/1",
+            "environment": store(evidence_root, fingerprint()),
             "before": state.sha256, "after": updated.sha256,
             "proposal": proposal["sha256"], "review": approval["sha256"],
             "feedback": feedback["sha256"], "screening": report.sha256,
