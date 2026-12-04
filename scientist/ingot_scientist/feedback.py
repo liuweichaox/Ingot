@@ -4,21 +4,21 @@ from ingot_core.artifacts import Capability,envelope,verify,digest
 
 REVIEW=Capability("ingot.scientist.experiment_review","1","experiment-proposal/1","review-record/1",("Local unauthenticated reviewer attestation",))
 FEEDBACK=Capability("ingot.scientist.experiment_feedback","1","reviewed-measurement/1","feedback-record/1",("Measurement provenance is declared, not independently verified",))
-SUPPORTED={"ingot.compute.factorial_design","ingot.compute.active_design","ingot.compute.gaussian_process_acquisition","ingot.industrial.screening_proposal"}
+SUPPORTED={"ingot.compute.factorial_design","ingot.compute.active_design","ingot.compute.gaussian_process_acquisition"}
 
 def text(value):
     if not isinstance(value,str) or not value.strip() or len(value)>2000:
         raise ValueError("Nonempty bounded attestation text required")
     return value
 
-def planned_runs(proposal):
+def planned_runs(proposal, *, extra_capabilities=()):
     if not verify(proposal):
         raise ValueError("Invalid proposal integrity")
     body=proposal["body"]
     kind=body["capability"]["identifier"]
     result=body["result"]
     spec=body["parameters"]["spec"]
-    if kind not in SUPPORTED or result["status"]!="requires_review" or result["execution_authorized"] is not False:
+    if (kind not in SUPPORTED and kind not in extra_capabilities) or result["status"]!="requires_review" or result["execution_authorized"] is not False:
         raise ValueError("Unsupported or blocked experiment proposal")
     if kind=="ingot.compute.factorial_design":
         factors=spec["factors"]
@@ -33,16 +33,16 @@ def planned_runs(proposal):
         raise ValueError("Invalid planned runs")
     return runs
 
-def review(proposal,reviewer,decision,rationale):
-    planned_runs(proposal)
+def review(proposal,reviewer,decision,rationale, *, extra_capabilities=()):
+    planned_runs(proposal, extra_capabilities=extra_capabilities)
     if decision not in ("accepted_for_manual_reviewed_work","rejected"):
         raise ValueError("Invalid review decision")
     return envelope(REVIEW,{"proposal":proposal["sha256"]},{},
         {"reviewer":text(reviewer),"decision":decision,"rationale":text(rationale),
          "execution_authorized":False,"authenticated":False},{})
 
-def collect(proposal,approval,measurements,schema,reviewer,source,source_kind):
-    runs=planned_runs(proposal)
+def collect(proposal,approval,measurements,schema,reviewer,source,source_kind, *, extra_capabilities=()):
+    runs=planned_runs(proposal, extra_capabilities=extra_capabilities)
     if not verify(approval) or approval["body"]["capability"]["identifier"]!=REVIEW.identifier or approval["body"]["inputs"]["proposal"]!=proposal["sha256"]:
         raise ValueError("Review does not match proposal")
     if approval["body"]["result"]["decision"]!="accepted_for_manual_reviewed_work":
