@@ -80,3 +80,30 @@ def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState)
         raise ValueError("History does not match final checkpoint")
     return {"after": previous, "rounds": rounds, "renewals": renewals,
             "replayed": True, "externally_verified": False}
+
+
+def discover_history(root: Path, final: ResearchState) -> tuple[str, ...]:
+    """Find a unique predecessor chain; reject ambiguity rather than guess."""
+    by_after: dict[str, list[tuple[str, str]]] = {}
+    for count, path in enumerate(root.glob("*.json"), 1):
+        if count > 10000:
+            raise ValueError("Archive scan limit exceeded")
+        body = load(root, path.stem)
+        if body.get("schema") in ("industrial-round-evidence/1", "industrial-renewal-evidence/1"):
+            by_after.setdefault(body["after"], []).append((path.stem, body["before"]))
+    cursor = final.sha256
+    history: list[str] = []
+    seen = set()
+    expected = len(final.rounds) + len(final.retired_holdouts)
+    if not 1 <= expected <= 200:
+        raise ValueError("Invalid history length")
+    for _ in range(expected):
+        candidates = by_after.get(cursor, [])
+        if len(candidates) != 1 or cursor in seen:
+            raise ValueError("Missing or ambiguous history predecessor")
+        seen.add(cursor)
+        checksum, cursor = candidates[0]
+        history.append(checksum)
+    if by_after.get(cursor):
+        raise ValueError("Unexpected earlier history")
+    return tuple(reversed(history))
