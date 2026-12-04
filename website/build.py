@@ -110,9 +110,9 @@ def landing(zh):
     <p class="hero-status"><i></i>{status}</p>
   </div>
   <div class="specimen" aria-label="Scientific discovery visualization">
-    <div class="specimen-top"><span>{"科学发现" if zh else "SCIENTIFIC DISCOVERY"}</span><span>01</span></div>
-    <div class="specimen-graphic"><img class="hero-field" src="{rel(page, "assets/diagrams/discovery-surface.svg")}" alt="{"数学曲面艺术示意" if zh else "Conceptual mathematical surface"}"></div>
-    <div class="specimen-bottom"><span>{"数据 → 模型 → 证据" if zh else "DATA → MODEL → EVIDENCE"}</span><span>Ingot</span></div>
+    
+    <div class="specimen-graphic"><img class="hero-field" src="{rel(page, "assets/diagrams/discovery-surface.svg")}" alt="{"抽象数学等值线艺术示意" if zh else "Abstract mathematical contours"}"></div>
+    <p class="art-credit">{"数学艺术 · 概念示意" if zh else "Mathematical art · conceptual illustration"}</p>
   </div>
   <div class="hero-index">I<br>N<br>G<br>O<br>T</div>
 </section>
