@@ -60,6 +60,8 @@ def test_reviewed_multivariate_run(tmp_path, monkeypatch):
     state = freeze_protocol(start(data, split, 10., 3, "synthetic"), protocol)
     assert screen_frozen(state, protocol).sha256 == report.sha256
     root = tmp_path / "evidence"
+    from ingot_industrial.sources import archive_csv
+    _, initial_source = archive_csv(root, path, data.columns)
     updated = incorporate(state, report, schema, index, protocol.procedure, approval,
                           [measurement], "reviewer", "fixture", "c", "cs0", evidence_root=root)
     assert updated.status == "requires_fresh_holdout"
@@ -70,7 +72,8 @@ def test_reviewed_multivariate_run(tmp_path, monkeypatch):
     save(updated, checkpoint)
     assert load(checkpoint) == updated
     path.write_text("experiment_id,batch_id,sample_id,x,z,y\nd0,d,ds0,0,0,0\nd1,d,ds1,1,1,5", encoding="utf-8")
-    renewed = renew_holdout(updated, load_csv(path, ("x", "z", "y")), "synthetic", evidence_root=root)
+    fresh, fresh_source = archive_csv(root, path, data.columns)
+    renewed = renew_holdout(updated, fresh, "synthetic", evidence_root=root, source_manifest=fresh_source)
     assert renewed.status == "ready"
     assert renewed.protocol_sha256 == protocol.sha256
     assert renewed.split.test_ids == ("d0", "d1")
@@ -91,6 +94,18 @@ def test_reviewed_multivariate_run(tmp_path, monkeypatch):
         with pytest.raises(ValueError, match="Numerical environment mismatch"):
             replay_round(root, history[0])
     assert replay_history(root, history, final)["rounds"] == 2
+    assert replay_history(root, history, final, initial_source=initial_source,
+                          require_sources=True)["all_csv_sources_verified"]
+    with pytest.raises(ValueError, match="Initial raw source"):
+        replay_history(root, history, final, require_sources=True)
+    with pytest.raises(ValueError, match="Initial raw source mismatch"):
+        replay_history(root, history, final, initial_source=fresh_source)
+    raw_path = root / "sources" / (fresh.ref.sha256 + ".csv")
+    raw = raw_path.read_bytes()
+    raw_path.write_bytes(raw + b"\\n")
+    with pytest.raises(ValueError, match="Raw source integrity"):
+        replay_history(root, history, final)
+    raw_path.write_bytes(raw)
     with pytest.raises(ValueError):
         replay_history(root, history[1:], final)
     from concurrent.futures import ThreadPoolExecutor
