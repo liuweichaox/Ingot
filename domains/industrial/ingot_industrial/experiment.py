@@ -4,7 +4,7 @@ import math
 
 from ingot_core.artifacts import Capability, envelope, verify
 from ingot_data.table import Schema
-from ingot_scientist.feedback import FEEDBACK
+from ingot_scientist.feedback import FEEDBACK, collect as collect_feedback, review as review_proposal
 
 from .workflow import ScreeningReport
 
@@ -73,3 +73,13 @@ def compare(proposal: dict, feedback: dict) -> dict:
             "status": record["status"], "source_kind": f["result"]["source_kind"],
             "budget_exceeded": f["result"]["budget_exceeded"],
             "execution_authorized": False, "externally_verified": False}
+
+
+def review(proposal, reviewer, decision, rationale):
+    return review_proposal(proposal, reviewer, decision, rationale,
+                           extra_capabilities=(CAPABILITY.identifier,))
+
+
+def collect(proposal, approval, measurements, schema, reviewer, source, source_kind):
+    return collect_feedback(proposal, approval, measurements, schema, reviewer, source,
+                            source_kind, extra_capabilities=(CAPABILITY.identifier,))
