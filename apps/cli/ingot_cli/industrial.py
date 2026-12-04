@@ -9,6 +9,7 @@ from ingot_data.table import read_schema
 from ingot_industrial.constraints import ConstraintSet, LinearLimit, Parameter
 from ingot_industrial.continuous import freeze_protocol, incorporate, renew_holdout, screen_frozen, start
 from ingot_industrial.dataset import load_csv
+from ingot_industrial.evidence import store
 from ingot_industrial.experiment import propose, review
 from ingot_industrial.persistence import load, save
 from ingot_industrial.protocol import ResearchProtocol
@@ -63,6 +64,7 @@ def main(argv):
     p.add_argument("--test-fraction", type=float, default=0.25)
     p.add_argument("--source-kind", choices=("synthetic", "measured_attestation"), required=True)
     p = command("freeze", ("state", "spec", "schema", "output"))
+    p.add_argument("--evidence-dir", type=Path)
     p.add_argument("--protocol", required=True)
     p = command("screen", ("state", "spec", "output"))
     p.add_argument("--schema", type=Path)
@@ -75,6 +77,7 @@ def main(argv):
         p.add_argument("--index", type=int, required=True)
         p.add_argument("--protocol", required=True)
         if name == "feedback":
+            p.add_argument("--evidence-dir", type=Path)
             for key in ("reviewer", "source", "batch-id", "sample-id"):
                 p.add_argument("--" + key, required=True)
     p = command("review", ("proposal", "output"))
@@ -102,7 +105,11 @@ def main(argv):
             elif args.action == "freeze":
                 protocol = _report(state, read(args.spec), read_schema(args.schema),
                                    args.protocol, freeze=True)
-                save(freeze_protocol(state, protocol), args.output)
+                frozen = freeze_protocol(state, protocol)
+                if args.evidence_dir is not None:
+                    store(args.evidence_dir, asdict(protocol))
+                    store(args.evidence_dir, asdict(frozen))
+                save(frozen, args.output)
             elif args.action == "renew":
                 fresh = load_csv(args.input, state.dataset.columns)
                 save(renew_holdout(state, fresh, args.source_kind), args.output)
@@ -116,7 +123,7 @@ def main(argv):
                 else:
                     updated = incorporate(state, report, read_schema(args.schema), args.index,
                         args.protocol, read(args.approval), read(args.measurements), args.reviewer,
-                        args.source, args.batch_id, args.sample_id)
+                        args.source, args.batch_id, args.sample_id, evidence_root=args.evidence_dir)
                     save(updated, args.output)
         return 0
     except (ValueError, OSError, KeyError, TypeError, AttributeError, ArithmeticError, csv.Error) as exc:
