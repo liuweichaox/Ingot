@@ -9,7 +9,7 @@ from ingot_data.table import read_schema
 from ingot_industrial.constraints import ConstraintSet, LinearLimit, Parameter
 from ingot_industrial.continuous import freeze_protocol, incorporate, renew_holdout, screen_frozen, start
 from ingot_industrial.dataset import load_csv
-from ingot_industrial.evidence import store
+from ingot_industrial.evidence import store, verify_round
 from ingot_industrial.experiment import propose, review
 from ingot_industrial.persistence import load, save
 from ingot_industrial.protocol import ResearchProtocol
@@ -87,6 +87,8 @@ def main(argv):
     p = command("renew", ("state", "input", "output"))
     p.add_argument("--source-kind", choices=("synthetic", "measured_attestation"), required=True)
     command("status", ("state",))
+    p = command("verify", ("evidence-dir",))
+    p.add_argument("--manifest", required=True)
     args = parser.parse_args(argv)
     try:
         if args.action == "init":
@@ -94,6 +96,8 @@ def main(argv):
             state = start(dataset, split_batches(dataset, test_fraction=args.test_fraction,
                           seed=args.seed), args.budget, args.max_rounds, args.source_kind)
             save(state, args.output)
+        elif args.action == "verify":
+            print(canonical_json(verify_round(args.evidence_dir, args.manifest)).decode())
         elif args.action == "review":
             _write(args.output, review(read(args.proposal), args.reviewer, args.decision, args.rationale))
         else:
