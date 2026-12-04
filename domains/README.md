@@ -26,3 +26,5 @@ The initial screening workflow links batch association, training-only regression
 The industrial experiment adapter converts a screened single-response candidate into a review-only proposal, reuses local review and feedback collection, and compares measured and predicted responses. Attestations are unauthenticated; batch-aware training augmentation and campaign integration remain pending.
 
 Industrial research state appends reviewed completed observations to training only, retains failed-round metadata and budget accounting, and stops before reusing a historical holdout as fresh confirmation. Fresh-holdout enrollment and persistent campaign storage remain pending.
+
+Holdout renewal now resumes a paused industrial research state with disjoint experiment, batch and sample identifiers, matching columns and declared source kind. Retired holdouts enter historical training and their split references are retained. Independence and freshness remain attestations; persistence and CLI are not yet implemented.
