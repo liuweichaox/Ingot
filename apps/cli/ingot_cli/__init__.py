@@ -11,6 +11,9 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "benchmark":
+        from .benchmark import main as benchmark_main
+        return benchmark_main(argv[1:])
     if argv and argv[0] == "tools":
         from .tooling import main as tools_main
         return tools_main(argv[1:])

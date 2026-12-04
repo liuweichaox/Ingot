@@ -88,6 +88,11 @@ jobs:
           ingot tools --list
           ingot tools --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --replay examples/industrial/tool_proposal.json --feature temperature_c --feature pressure_kpa --allow-tool association --allow-tool regression --approve-local-analysis --checkpoint tools.db --output tools.json
           python -c "import json; r=json.load(open('tools.json')); assert r['status']=='completed'; e=r['results']['execute']['body']['result']; assert e['status']=='completed' and e['evidence_kind']=='prediction' and not e['physical_execution_authorized']"
+      - name: Run public synthetic scientific benchmark
+        run: |
+          ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
+          ingot verify benchmark.json
+          python -c "import json; r=json.load(open('benchmark.json'))['body']['result']; assert r['passed']; print(json.dumps(r['metrics'],indent=2))"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -105,3 +110,4 @@ jobs:
             study.json
             adaptive.json
             tools.json
+            benchmark.json
