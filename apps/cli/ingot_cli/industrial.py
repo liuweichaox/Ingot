@@ -7,28 +7,37 @@ from pathlib import Path
 from ingot_core.artifacts import canonical_json
 from ingot_data.table import read_schema
 from ingot_industrial.constraints import ConstraintSet, LinearLimit, Parameter
-from ingot_industrial.continuous import incorporate, renew_holdout, start
+from ingot_industrial.continuous import freeze_protocol, incorporate, renew_holdout, screen_frozen, start
 from ingot_industrial.dataset import load_csv
 from ingot_industrial.experiment import propose, review
 from ingot_industrial.persistence import load, save
+from ingot_industrial.protocol import ResearchProtocol
 from ingot_industrial.splitting import split_batches
 from ingot_industrial.workflow import Target, screen
 
 from .feedback import read
 
 
-def _report(state, spec):
+def _report(state, spec, schema=None, procedure=None, *, freeze=False):
     if state.status != "ready":
         raise ValueError("Research state not ready")
     constraints = ConstraintSet(
         tuple(Parameter(**p) for p in spec["parameters"]),
-        min(spec["budget"], state.budget - state.spent),
+        spec["budget"] if freeze or state.protocol_sha256 else min(spec["budget"], state.budget - state.spent),
         tuple(LinearLimit(r["name"], tuple(r["coefficients"]), r["upper"])
               for r in spec.get("limits", [])),
         spec.get("fixed_cost", 0.0),
     )
-    return screen(state.dataset, state.split, constraints,
-                  tuple(Target(**t) for t in spec["targets"]), tuple(spec["axis"]))
+    targets = tuple(Target(**t) for t in spec["targets"])
+    axis = tuple(spec["axis"])
+    if freeze or state.protocol_sha256:
+        if schema is None or procedure is None:
+            raise ValueError("Frozen screening requires schema and protocol")
+        protocol = ResearchProtocol(constraints, targets, axis, schema.digest, procedure)
+        if freeze:
+            return protocol
+        return screen_frozen(state, protocol)
+    return screen(state.dataset, state.split, constraints, targets, axis)
 
 
 def _write(path, value):
@@ -53,7 +62,11 @@ def main(argv):
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--test-fraction", type=float, default=0.25)
     p.add_argument("--source-kind", choices=("synthetic", "measured_attestation"), required=True)
-    command("screen", ("state", "spec", "output"))
+    p = command("freeze", ("state", "spec", "schema", "output"))
+    p.add_argument("--protocol", required=True)
+    p = command("screen", ("state", "spec", "output"))
+    p.add_argument("--schema", type=Path)
+    p.add_argument("--protocol")
     for name, paths in (
         ("propose", ("state", "spec", "schema", "output")),
         ("feedback", ("state", "spec", "schema", "approval", "measurements", "output")),
@@ -85,12 +98,17 @@ def main(argv):
             if args.action == "status":
                 print(canonical_json({"status": state.status, "sha256": state.sha256,
                       "spent": state.spent, "remaining_budget": max(0, state.budget-state.spent),
-                      "rounds": len(state.rounds), "dataset": asdict(state.dataset.ref)}).decode())
+                      "rounds": len(state.rounds), "protocol_sha256": state.protocol_sha256, "dataset": asdict(state.dataset.ref)}).decode())
+            elif args.action == "freeze":
+                protocol = _report(state, read(args.spec), read_schema(args.schema),
+                                   args.protocol, freeze=True)
+                save(freeze_protocol(state, protocol), args.output)
             elif args.action == "renew":
                 fresh = load_csv(args.input, state.dataset.columns)
                 save(renew_holdout(state, fresh, args.source_kind), args.output)
             else:
-                report = _report(state, read(args.spec))
+                schema = read_schema(args.schema) if args.schema else None
+                report = _report(state, read(args.spec), schema, args.protocol)
                 if args.action == "screen":
                     _write(args.output, {"sha256": report.sha256, "body": asdict(report)})
                 elif args.action == "propose":
