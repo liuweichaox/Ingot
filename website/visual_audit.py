@@ -12,6 +12,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     for width,height in [(1440,900),(390,844)]:
         ctx = browser.new_context(viewport={"width":width,"height":height}, reduced_motion="reduce", device_scale_factor=1)
+        reference = None
         for file in pages:
             name = file.relative_to(root).as_posix()
             page = ctx.new_page()
@@ -21,9 +22,24 @@ with sync_playwright() as p:
             details = page.evaluate("""() => ({overflow:document.documentElement.scrollWidth>innerWidth+2,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})""")
             if details["overflow"] or details["broken"]:
                 issues.append({"page":name,"width":width,**details})
+            geometry = page.evaluate("""() => {
+                const article = document.querySelector('.docs > article');
+                const sidebar = document.querySelector('.docs > .sidebar');
+                if (!article || !sidebar) return null;
+                const a = article.getBoundingClientRect(), s = sidebar.getBoundingClientRect();
+                return [a.x, a.width, s.x, s.width];
+            }""")
+            if geometry is not None:
+                if reference is None:
+                    reference = geometry
+                elif any(abs(a-b) > 1 for a,b in zip(geometry, reference)):
+                    issues.append({"page":name,"width":width,"layout":geometry,"expected":reference})
             page.screenshot(path=str(out/(str(width)+"-"+name.replace("/","-")+".png")),full_page=True,animations="disabled")
             page.close()
         ctx.close()
     browser.close()
 (out/"report.json").write_text(json.dumps({"pages":len(pages),"viewports":2,"issues":issues},indent=2),encoding="utf-8")
 print(json.dumps({"pages":len(pages),"viewports":2,"issues":issues},indent=2))
+
+if any("layout" in issue for issue in issues):
+    raise SystemExit("Documentation layout geometry differs between pages")
