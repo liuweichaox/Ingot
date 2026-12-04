@@ -21,6 +21,8 @@ def _split(raw: dict) -> BatchSplit:
 
 def _validate(state: ResearchState) -> None:
     start(state.dataset, state.split, state.budget, state.max_rounds, state.source_kind)
+    if state.protocol_sha256 is not None:
+        DatasetRef(state.protocol_sha256)
     if len(state.rounds) > state.max_rounds or len({r.proposal for r in state.rounds}) != len(state.rounds):
         raise ValueError("Invalid round history")
     if len({r.feedback for r in state.rounds}) != len(state.rounds):
@@ -75,7 +77,7 @@ def _validate(state: ResearchState) -> None:
 def save(state: ResearchState, path: Path) -> str:
     """Create a new checkpoint; never overwrite an existing file."""
     _validate(state)
-    body = {"schema": "industrial-checkpoint/1", "state": asdict(state)}
+    body = {"schema": "industrial-checkpoint/2", "state": asdict(state)}
     checksum = digest(body)
     raw = canonical_json({"sha256": checksum, "body": body})
     if len(raw) > MAX_BYTES:
@@ -104,7 +106,7 @@ def load(path: Path) -> ResearchState:
         artifact = json.loads(raw, object_pairs_hook=_unique)
         body = artifact["body"]
         if (set(artifact) != {"body", "sha256"} or digest(body) != artifact["sha256"]
-                or body["schema"] != "industrial-checkpoint/1"):
+                or body["schema"] != "industrial-checkpoint/2"):
             raise ValueError("Invalid checkpoint integrity or schema")
         s = body["state"]
         d = s["dataset"]
@@ -116,7 +118,7 @@ def load(path: Path) -> ResearchState:
         state = ResearchState(
             dataset, _split(s["split"]), s["budget"], s["max_rounds"], s["source_kind"],
             tuple(RoundRecord(**r) for r in s["rounds"]), s["spent"], s["status"],
-            tuple(_split(r) for r in s["retired_holdouts"]),
+            tuple(_split(r) for r in s["retired_holdouts"]), s["protocol_sha256"],
         )
         if digest(asdict(state)) != digest(s):
             raise ValueError("Unexpected checkpoint fields")
