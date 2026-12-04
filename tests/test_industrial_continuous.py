@@ -85,6 +85,9 @@ def test_append_preserves_holdout(tmp_path):
     assert final.retired_holdouts == resumed.retired_holdouts
     assert final.status == "requires_fresh_holdout"
 
+    for status in ("ready", "round_limit", "budget_exhausted", "measurement_failed"):
+        with pytest.raises(ValueError):
+            save(replace(final, status=status), tmp_path / f"{status}.json")
     checkpoint = tmp_path / "checkpoint.json"
     save(final, checkpoint)
     restored = load(checkpoint)
