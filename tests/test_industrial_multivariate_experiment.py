@@ -1,0 +1,52 @@
+from dataclasses import replace
+from itertools import product
+
+import pytest
+
+from ingot_core.artifacts import verify
+from ingot_data.table import Schema, Variable
+from ingot_industrial import BatchSplit, load_csv
+from ingot_industrial.constraints import ConstraintSet, Parameter
+from ingot_industrial.multivariate_experiment import collect, compare, propose, review
+from ingot_industrial.multivariate_screening import screen_multivariate
+from ingot_industrial.workflow import Target
+
+
+def test_reviewed_multivariate_run(tmp_path):
+    path = tmp_path / "data.csv"
+    rows = ["experiment_id,batch_id,sample_id,x,z,y"]
+    for batch, points in (("a", tuple(product((0, 1), repeat=2))),
+                          ("b", ((0, 0), (1, 1)))):
+        for i, (x, z) in enumerate(points):
+            rows.append(f"{batch}{i},{batch},{batch}s{i},{x},{z},{2*x+3*z}")
+    path.write_text("\n".join(rows), encoding="utf-8")
+    data = load_csv(path, ("x", "z", "y"))
+    split = BatchSplit(data.ref, tuple(f"a{i}" for i in range(4)), ("b0", "b1"), 0)
+    constraints = ConstraintSet((Parameter("x", "1", 0, 1, 0, 1),
+                                 Parameter("z", "1", 0, 1, 0, 1)), 2)
+    report = screen_multivariate(data, split, constraints, (Target("y", "maximize", .01),),
+                                 ((0., 1.), (0., 1.)))
+    schema = Schema("id", (Variable("x", "1"), Variable("z", "1"),
+                           Variable("y", "1", "response")))
+    index = next(i for i, c in enumerate(report.front) if c.point == (1., 1.))
+    with pytest.raises(ValueError, match="recomputation"):
+        propose(data, replace(report, evaluated=999), schema, index, "synthetic protocol")
+    proposal = propose(data, report, schema, index, "synthetic protocol")
+    assert verify(proposal)
+    assert proposal["body"]["result"]["execution_authorized"] is False
+    measurement = {"run_id": "run-0001", "point": {"x": 1., "z": 1.},
+                   "status": "completed", "response": 4., "actual_cost": 2., "note": "synthetic"}
+    rejected = review(proposal, "reviewer", "rejected", "test")
+    with pytest.raises(ValueError):
+        collect(proposal, rejected, [measurement], schema, "reviewer", "fixture", "synthetic")
+    approval = review(proposal, "reviewer", "accepted_for_manual_reviewed_work", "test")
+    with pytest.raises(ValueError):
+        collect(proposal, approval, [{**measurement, "point": {"x": 1., "z": 0.}}],
+                schema, "reviewer", "fixture", "synthetic")
+    feedback = collect(proposal, approval, [measurement], schema, "reviewer", "fixture", "synthetic")
+    result = compare(proposal, feedback)
+    assert result["absolute_error"] == pytest.approx(1.)
+    assert result["externally_verified"] is False
+    failed = collect(proposal, approval, [{**measurement, "status": "failed", "response": None}],
+                     schema, "reviewer", "fixture", "synthetic")
+    assert compare(proposal, failed)["absolute_error"] is None
