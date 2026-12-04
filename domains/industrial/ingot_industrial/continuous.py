@@ -17,6 +17,7 @@ from .multivariate_protocol import MultivariateProtocol
 from .multivariate_screening import MultivariateScreening
 from . import multivariate_experiment
 from .splitting import BatchSplit, validate_split
+from .sources import reconstruct
 from .workflow import ScreeningReport
 
 
@@ -181,11 +182,14 @@ def incorporate(
 
 
 def renew_holdout(state: ResearchState, fresh: IndustrialDataset, source_kind: str, *,
-                  evidence_root: Path | None = None) -> ResearchState:
+                  evidence_root: Path | None = None, source_manifest: str | None = None) -> ResearchState:
     """Enroll a new holdout; retire the old one into historical training.
 
     Freshness and source kind are caller attestations, not proof of independence.
     """
+    if source_manifest is not None:
+        if evidence_root is None or reconstruct(evidence_root, source_manifest) != fresh:
+            raise ValueError("Renewal raw source mismatch")
     if state.status != "requires_fresh_holdout":
         raise ValueError("State does not permit holdout renewal")
     if source_kind != state.source_kind or fresh.columns != state.dataset.columns:
@@ -214,6 +218,7 @@ def renew_holdout(state: ResearchState, fresh: IndustrialDataset, source_kind: s
     if evidence_root is not None:
         store(evidence_root, {
             "schema": "industrial-renewal-evidence/1",
+            **({"source_manifest": source_manifest} if source_manifest is not None else {}),
             "before": store(evidence_root, asdict(state)),
             "after": store(evidence_root, asdict(updated)),
             "fresh": store(evidence_root, asdict(fresh)),
