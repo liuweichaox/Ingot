@@ -8,6 +8,8 @@ from .constraints import ConstraintSet, LinearLimit, Parameter
 from .continuous import incorporate, renew_holdout, ResearchState
 from .dataset import Experiment, IndustrialDataset
 from .evidence import load, verify_round
+from .environment import fingerprint
+from ingot_core.artifacts import digest
 from .experiment import propose
 from . import multivariate_experiment
 from .multivariate_screening import screen_multivariate
@@ -18,6 +20,8 @@ from .workflow import Target, screen
 def replay_round(root: Path, checksum: str) -> dict:
     verified = verify_round(root, checksum)
     m = load(root, checksum)
+    if "environment" in m and digest(fingerprint()) != m["environment"]:
+        raise ValueError("Numerical environment mismatch")
     state = restore_state(load(root, m["before"]))
     archived = load(root, m["screening"])
     c = archived["constraints"]
@@ -49,7 +53,7 @@ def replay_round(root: Path, checksum: str) -> dict:
                           m["reviewer"], m["source"], m["batch_id"], m["sample_id"])
     if updated.sha256 != m["after"] or updated.rounds[-1].feedback != m["feedback"]:
         raise ValueError("State or feedback replay mismatch")
-    return {**verified, "replayed": True}
+    return {**verified, "replayed": True, "environment_matched": "environment" in m}
 
 
 def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState) -> dict:
