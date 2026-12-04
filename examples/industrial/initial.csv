@@ -1,0 +1,9 @@
+experiment_id,batch_id,sample_id,x,y
+a0,a,as0,0,0
+a1,a,as1,1,2
+a2,a,as2,2,4
+a3,a,as3,3,6
+b0,b,bs0,0,0
+b1,b,bs1,1,2
+b2,b,bs2,2,4
+b3,b,bs3,3,6
