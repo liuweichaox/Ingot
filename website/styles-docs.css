@@ -5,13 +5,13 @@
 @media(prefers-color-scheme:dark){:root{--bg:#101714;--paper:#17211c;--ink:#e9eee8;--muted:#a7b3aa;--line:#34423a;--accent:#b4d2b8;--soft:#1c2a22;--code:#0b110e}.docs article p,.docs article li{color:#aebbb2}.docs article img{border-color:#35483c}.sidebar a[aria-current=page]{background:#24362a}}
 @media(max-width:980px){.docs{grid-template-columns:220px minmax(0,1fr);gap:38px;padding:30px 22px 80px}}@media(max-width:700px){.nav{padding:12px 17px;gap:13px;flex-wrap:wrap}.nav .spacer{display:none}.nav>a:not(.brand){font-size:9px}.docs{display:block;padding:20px 17px 55px}.sidebar{position:static;max-height:240px;border-right:0;border-bottom:1px solid var(--line);padding:0 0 15px;margin-bottom:30px}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar h3{grid-column:1/-1}.sidebar a{font-size:11px}.docs article>h1{font-size:34px}.docs article h2{font-size:23px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-#cosmos{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.26}
-body.site-docs{position:relative;background-image:radial-gradient(ellipse at 12% 8%,rgba(115,158,126,.09),transparent 32%),radial-gradient(ellipse at 90% 70%,rgba(115,158,126,.06),transparent 35%)}
+#cosmos{display:none!important}
+body.site-docs{position:relative;background-image:linear-gradient(rgba(89,120,101,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(89,120,101,.022) 1px,transparent 1px),radial-gradient(ellipse at 12% 8%,rgba(115,158,126,.07),transparent 32%);background-size:56px 56px,56px 56px,auto}
 body.site-docs>header,body.site-docs>.docs,body.site-docs>footer{position:relative;z-index:1}
 body.site-docs .sidebar a[aria-current=page]{box-shadow:inset 0 0 22px rgba(75,130,94,.06)}
 body.site-docs .docs article pre{box-shadow:0 12px 35px rgba(12,28,20,.12),8px 8px 0 var(--soft)}
 body.site-docs .docs article img{box-shadow:0 12px 35px rgba(12,28,20,.06)}
-@media(prefers-color-scheme:dark){body.site-docs{background-image:radial-gradient(ellipse at 12% 8%,rgba(80,140,105,.12),transparent 32%),radial-gradient(ellipse at 90% 70%,rgba(80,140,105,.07),transparent 35%)}}@media(prefers-reduced-motion:reduce){#cosmos{opacity:.12}}
+@media(prefers-color-scheme:dark){body.site-docs{background-image:linear-gradient(rgba(115,158,126,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(115,158,126,.025) 1px,transparent 1px),radial-gradient(ellipse at 12% 8%,rgba(80,140,105,.08),transparent 32%);background-size:56px 56px,56px 56px,auto}}@media(prefers-reduced-motion:reduce){#cosmos{display:none!important}}
 
 body.site-docs{background-image:linear-gradient(rgba(89,120,101,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(89,120,101,.035) 1px,transparent 1px),radial-gradient(ellipse at 80% 0%,rgba(100,145,115,.1),transparent 42%);background-size:48px 48px,48px 48px,auto;background-attachment:fixed}
 body.site-docs header{border-bottom-color:color-mix(in srgb,var(--line),transparent 15%)}
@@ -19,3 +19,6 @@ body.site-docs .docs:before{content:"FIELD MANUAL / INGOT SYSTEMS";position:abso
 body.site-docs .docs article>h1:after{content:"";display:block;width:68px;height:2px;background:var(--accent);margin-top:22px}
 body.site-docs .docs article table{box-shadow:0 8px 28px rgba(28,48,35,.045)}
 @media(max-width:700px){body.site-docs .docs:before{display:none}}
+
+/* Reading instrument: calm editorial grid, zero particle overlay */
+#cosmos{display:none!important}
