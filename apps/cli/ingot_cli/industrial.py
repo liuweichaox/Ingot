@@ -166,12 +166,13 @@ def main(argv):
                     store(args.evidence_dir, asdict(frozen))
                 save(frozen, args.output)
             elif args.action == "renew":
+                manifest = None
                 if args.evidence_dir is not None:
                     fresh, manifest = archive_csv(args.evidence_dir, args.input, state.dataset.columns)
                     print(canonical_json({"source_manifest": manifest}).decode())
                 else:
                     fresh = load_csv(args.input, state.dataset.columns)
-                save(renew_holdout(state, fresh, args.source_kind, evidence_root=args.evidence_dir), args.output)
+                save(renew_holdout(state, fresh, args.source_kind, evidence_root=args.evidence_dir, source_manifest=manifest), args.output)
             else:
                 schema = read_schema(args.schema) if args.schema else None
                 report = _report(state, read(args.spec), schema, args.protocol)
