@@ -42,3 +42,28 @@ body.site-home:before{opacity:.18;background:linear-gradient(90deg,transparent 0
 body.site-home:after{background:linear-gradient(112deg,transparent 0 45%,rgba(124,199,189,.045) 50%,transparent 55%),radial-gradient(ellipse at 78% 34%,rgba(92,160,130,.07),transparent 38%)}
 .ingot-hero:after{animation:none}
 .specimen{box-shadow:0 0 0 1px rgba(124,220,183,.08),18px 22px 0 #141b18,0 32px 90px rgba(0,0,0,.55)}
+
+/* APPLE-INSPIRED FULL-SCREEN PRODUCT STORY */
+html{scroll-snap-type:y mandatory;scroll-padding-top:76px}
+.site-home header{position:sticky;top:0;z-index:30;background:rgba(8,11,12,.78);backdrop-filter:blur(22px)}
+.site-home main>section{min-height:calc(100svh - 76px);scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:76px;display:flex;flex-direction:column;justify-content:center}
+.site-home .ingot-hero{min-height:calc(100svh - 76px)}
+.site-home .manifesto-band{align-content:center;grid-template-columns:180px minmax(0,1fr)}
+.site-home .capabilities-section,.site-home .architecture-section,.site-home .workflow-section,.site-home .layers-section{padding-top:clamp(55px,8vh,100px);padding-bottom:clamp(55px,8vh,100px)}
+.site-home .capability-grid{margin-top:4vh}
+.site-home .architecture-visual{max-height:53vh;overflow:hidden}
+.site-home .architecture-visual img{max-height:51vh;object-fit:contain}
+.workflow-section,.layers-section{max-width:var(--max);margin:auto;padding:120px 8vw}
+.workflow-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;border-top:1px solid var(--line);padding-top:24px}
+.workflow-grid article{min-height:190px;padding-right:12px;border-right:1px solid var(--line)}
+.workflow-grid article:last-child{border-right:0}
+.workflow-grid span,.layers-grid span{font:9px var(--mono);color:var(--acid);letter-spacing:.1em}
+.workflow-grid h3{font-size:clamp(22px,2.5vw,34px);font-weight:500;letter-spacing:-.05em;margin:35px 0 12px}
+.workflow-grid p,.layers-grid p{font-size:12px;line-height:1.9;color:var(--muted);max-width:240px}
+.layers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;border-top:1px solid var(--line);padding-top:24px}
+.layers-grid article{min-height:210px;border-right:1px solid var(--line);padding-right:18px}
+.layers-grid h3{font-size:clamp(28px,3.2vw,44px);font-weight:500;letter-spacing:-.06em;margin:38px 0 12px}
+.site-home .principle-section{align-items:flex-start}
+.site-home .roadmap-section{display:grid}
+@media(max-width:850px){html{scroll-snap-type:y proximity}.site-home main>section{min-height:auto}.site-home .ingot-hero{min-height:calc(100svh - 76px)}.site-home .manifesto-band{min-height:calc(100svh - 76px)}.workflow-section,.layers-section{padding:75px 25px;min-height:calc(100svh - 76px)}.workflow-grid{grid-template-columns:1fr;gap:0}.workflow-grid article{min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:16px 0}.workflow-grid h3{margin:12px 0 5px}.layers-grid{grid-template-columns:repeat(2,1fr);gap:24px 15px}.layers-grid article{min-height:0}.layers-grid h3{margin:20px 0 8px}.site-home .architecture-visual{max-height:none}.site-home .architecture-visual img{max-height:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:y proximity}}
