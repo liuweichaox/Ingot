@@ -30,3 +30,5 @@ Industrial research state appends reviewed completed observations to training on
 Holdout renewal now resumes a paused industrial research state with disjoint experiment, batch and sample identifiers, matching columns and declared source kind. Retired holdouts enter historical training and their split references are retained. Independence and freshness remain attestations; persistence and CLI are not yet implemented.
 
 Local industrial checkpoints support versioned JSON save/load, exclusive creation, bounded reads, content checksum and structural checks. They are not authenticated, transactional or rollback-proof.
+
+The `ingot industrial` CLI exposes `init`, `screen`, `propose`, `review`, `feedback`, `renew` and `status`. Use `--help` for each command. Feedback recomputes the screening proposal from the same checkpoint, specification, schema, candidate index and protocol; the review must match its digest. Outputs are exclusively created, not overwritten. Local checkpoints do not prevent rollback or concurrent forks.
