@@ -6,6 +6,8 @@ from pathlib import Path
 
 from ingot_core.artifacts import canonical_json
 from ingot_data.table import read_schema
+from ingot_industrial import campaign
+from ingot_industrial.atomic import publish
 from ingot_industrial.constraints import ConstraintSet, LinearLimit, Parameter
 from ingot_industrial.continuous import freeze_protocol, incorporate, renew_holdout, screen_frozen, start
 from ingot_industrial.dataset import load_csv
@@ -52,8 +54,7 @@ def _report(state, spec, schema=None, procedure=None, *, freeze=False):
 
 
 def _write(path, value):
-    with path.open("xb") as stream:
-        stream.write(canonical_json(value) + b"\n")
+    publish(path, canonical_json(value) + b"\n")
 
 
 def main(argv):
@@ -104,9 +105,21 @@ def main(argv):
     p.add_argument("--manifest", required=True)
     p = command("replay-history", ("evidence-dir", "state"))
     p.add_argument("--manifest", action="append")
+    command("campaign-init", ("campaign-dir", "state"))
+    command("campaign-head", ("campaign-dir", "output"))
+    p = command("campaign-commit", ("campaign-dir",))
+    p.add_argument("--expected", required=True)
+    p.add_argument("--manifest", required=True)
     args = parser.parse_args(argv)
     try:
-        if args.action == "init":
+        if args.action == "campaign-init":
+            campaign.initialize(args.campaign_dir, load(args.state))
+        elif args.action == "campaign-head":
+            save(campaign.head(args.campaign_dir), args.output)
+        elif args.action == "campaign-commit":
+            updated = campaign.commit(args.campaign_dir, args.expected, args.manifest)
+            print(canonical_json({"sha256": updated.sha256, "status": updated.status}).decode())
+        elif args.action == "init":
             dataset = load_csv(args.input, tuple(args.column))
             state = start(dataset, split_batches(dataset, test_fraction=args.test_fraction,
                           seed=args.seed), args.budget, args.max_rounds, args.source_kind)
