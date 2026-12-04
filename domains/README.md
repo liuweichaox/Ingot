@@ -28,3 +28,5 @@ The industrial experiment adapter converts a screened single-response candidate 
 Industrial research state appends reviewed completed observations to training only, retains failed-round metadata and budget accounting, and stops before reusing a historical holdout as fresh confirmation. Fresh-holdout enrollment and persistent campaign storage remain pending.
 
 Holdout renewal now resumes a paused industrial research state with disjoint experiment, batch and sample identifiers, matching columns and declared source kind. Retired holdouts enter historical training and their split references are retained. Independence and freshness remain attestations; persistence and CLI are not yet implemented.
+
+Local industrial checkpoints support versioned JSON save/load, exclusive creation, bounded reads, content checksum and structural checks. They are not authenticated, transactional or rollback-proof.
