@@ -50,3 +50,26 @@ def test_reviewed_multivariate_run(tmp_path):
     failed = collect(proposal, approval, [{**measurement, "status": "failed", "response": None}],
                      schema, "reviewer", "fixture", "synthetic")
     assert compare(proposal, failed)["absolute_error"] is None
+
+    from ingot_industrial.continuous import freeze_protocol, incorporate, renew_holdout, screen_frozen, start
+    from ingot_industrial.multivariate_protocol import MultivariateProtocol
+    from ingot_industrial.persistence import load, save
+
+    protocol = MultivariateProtocol(constraints, report.targets, report.axes, schema.digest,
+                                    "synthetic protocol")
+    state = freeze_protocol(start(data, split, 10., 3, "synthetic"), protocol)
+    assert screen_frozen(state, protocol).sha256 == report.sha256
+    updated = incorporate(state, report, schema, index, protocol.procedure, approval,
+                          [measurement], "reviewer", "fixture", "c", "cs0")
+    assert updated.status == "requires_fresh_holdout"
+    assert updated.spent == 2.
+    assert updated.split.test_ids == split.test_ids
+    assert len(updated.split.train_ids) == 5
+    checkpoint = tmp_path / "checkpoint.json"
+    save(updated, checkpoint)
+    assert load(checkpoint) == updated
+    path.write_text("experiment_id,batch_id,sample_id,x,z,y\nd0,d,ds0,0,0,0\nd1,d,ds1,1,1,5", encoding="utf-8")
+    renewed = renew_holdout(updated, load_csv(path, ("x", "z", "y")), "synthetic")
+    assert renewed.status == "ready"
+    assert renewed.protocol_sha256 == protocol.sha256
+    assert renewed.split.test_ids == ("d0", "d1")
