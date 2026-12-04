@@ -12,6 +12,9 @@ from ingot_industrial.dataset import load_csv
 from ingot_industrial.evidence import store, verify_round
 from ingot_industrial.experiment import propose, review
 from ingot_industrial.persistence import load, save
+from ingot_industrial import multivariate_experiment
+from ingot_industrial.multivariate_protocol import MultivariateProtocol
+from ingot_industrial.multivariate_screening import MultivariateScreening
 from ingot_industrial.protocol import ResearchProtocol
 from ingot_industrial.replay import discover_history, replay_history, replay_round
 from ingot_industrial.splitting import split_batches
@@ -31,6 +34,12 @@ def _report(state, spec, schema=None, procedure=None, *, freeze=False):
         spec.get("fixed_cost", 0.0),
     )
     targets = tuple(Target(**t) for t in spec["targets"])
+    if "axes" in spec:
+        if "axis" in spec or schema is None or procedure is None:
+            raise ValueError("Multivariate screening requires axes, schema and protocol")
+        protocol = MultivariateProtocol(constraints, targets, tuple(tuple(a) for a in spec["axes"]),
+                                        schema.digest, procedure)
+        return protocol if freeze else screen_frozen(state, protocol)
     axis = tuple(spec["axis"])
     if freeze or state.protocol_sha256:
         if schema is None or procedure is None:
@@ -112,7 +121,11 @@ def main(argv):
         elif args.action == "verify":
             print(canonical_json(verify_round(args.evidence_dir, args.manifest)).decode())
         elif args.action == "review":
-            _write(args.output, review(read(args.proposal), args.reviewer, args.decision, args.rationale))
+            proposal = read(args.proposal)
+            reviewer = (multivariate_experiment.review if
+                        proposal["body"]["capability"]["identifier"] == multivariate_experiment.CAPABILITY.identifier
+                        else review)
+            _write(args.output, reviewer(proposal, args.reviewer, args.decision, args.rationale))
         else:
             state = load(args.state)
             if args.action == "status":
@@ -136,7 +149,13 @@ def main(argv):
                 if args.action == "screen":
                     _write(args.output, {"sha256": report.sha256, "body": asdict(report)})
                 elif args.action == "propose":
-                    _write(args.output, propose(report, read_schema(args.schema), args.index, args.protocol))
+                    proposal = (multivariate_experiment.propose(state.dataset, report, read_schema(args.schema),
+                                                               args.index, args.protocol)
+                                if isinstance(report, MultivariateScreening) else
+                                propose(report, read_schema(args.schema), args.index, args.protocol))
+                    if proposal["body"]["result"]["selected"]["cost"] > state.budget - state.spent:
+                        raise ValueError("Candidate exceeds remaining campaign budget")
+                    _write(args.output, proposal)
                 else:
                     updated = incorporate(state, report, read_schema(args.schema), args.index,
                         args.protocol, read(args.approval), read(args.measurements), args.reviewer,
