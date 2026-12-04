@@ -1,5 +1,6 @@
 from dataclasses import replace
 import pytest
+from ingot_core.artifacts import canonical_json
 
 from ingot_data.table import Schema, Variable
 from ingot_industrial import BatchSplit, load_csv
@@ -63,7 +64,7 @@ def test_append_preserves_holdout(tmp_path):
     assert updated.rounds[0].absolute_error == 1
     archive = tmp_path / "evidence"
     assert load_evidence(archive, proposal["sha256"])["result"]["selected"]["point"] == [3.0]
-    assert load_evidence(archive, approval["sha256"]) == approval["body"]
+    assert canonical_json(load_evidence(archive, approval["sha256"])) == canonical_json(approval["body"])
     feedback_hash = updated.rounds[0].feedback
     assert load_evidence(archive, feedback_hash)["result"]["records"][0]["response"] == 5
     assert load_evidence(archive, frozen.sha256)["procedure"] == "protocol"
