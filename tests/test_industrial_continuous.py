@@ -3,7 +3,7 @@ import pytest
 from ingot_data.table import Schema, Variable
 from ingot_industrial import BatchSplit, load_csv
 from ingot_industrial.constraints import ConstraintSet, Parameter
-from ingot_industrial.continuous import incorporate, start
+from ingot_industrial.continuous import incorporate, renew_holdout, start
 from ingot_industrial.experiment import propose
 from ingot_industrial.workflow import Target, screen
 from ingot_scientist.feedback import review
@@ -45,3 +45,31 @@ def test_append_preserves_holdout(tmp_path):
     assert failed.dataset == data
     assert failed.status == "measurement_failed"
     assert failed.spent == 3
+
+    fresh_path = tmp_path / "fresh.csv"
+    fresh_path.write_text(
+        "experiment_id,batch_id,sample_id,x,y\nd1,d,ds1,0,0\nd2,d,ds2,2,4\n",
+        encoding="utf-8",
+    )
+    fresh = load_csv(fresh_path, ("x", "y"))
+    with pytest.raises(ValueError):
+        renew_holdout(updated, data, "synthetic")
+    with pytest.raises(ValueError):
+        renew_holdout(updated, fresh, "measured_attestation")
+    resumed = renew_holdout(updated, fresh, "synthetic")
+    assert resumed.status == "ready"
+    assert resumed.split.test_ids == ("d1", "d2")
+    assert set(split.test_ids) <= set(resumed.split.train_ids)
+    assert resumed.retired_holdouts == (updated.split,)
+    assert resumed.spent == 3
+    second = screen(resumed.dataset, resumed.split, constraints,
+                    (Target("y", "maximize", 1),), (0., 3.))
+    assert not second.blockers
+    second_proposal = propose(second, schema, 1, "protocol")
+    second_approval = review(second_proposal, "r", "accepted_for_manual_reviewed_work", "test")
+    final = incorporate(resumed, second, schema, 1, "protocol", second_approval,
+                        [measurement], "r", "test", "e", "es1")
+    assert final.spent == 6
+    assert len(final.rounds) == 2
+    assert final.retired_holdouts == resumed.retired_holdouts
+    assert final.status == "requires_fresh_holdout"
