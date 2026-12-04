@@ -4,7 +4,7 @@ from ingot_core.artifacts import Capability,envelope,verify,digest
 
 REVIEW=Capability("ingot.scientist.experiment_review","1","experiment-proposal/1","review-record/1",("Local unauthenticated reviewer attestation",))
 FEEDBACK=Capability("ingot.scientist.experiment_feedback","1","reviewed-measurement/1","feedback-record/1",("Measurement provenance is declared, not independently verified",))
-SUPPORTED={"ingot.compute.factorial_design","ingot.compute.active_design","ingot.compute.gaussian_process_acquisition"}
+SUPPORTED={"ingot.compute.factorial_design","ingot.compute.active_design","ingot.compute.gaussian_process_acquisition","ingot.industrial.screening_proposal"}
 
 def text(value):
     if not isinstance(value,str) or not value.strip() or len(value)>2000:
