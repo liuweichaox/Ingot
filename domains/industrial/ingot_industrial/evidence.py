@@ -5,6 +5,8 @@ from pathlib import Path
 from ingot_core import DatasetRef
 from ingot_core.artifacts import canonical_json, digest
 
+from .atomic import publish
+
 MAX_BYTES = 20_000_000
 
 
@@ -25,8 +27,7 @@ def store(root: Path, body: dict) -> str:
     root.mkdir(parents=True, exist_ok=True)
     path = root / (checksum + ".json")
     try:
-        with path.open("xb") as stream:
-            stream.write(raw)
+        publish(path, raw)
     except FileExistsError:
         if canonical_json(load(root, checksum)) != canonical_json(body):
             raise ValueError("Existing evidence differs")
