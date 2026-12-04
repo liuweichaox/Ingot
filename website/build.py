@@ -27,11 +27,11 @@ LABELS = {
 PAGES = {}
 for zh in (False, True):
     suffix = ".zh-CN" if zh else ""
-    prefix = "docs/zh-CN/" if zh else "docs/"
+    prefix = "docs/" if zh else "docs/en/"
     for src, slug in [(f"docs/README{suffix}.md",""),(f"ARCHITECTURE{suffix}.md","architecture/"),(f"docs/roadmap{suffix}.md","roadmap/"),(f"README{suffix}.md","overview/")]+[(f"{m}/README{suffix}.md",f"modules/{m}/") for m in MODULES]:
         PAGES[src] = prefix + slug + "index.html"
-PAGES["AGENTS.md"]="docs/engineering/index.html"
-PAGES["docs/adr/0001-root-monorepo.md"]="docs/adr/root-monorepo/index.html"
+PAGES["AGENTS.md"]="docs/en/engineering/index.html"
+PAGES["docs/adr/0001-root-monorepo.md"]="docs/en/adr/root-monorepo/index.html"
 
 def is_docs(page):
     return page.startswith("docs/")
@@ -69,9 +69,9 @@ def link(page,target,label,cls=""):
 
 PARTICLE_SCRIPT = ""
 def shell(page,zh,title,content,docs=False,alternate=None):
-    home = "zh-CN/index.html" if zh else "index.html"
-    doc = "docs/zh-CN/index.html" if zh else "docs/index.html"
-    alternate = alternate or ("docs/index.html" if zh and docs else "docs/zh-CN/index.html" if docs else "index.html" if zh else "zh-CN/index.html")
+    home = "index.html" if zh else "en/index.html"
+    doc = "docs/index.html" if zh else "docs/en/index.html"
+    alternate = alternate or ("docs/en/index.html" if zh and docs else "docs/index.html" if docs else "en/index.html" if zh else "index.html")
     nav = f'<a class="brand" href="{rel(page,home)}">{picture(page,"logo",zh,"")} Ingot</a><span class="spacer"></span>'+link(page,home,"官网" if zh else "Home")+link(page,doc,"文档" if zh else "Docs")+link(page,REPO,"GitHub")+link(page,alternate,"English" if zh else "简体中文")
     canonical = ""
     if TARGET != "combined":
@@ -87,8 +87,8 @@ def write(page,html):
     target.write_text(html,encoding="utf-8")
 
 def landing(zh):
-    page = "zh-CN/index.html" if zh else "index.html"
-    docs = "docs/zh-CN/" if zh else "docs/"
+    page = "index.html" if zh else "en/index.html"
+    docs = "docs/" if zh else "docs/en/"
     eyebrow = "开放科学智能" if zh else "OPEN SCIENTIFIC INTELLIGENCE"
     headline = "让未知，<em>变得可探索。</em>" if zh else "Make the unknown<br><em>explorable.</em>"
     lead = ("Ingot 是一个面向科学发现的开源系统。它把实验数据、科学计算、领域知识与 AI 研究流程连接起来，让问题能够被拆解、假设能够被检验、结论能够追溯。" if zh else "Ingot is an open system for scientific discovery. It connects experimental data, scientific computation, domain knowledge and AI research workflows — so questions can be decomposed, hypotheses tested and conclusions traced.")
@@ -168,7 +168,7 @@ def rewrite(html,source,page):
 
 def documentation(source,page):
     zh="zh-CN" in source
-    prefix="docs/zh-CN/" if zh else "docs/"
+    prefix="docs/" if zh else "docs/en/"
     suffix=".zh-CN" if zh else ""
     sidebar=[]
     def item(src,label):
@@ -190,7 +190,7 @@ def documentation(source,page):
     md=markdown.Markdown(extensions=["fenced_code","tables","toc","sane_lists"],extension_configs={"toc":{"permalink":True}})
     html=rewrite(md.convert(text),source,page)
     counterpart=source.replace(".zh-CN.md",".md") if zh else source[:-3]+".zh-CN.md"
-    alt=PAGES.get(counterpart,"docs/zh-CN/index.html" if not zh else "docs/index.html")
+    alt=PAGES.get(counterpart,"docs/index.html" if not zh else "docs/en/index.html")
     atlas = ""
     if source in ("compute/README.md", "compute/README.zh-CN.md"):
         lang = "zh-CN" if zh else "en"
@@ -251,13 +251,23 @@ def main():
         for zh in (False,True): landing(zh)
     if TARGET != "home":
         for source,page in PAGES.items(): documentation(source,page)
-    if TARGET == "home":
-        # Preserve the previous site's English entry point without keeping stale generated pages.
-        alias = OUT / "en" / "index.html"
-        alias.parent.mkdir(parents=True, exist_ok=True)
-        alias.write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="'+escape(HOME_URL,quote=True)+'"><title>Ingot</title></head><body><a href="../">Ingot home</a></body></html>',encoding="utf-8")
+    # Keep existing Chinese links working while making Chinese the canonical default.
+    aliases = {}
+    if TARGET != "docs":
+        aliases["zh-CN/index.html"] = "index.html"
+    if TARGET != "home":
+        for source, page in PAGES.items():
+            if ".zh-CN.md" in source:
+                aliases["docs/zh-CN/" + page.removeprefix("docs/")] = page
+        aliases["docs/engineering/index.html"] = PAGES["AGENTS.md"]
+        aliases["docs/adr/root-monorepo/index.html"] = PAGES["docs/adr/0001-root-monorepo.md"]
+    for alias, target in aliases.items():
+        href = escape(rel(alias, target), quote=True)
+        lang = "en" if target.startswith("docs/en/") else "zh-CN"
+        label = "Continue to documentation" if lang == "en" else "前往中文页面"
+        write(alias, f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={href}"><title>Ingot</title></head><body><a href="{href}">{label}</a></body></html>')
     validate()
-    expected = {"home":3,"docs":len(PAGES),"combined":len(PAGES)+2}[TARGET]
+    expected = {"home":2,"docs":len(PAGES),"combined":len(PAGES)+2}[TARGET] + len(aliases)
     actual = len(list(OUT.rglob("*.html")))
     if actual != expected:
         raise ValueError(f"Unexpected page count: {actual} != {expected}")
