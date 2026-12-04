@@ -1,0 +1,16 @@
+[
+  {
+    "action": "discover",
+    "features": [
+      "pressure_kpa"
+    ],
+    "rationale": "Initial priority based on research question."
+  },
+  {
+    "action": "discover",
+    "features": [
+      "temperature_c"
+    ],
+    "rationale": "Revised priority after exploratory review; retain full confirmatory family."
+  }
+]

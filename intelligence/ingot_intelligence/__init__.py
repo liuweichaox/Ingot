@@ -3,12 +3,14 @@ from dataclasses import dataclass,asdict
 from typing import Protocol
 import json
 import math
+from ingot_core.artifacts import canonical_json
 
 @dataclass(frozen=True,slots=True)
 class ModelRequest:
     question: str
     features: tuple[str,...]
     maximum_output_tokens: int
+    context: dict | None = None
 
 @dataclass(frozen=True,slots=True)
 class ModelResponse:
@@ -61,7 +63,7 @@ class Session:
         self.max_output_tokens=max_output_tokens
         self.calls=0
 
-    def propose(self,question,features):
+    def propose(self,question,features,context=None):
         if self.calls>=self.max_calls:
             raise ValueError("Reasoning call budget exhausted")
         if not isinstance(question,str) or not question.strip() or len(question)>2000:
@@ -69,8 +71,10 @@ class Session:
         features=tuple(features)
         if not features or len(features)>100 or any(not isinstance(f,str) or not f.strip() or len(f)>128 for f in features) or len(set(features))!=len(features):
             raise ValueError("Invalid feature scope")
+        if context is not None and (not isinstance(context,dict) or len(canonical_json(context))>16384):
+            raise ValueError("Invalid or oversized model context")
         self.calls+=1
-        response=self.model.propose(ModelRequest(question,features,self.max_output_tokens))
+        response=self.model.propose(ModelRequest(question,features,self.max_output_tokens,context))
         if response.output_tokens is not None and (type(response.output_tokens) is not int or not 0<=response.output_tokens<=self.max_output_tokens):
             raise ValueError("Reported output token budget exceeded")
         if not isinstance(response.model,str) or not response.model.strip() or len(response.model)>256:

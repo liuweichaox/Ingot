@@ -11,6 +11,9 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "adaptive":
+        from .adaptive import main as adaptive_main
+        return adaptive_main(argv[1:])
     if argv and argv[0] == "study":
         from .study import main as study_main
         return study_main(argv[1:])

@@ -79,6 +79,10 @@ jobs:
           ingot study --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --knowledge reviewed.json --replay examples/industrial/model_proposal.json --question "temperature" --feature temperature_c --feature pressure_kpa --threshold 0.3 --approve-association-study --checkpoint study.db --output study.json
           ingot study --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --knowledge reviewed.json --replay examples/industrial/model_proposal.json --question "temperature" --feature temperature_c --feature pressure_kpa --threshold 0.3 --approve-association-study --checkpoint study.db --output study-resumed.json
           python -c "import json,sqlite3; a=json.load(open('study.json')); b=json.load(open('study-resumed.json')); assert a==b and a['status']=='completed'; assert not a['results']['decision']['body']['result']['experiment_authorized']; assert sqlite3.connect('study.db').execute('SELECT COUNT(*) FROM attempts').fetchone()[0]==4"
+      - name: Exercise contextual adaptive planning and frozen confirmation
+        run: |
+          ingot adaptive --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --knowledge reviewed.json --replay examples/industrial/adaptive_proposals.json --question temperature --feature temperature_c --feature pressure_kpa --threshold 0.3 --approve-association-study --checkpoint adaptive.db --output adaptive.json
+          python -c "import json; r=json.load(open('adaptive.json')); assert r['status']=='completed'; f=r['results']['freeze']['body']['result']['plan']; assert f['priority_features']==['temperature_c'] and len(f['confirmatory_features'])==2; assert not r['results']['decision']['body']['result']['experiment_authorized']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -94,3 +98,4 @@ jobs:
             plan.json
             knowledge.json
             study.json
+            adaptive.json
