@@ -20,6 +20,7 @@ from ingot_industrial.multivariate_screening import MultivariateScreening
 from ingot_industrial.protocol import ResearchProtocol
 from ingot_industrial.replay import discover_history, replay_history, replay_round
 from ingot_industrial.splitting import split_batches
+from ingot_industrial.sources import archive_csv, reconstruct
 from ingot_industrial.workflow import Target, screen
 
 from .feedback import read
@@ -68,6 +69,7 @@ def main(argv):
         return p
 
     p = command("init", ("input", "output"))
+    p.add_argument("--evidence-dir", type=Path)
     p.add_argument("--column", action="append", required=True)
     p.add_argument("--budget", type=float, required=True)
     p.add_argument("--max-rounds", type=int, required=True)
@@ -110,9 +112,15 @@ def main(argv):
     p = command("campaign-commit", ("campaign-dir",))
     p.add_argument("--expected", required=True)
     p.add_argument("--manifest", required=True)
+    p = command("verify-source", ("evidence-dir",))
+    p.add_argument("--manifest", required=True)
     args = parser.parse_args(argv)
     try:
-        if args.action == "campaign-init":
+        if args.action == "verify-source":
+            dataset = reconstruct(args.evidence_dir, args.manifest)
+            print(canonical_json({"dataset": asdict(dataset.ref), "rows": len(dataset.records),
+                                  "columns": dataset.columns, "source_verified": True}).decode())
+        elif args.action == "campaign-init":
             campaign.initialize(args.campaign_dir, load(args.state))
         elif args.action == "campaign-head":
             save(campaign.head(args.campaign_dir), args.output)
@@ -120,7 +128,11 @@ def main(argv):
             updated = campaign.commit(args.campaign_dir, args.expected, args.manifest)
             print(canonical_json({"sha256": updated.sha256, "status": updated.status}).decode())
         elif args.action == "init":
-            dataset = load_csv(args.input, tuple(args.column))
+            if args.evidence_dir is not None:
+                dataset, manifest = archive_csv(args.evidence_dir, args.input, tuple(args.column))
+                print(canonical_json({"source_manifest": manifest}).decode())
+            else:
+                dataset = load_csv(args.input, tuple(args.column))
             state = start(dataset, split_batches(dataset, test_fraction=args.test_fraction,
                           seed=args.seed), args.budget, args.max_rounds, args.source_kind)
             save(state, args.output)
@@ -154,7 +166,11 @@ def main(argv):
                     store(args.evidence_dir, asdict(frozen))
                 save(frozen, args.output)
             elif args.action == "renew":
-                fresh = load_csv(args.input, state.dataset.columns)
+                if args.evidence_dir is not None:
+                    fresh, manifest = archive_csv(args.evidence_dir, args.input, state.dataset.columns)
+                    print(canonical_json({"source_manifest": manifest}).decode())
+                else:
+                    fresh = load_csv(args.input, state.dataset.columns)
                 save(renew_holdout(state, fresh, args.source_kind, evidence_root=args.evidence_dir), args.output)
             else:
                 schema = read_schema(args.schema) if args.schema else None
