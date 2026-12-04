@@ -35,6 +35,8 @@ Use AI, scientific computing, experimental data and domain knowledge to explore,
 
 ```text
 Ingot/
+├── assets/
+│   └── branding/
 ├── core/
 │   ├── contracts/
 │   ├── interfaces/

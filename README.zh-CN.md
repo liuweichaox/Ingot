@@ -1,8 +1,15 @@
-# Ingot
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/ingot-mark-dark.svg">
+    <img src="assets/branding/ingot-mark.svg" alt="Ingot" width="128" height="128">
+  </picture>
+</p>
 
-**开源科学发现引擎**
+<h1 align="center">Ingot</h1>
 
-从实验数据，到科学发现与问题解决。
+<p align="center"><strong>开源科学发现引擎</strong></p>
+
+<p align="center">从实验数据，到科学发现与问题解决。</p>
 
 [English](README.md) · [架构](ARCHITECTURE.zh-CN.md) · [路线图](docs/roadmap.zh-CN.md)
 

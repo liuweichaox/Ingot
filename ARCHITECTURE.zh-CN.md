@@ -35,6 +35,8 @@
 
 ```text
 Ingot/
+├── assets/
+│   └── branding/
 ├── core/
 │   ├── contracts/
 │   ├── interfaces/

@@ -1,8 +1,15 @@
-# Ingot
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/ingot-mark-dark.svg">
+    <img src="assets/branding/ingot-mark.svg" alt="Ingot" width="128" height="128">
+  </picture>
+</p>
 
-**Open-source Scientific Discovery Engine**
+<h1 align="center">Ingot</h1>
 
-From experimental data to scientific discovery and solutions.
+<p align="center"><strong>Open-source Scientific Discovery Engine</strong></p>
+
+<p align="center">From experimental data to scientific discovery and solutions.</p>
 
 [简体中文](README.zh-CN.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](docs/roadmap.md)
 
