@@ -74,6 +74,11 @@ jobs:
           ingot knowledge review --input pending.json --claim "$CLAIM" --reviewer ci-fixture --decision accepted --rationale "Synthetic scope only" --output reviewed.json
           ingot knowledge query --input reviewed.json --query temperature --output knowledge.json
           python -c "import json; assert not json.load(open('pending-query.json'))['matches']; r=json.load(open('knowledge.json')); assert len(r['matches'])==1 and r['matches'][0]['synthetic_only']"
+      - name: Execute and resume bounded eight-subsystem study
+        run: |
+          ingot study --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --knowledge reviewed.json --replay examples/industrial/model_proposal.json --question "temperature" --feature temperature_c --feature pressure_kpa --threshold 0.3 --approve-association-study --checkpoint study.db --output study.json
+          ingot study --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --knowledge reviewed.json --replay examples/industrial/model_proposal.json --question "temperature" --feature temperature_c --feature pressure_kpa --threshold 0.3 --approve-association-study --checkpoint study.db --output study-resumed.json
+          python -c "import json,sqlite3; a=json.load(open('study.json')); b=json.load(open('study-resumed.json')); assert a==b and a['status']=='completed'; assert not a['results']['decision']['body']['result']['experiment_authorized']; assert sqlite3.connect('study.db').execute('SELECT COUNT(*) FROM attempts').fetchone()[0]==4"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -88,3 +93,4 @@ jobs:
             run.json
             plan.json
             knowledge.json
+            study.json
