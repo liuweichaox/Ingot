@@ -1,5 +1,6 @@
 """Check output separation and navigation across independent domains."""
 from pathlib import Path
+import os
 
 DIST = Path(__file__).resolve().parent / "dist"
 
@@ -29,3 +30,18 @@ for folder in (home,docs,pages):
     assert (folder / ".nojekyll").is_file()
     assert (folder / "styles.css").is_file()
 print("Deployment isolation, cross-domain navigation and fallback paths passed.")
+
+# Both language versions must have independent content and reciprocal navigation.
+for base in (docs, pages / "docs"):
+    for slug, title_zh, title_en in (
+        ("engineering", "工程规范", "Engineering rules"),
+        ("adr/root-monorepo", "根级模块化单仓库", "Root-level modular monorepo"),
+    ):
+        zh = base / slug / "index.html"
+        en = base / "en" / slug / "index.html"
+        require(zh, '<html lang="zh-CN">', title_zh, "科学优先 · AI 原生 · 证据驱动")
+        require(en, '<html lang="en">', title_en, "Science First · AI Native · Evidence Driven")
+        require(zh, 'href="' + os.path.relpath(en, zh.parent).replace(os.sep, "/") + '">English</a>')
+        require(en, 'href="' + os.path.relpath(zh, en.parent).replace(os.sep, "/") + '">简体中文</a>')
+        assert title_en not in zh.read_text(encoding="utf-8")
+        assert title_zh not in en.read_text(encoding="utf-8")
