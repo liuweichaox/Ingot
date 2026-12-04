@@ -11,6 +11,10 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "regress":
+        return regress_main(argv[1:])
+    if argv and argv[0] == "verify":
+        return verify_main(argv[1:])
     if argv and argv[0] == "profile":
         return profile_main(argv[1:])
     parser = argparse.ArgumentParser(prog="ingot", description="Local evidence-driven research baseline")
@@ -55,4 +59,39 @@ def profile_main(argv):
             f.write(payload)
     except (ValueError,OSError,csv.Error,OverflowError) as e:
         parser.exit(2,f"ingot profile: {e}\n")
+    return 0
+
+def regress_main(argv):
+    from ingot_data.table import read_schema,load_table
+    from ingot_compute.regression import fit,evaluate,CAPABILITY
+    from ingot_scientist.regression import regression_report
+    parser=argparse.ArgumentParser(prog="ingot regress")
+    for name in ("train","validate","schema","output"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    parser.add_argument("--feature",required=True)
+    args=parser.parse_args(argv)
+    try:
+        if args.output.resolve() in (args.train.resolve(),args.validate.resolve(),args.schema.resolve()):
+            raise ValueError("Output must not overwrite input")
+        schema=read_schema(args.schema)
+        artifact=regression_report(load_table(args.train,schema),load_table(args.validate,schema),
+                                   args.feature,fit,evaluate,CAPABILITY)
+        payload=json.dumps(artifact,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
+        with args.output.open("x",encoding="utf-8") as f:
+            f.write(payload)
+    except (ValueError,OSError,csv.Error,ArithmeticError) as e:
+        parser.exit(2,f"ingot regress: {e}\n")
+    return 0
+
+def verify_main(argv):
+    from ingot_core.artifacts import verify
+    parser=argparse.ArgumentParser(prog="ingot verify")
+    parser.add_argument("artifact",type=Path)
+    args=parser.parse_args(argv)
+    try:
+        if not verify(json.loads(args.artifact.read_text(encoding="utf-8"))):
+            raise ValueError("Artifact digest mismatch")
+    except (ValueError,OSError,TypeError) as e:
+        parser.exit(2,f"ingot verify: {e}\n")
+    print("Artifact digest verified (integrity only, not authenticity or scientific validity).")
     return 0
