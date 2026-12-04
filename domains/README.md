@@ -22,3 +22,5 @@ Industrial feasibility checks support named parameters with declared units, incl
 Bounded Pareto grid search combines declared industrial constraints, caller-supplied linear predictive objectives and cost minimization. It rejects marginal extrapolation and retains nondominated trade-offs. Surrogate provenance is declared, not independently verified; the grid is limited to 2000 points.
 
 The initial screening workflow links batch association, training-only regression, per-batch error gates and constrained Pareto search for one predictor and multiple responses. It records blockers and a content digest; no experiment approval or feedback integration yet.
+
+The industrial experiment adapter converts a screened single-response candidate into a review-only proposal, reuses local review and feedback collection, and compares measured and predicted responses. Attestations are unauthenticated; batch-aware training augmentation and campaign integration remain pending.
