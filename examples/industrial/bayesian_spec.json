@@ -1,0 +1,45 @@
+{
+  "features": [
+    "temperature_c",
+    "pressure_kpa"
+  ],
+  "question": "Synthetic demonstration of nonlinear candidate selection",
+  "protocol": "synthetic-fixture/1; not an operational protocol",
+  "candidates": [
+    {
+      "point": {
+        "temperature_c": 42,
+        "pressure_kpa": 102
+      },
+      "cost": 10
+    },
+    {
+      "point": {
+        "temperature_c": 46,
+        "pressure_kpa": 104
+      },
+      "cost": 10
+    },
+    {
+      "point": {
+        "temperature_c": 50,
+        "pressure_kpa": 106
+      },
+      "cost": 10
+    },
+    {
+      "point": {
+        "temperature_c": 51,
+        "pressure_kpa": 108
+      },
+      "cost": 10
+    }
+  ],
+  "budget": 10,
+  "direction": "maximize",
+  "acquisition": "ei",
+  "length_scale": 1,
+  "noise": 0.1,
+  "beta": 2,
+  "xi": 0
+}

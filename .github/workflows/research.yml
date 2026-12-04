@@ -103,6 +103,11 @@ jobs:
           ingot active --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --spec examples/industrial/active_spec.json --output active.json
           ingot verify active.json
           python -c "import json; r=json.load(open('active.json'))['body']['result']; assert len(r['selected'])==2 and r['spent']<=20 and r['logdet_gain']>0 and not r['execution_authorized']"
+      - name: Generate Gaussian-process acquisition proposal
+        run: |
+          ingot bayes --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --spec examples/industrial/bayesian_spec.json --output bayesian.json
+          ingot verify bayesian.json
+          python -c "import json; r=json.load(open('bayesian.json'))['body']['result']; assert r['status']=='requires_review' and r['selected']['cost']<=10 and r['selected']['latent_sd']>=0 and not r['execution_authorized']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -123,3 +128,4 @@ jobs:
             benchmark.json
             experiment.json
             active.json
+            bayesian.json
