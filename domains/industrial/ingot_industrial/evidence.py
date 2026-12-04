@@ -57,6 +57,10 @@ def verify_round(root: Path, checksum: str) -> dict:
         "before", "after", "proposal", "review", "feedback", "screening",
         "measurement_schema", "measurements",
     )}
+    if "environment" in manifest:
+        environment = load(root, manifest["environment"])
+        if environment.get("schema") != "industrial-environment/1":
+            raise ValueError("Unsupported environment fingerprint")
     p, r, f = items["proposal"], items["review"], items["feedback"]
     before, after = items["before"], items["after"]
     if (len(after["rounds"]) != len(before["rounds"]) + 1
