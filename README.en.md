@@ -20,7 +20,7 @@
 </div>
 
 > [!NOTE]
-> Ingot is at the architecture baseline stage. The research capabilities below are design goals; no runnable research engine, release or experimental validation results are available yet.
+> Ingot has an initial local research vertical slice (development version 0.1.0.dev0): CSV ingestion, quality checks, correlation analysis, independent-dataset checks and evidence reporting. Other capabilities remain design goals. No formal release or real experimental validation is available.
 
 <details>
 <summary>Contents</summary>
@@ -127,12 +127,18 @@ Dependencies will be introduced according to research needs, with license, compa
 
 ## Getting started
 
-The source tree and design documents are available for review. Installation, execution and demo commands are not yet available. Git is required to clone the repository.
+Python 3.11 or later and Git are required. The initial local research example needs no external services.
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
+python -m venv .venv
+# Activate the virtual environment, then:
+python -m pip install .
+python -m unittest discover -s tests -v
 ```
+
+Run the [synthetic industrial example](examples/industrial/README.md).
 
 Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md) and [Engineering rules](AGENTS.md).
 

@@ -2,7 +2,7 @@
 
 [简体中文](ARCHITECTURE.zh-CN.md)
 
-Status: target architecture, not implemented. Eight core subsystems live directly at repository root; no root src/ingot layout or legacy Ingot inheritance.
+Status: the first local research vertical slice is implemented and has passed CI. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root; no root src/ingot layout or legacy Ingot inheritance.
 
 ## Mission
 
@@ -172,7 +172,7 @@ Ingot/
 └── AGENTS.md
 ```
 
-Subdirectories are a capability map; create them only with actual implementation. Current module READMEs define boundaries, not implemented functionality.
+Subdirectories are a capability map; create them only with actual implementation. Module READMEs primarily define boundaries; implementation status is established by code and tests.
 
 ## Logical dependencies
 

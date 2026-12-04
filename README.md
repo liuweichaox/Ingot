@@ -20,7 +20,7 @@
 </div>
 
 > [!NOTE]
-> 当前处于架构基线阶段。以下科研能力为设计目标，尚无可运行的科研引擎、发布版本或实验验证结果。
+> 当前已实现首个本地科研纵向切片（开发版 0.1.0.dev0）：CSV 导入、数据质量检查、相关分析、独立数据检验及证据报告。其余科研能力仍为设计目标，尚无正式发布或真实实验验证结果。
 
 <details>
 <summary>目录</summary>
@@ -127,12 +127,18 @@ Ingot 是一个从零设计的 AI for Science 研究系统，旨在将科学计�
 
 ## 开始使用
 
-当前可获取源码与设计文档，暂不提供安装、运行或演示命令。需要 Git 以克隆仓库。
+需要 Python 3.11 或以上版本及 Git。首个本地科研案例无需外部服务。
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
+python -m venv .venv
+# 激活虚拟环境后执行：
+python -m pip install .
+python -m unittest discover -s tests -v
 ```
+
+运行示例：[合成工业实验与证据报告](examples/industrial/README.md)。
 
 建议首先阅读 [架构](ARCHITECTURE.zh-CN.md), [文档索引](docs/README.zh-CN.md) 与 [工程规范](AGENTS.md)。
 
