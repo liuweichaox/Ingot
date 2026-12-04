@@ -14,3 +14,5 @@ Status: initial industrial dataset, batch holdout and descriptive within-batch a
 - `chemistry/`
 - `materials/`
 - `physics/`
+
+The industrial extension also provides training-only linear regression and per-held-out-batch error metrics against a training-mean baseline. This is descriptive historical evaluation, not prospective acceptance.
