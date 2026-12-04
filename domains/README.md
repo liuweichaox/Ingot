@@ -20,3 +20,5 @@ The industrial extension also provides training-only linear regression and per-h
 Industrial feasibility checks support named parameters with declared units, inclusive bounds, linear joint limits, fixed and reference-change costs, and a budget. Coefficients must be supplied in compatible units by domain experts. Feasibility is not safety certification or experiment approval.
 
 Bounded Pareto grid search combines declared industrial constraints, caller-supplied linear predictive objectives and cost minimization. It rejects marginal extrapolation and retains nondominated trade-offs. Surrogate provenance is declared, not independently verified; the grid is limited to 2000 points.
+
+The initial screening workflow links batch association, training-only regression, per-batch error gates and constrained Pareto search for one predictor and multiple responses. It records blockers and a content digest; no experiment approval or feedback integration yet.
