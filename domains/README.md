@@ -4,7 +4,7 @@
 
 Supply domain constraints, semantics and validation methods through ports.
 
-Status: initial industrial dataset and batch holdout implementation; CI and industrial validation pending.
+Status: initial industrial dataset, batch holdout and descriptive within-batch association checks implemented. Industrial validation pending.
 
 ## Planned capabilities
 
