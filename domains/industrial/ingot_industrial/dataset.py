@@ -46,7 +46,11 @@ class IndustrialDataset:
 
 def load_csv(path: Path, columns: tuple[str, ...]) -> IndustrialDataset:
     """Reject malformed rows rather than silently excluding experiments."""
-    raw = path.read_bytes()
+    return parse_csv(path.read_bytes(), columns)
+
+
+def parse_csv(raw: bytes, columns: tuple[str, ...]) -> IndustrialDataset:
+    """Parse the exact bytes used to calculate the source digest."""
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     header = next(reader, None)
     if not header or len(set(header)) != len(header) or any(not h.strip() for h in header):
