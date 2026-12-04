@@ -11,6 +11,9 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "run":
+        from .workflow import main as workflow_main
+        return workflow_main(argv[1:])
     if argv and argv[0] == "solve":
         return solve_main(argv[1:])
     if argv and argv[0] == "causal":

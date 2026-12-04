@@ -51,6 +51,11 @@ jobs:
           ingot solve --train examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --spec examples/industrial/solution_spec.json --output solutions.json
           ingot verify solutions.json
           python -c "import json; r=json.load(open('solutions.json'))['body']['result']; assert r['status']=='proposals_for_review' and all(not c['execution_authorized'] for c in r['candidates'])"
+      - name: Run and resume a checkpointed research workflow
+        run: |
+          ingot run --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --threshold 0.3 --checkpoint research.db --output run.json
+          ingot run --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --threshold 0.3 --checkpoint research.db --output resumed.json
+          python -c "import json,sqlite3; a=json.load(open('run.json')); b=json.load(open('resumed.json')); assert a==b and a['status']=='completed'; assert sqlite3.connect('research.db').execute('SELECT COUNT(*) FROM attempts').fetchone()[0]==2"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -62,3 +67,4 @@ jobs:
             adjusted.json
             causal.json
             solutions.json
+            run.json

@@ -1,0 +1,63 @@
+import unittest
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from ingot_core.artifacts import Capability,envelope
+from ingot_core.registry import Registry
+from ingot_runtime.execution import Runner,Task,Plan
+
+CAP=Capability("test.local","1","in","out",())
+def task(name,deps=()):
+    return Task(name,CAP.identifier,CAP.version,CAP.input_schema,CAP.output_schema,deps)
+
+class RuntimeTests(unittest.TestCase):
+    def test_registry_and_plan_rejection(self):
+        r=Registry()
+        r.register(CAP,lambda i,d:None)
+        with self.assertRaises(ValueError):
+            r.register(CAP,lambda i,d:None)
+        r.seal()
+        with self.assertRaises(ValueError):
+            r.resolve("test.local","2","in","out")
+        with self.assertRaises(ValueError):
+            r.resolve("test.local","1","wrong","out")
+        with self.assertRaises(ValueError):
+            Plan((task("a",("b",)),task("b")),3)
+
+    def test_checkpoint_resume_and_budget(self):
+        calls=[]
+        def handler(i,d):
+            calls.append(len(d))
+            if len(calls)==2:
+                raise ValueError("synthetic failure")
+            return envelope(CAP,i,{},{"dependencies":len(d)},{})
+        r=Registry()
+        r.register(CAP,handler)
+        r.seal()
+        with TemporaryDirectory() as d:
+            path=Path(d)/"run.db"
+            p=Plan((task("a"),task("b",("a",))),3)
+            runner=Runner(path,r)
+            self.assertEqual(runner.run(p,{"x":1})["status"],"task_failed")
+            runner.close()
+            runner=Runner(path,r)
+            self.assertEqual(runner.run(p,{"x":1})["status"],"completed")
+            self.assertEqual(runner.run(p,{"x":1})["status"],"completed")
+            self.assertEqual(calls,[0,1,1])
+            runner.close()
+            runner=Runner(path,r)
+            self.assertEqual(runner.run(Plan(p.tasks,1),{"x":2})["status"],"budget_exhausted")
+            runner.close()
+
+    def test_interruption_not_retried(self):
+        def interrupt(i,d):
+            raise KeyboardInterrupt()
+        r=Registry()
+        r.register(CAP,interrupt)
+        r.seal()
+        with TemporaryDirectory() as d:
+            runner=Runner(Path(d)/"run.db",r)
+            p=Plan((task("a"),),2)
+            with self.assertRaises(KeyboardInterrupt):
+                runner.run(p,{})
+            self.assertEqual(runner.run(p,{})["status"],"interrupted_or_active")
+            runner.close()
