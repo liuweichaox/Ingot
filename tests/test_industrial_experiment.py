@@ -6,6 +6,7 @@ from ingot_industrial.constraints import ConstraintSet, Parameter
 from ingot_industrial.experiment import compare, propose
 from ingot_industrial.workflow import Target, screen
 from ingot_industrial.experiment import collect, review
+from ingot_scientist.feedback import review as generic_review
 
 
 def test_reviewed_industrial_feedback(tmp_path):
@@ -22,6 +23,8 @@ def test_reviewed_industrial_feedback(tmp_path):
     report = screen(data, split, constraints, (Target("y", "maximize", 1),), (0., 3.))
     schema = Schema("id", (Variable("x", "1"), Variable("y", "1", "response")))
     proposal = propose(report, schema, 1, "synthetic protocol")
+    with pytest.raises(ValueError, match="Unsupported"):
+        generic_review(proposal, "reviewer", "rejected", "test")
     rejected = review(proposal, "reviewer", "rejected", "not accepted")
     approved = review(proposal, "reviewer", "accepted_for_manual_reviewed_work", "test")
     measurement = {"run_id": "run-0001", "point": {"x": 3.}, "status": "completed",
