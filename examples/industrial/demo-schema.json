@@ -1,0 +1,16 @@
+{
+  "version": "1",
+  "observation_id": "id",
+  "variables": [
+    {
+      "name": "x",
+      "unit": "1",
+      "role": "feature"
+    },
+    {
+      "name": "y",
+      "unit": "1",
+      "role": "response"
+    }
+  ]
+}
