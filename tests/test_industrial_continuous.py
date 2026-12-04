@@ -8,7 +8,7 @@ from ingot_industrial.continuous import incorporate, renew_holdout, start
 from ingot_industrial.experiment import propose
 from ingot_industrial.persistence import load, save
 from ingot_industrial.workflow import Target, screen
-from ingot_scientist.feedback import review
+from ingot_industrial.experiment import review
 
 
 def test_append_preserves_holdout(tmp_path):
