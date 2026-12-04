@@ -11,6 +11,9 @@ from .dataset import Experiment, IndustrialDataset
 from .evidence import store
 from .experiment import collect, compare, propose
 from .protocol import ResearchProtocol
+from .multivariate_protocol import MultivariateProtocol
+from .multivariate_screening import MultivariateScreening
+from . import multivariate_experiment
 from .splitting import BatchSplit, validate_split
 from .workflow import ScreeningReport, screen
 
@@ -55,21 +58,21 @@ def start(dataset: IndustrialDataset, split: BatchSplit, budget: float,
 
 
 
-def freeze_protocol(state: ResearchState, protocol: ResearchProtocol) -> ResearchState:
+def freeze_protocol(state: ResearchState, protocol: ResearchProtocol | MultivariateProtocol) -> ResearchState:
     """Bind settings once, before screening through the frozen API."""
     if state.status != "ready" or state.rounds or state.protocol_sha256 is not None:
         raise ValueError("Protocol can only be frozen once at campaign start")
     return replace(state, protocol_sha256=protocol.sha256)
 
 
-def screen_frozen(state: ResearchState, protocol: ResearchProtocol) -> ScreeningReport:
+def screen_frozen(state: ResearchState, protocol: ResearchProtocol | MultivariateProtocol) -> ScreeningReport | MultivariateScreening:
     if state.status != "ready" or state.protocol_sha256 != protocol.sha256:
         raise ValueError("Frozen protocol mismatch or state not ready")
     return protocol.evaluate(state.dataset, state.split)
 
 
 def incorporate(
-    state: ResearchState, report: ScreeningReport, schema: Schema, index: int,
+    state: ResearchState, report: ScreeningReport | MultivariateScreening, schema: Schema, index: int,
     protocol: str, approval: dict, measurements: list, reviewer: str, source: str,
     batch_id: str, sample_id: str, *, evidence_root: Path | None = None,
 ) -> ResearchState:
@@ -82,12 +85,17 @@ def incorporate(
         raise ValueError("Research state not ready")
     if not report.validation or any(v.split != state.split for v in report.validation):
         raise ValueError("Screening split mismatch")
-    if state.protocol_sha256 is not None:
-        declared = ResearchProtocol(report.constraints, report.targets, report.axis,
-                                    schema.digest, protocol)
-        if declared.sha256 != state.protocol_sha256:
-            raise ValueError("Frozen protocol mismatch")
-    expected = screen(state.dataset, state.split, report.constraints, report.targets, report.axis)
+    multi = isinstance(report, MultivariateScreening)
+    if multi and evidence_root is not None:
+        raise ValueError("Multivariate evidence replay not yet supported")
+    declared = (MultivariateProtocol(report.constraints, report.targets, report.axes, schema.digest, protocol)
+                if isinstance(report, MultivariateScreening) else
+                ResearchProtocol(report.constraints, report.targets, report.axis, schema.digest, protocol))
+    if multi and state.protocol_sha256 is None:
+        raise ValueError("Multivariate protocol must be frozen")
+    if state.protocol_sha256 is not None and declared.sha256 != state.protocol_sha256:
+        raise ValueError("Frozen protocol mismatch")
+    expected = declared.evaluate(state.dataset, state.split)
     if expected.sha256 != report.sha256:
         raise ValueError("Screening report does not reproduce from current dataset")
     if set(state.dataset.columns) != {v.name for v in schema.variables}:
@@ -104,13 +112,16 @@ def incorporate(
         r.batch_id == batch_id or r.sample_id == sample_id for r in state.rounds
     ):
         raise ValueError("Batch or sample already used")
-    proposal = propose(report, schema, index, protocol)
+    proposal = (multivariate_experiment.propose(state.dataset, report, schema, index, protocol)
+                if isinstance(report, MultivariateScreening) else propose(report, schema, index, protocol))
     if any(r.proposal == proposal["sha256"] for r in state.rounds):
         raise ValueError("Proposal already recorded")
     if proposal["body"]["result"]["selected"]["cost"] > state.budget - state.spent:
         raise ValueError("Estimated cost exceeds remaining campaign budget")
-    feedback = collect(proposal, approval, measurements, schema, reviewer, source, state.source_kind)
-    comparison = compare(proposal, feedback)
+    collector = multivariate_experiment.collect if multi else collect
+    comparator = multivariate_experiment.compare if multi else compare
+    feedback = collector(proposal, approval, measurements, schema, reviewer, source, state.source_kind)
+    comparison = comparator(proposal, feedback)
     result = feedback["body"]["result"]
     record = result["records"][0]
     spent = math.fsum((state.spent, result["actual_cost"]))
