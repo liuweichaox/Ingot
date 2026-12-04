@@ -51,7 +51,7 @@ def start(dataset: IndustrialDataset, split: BatchSplit, budget: float,
         raise ValueError("Explicit source kind required")
     return ResearchState(dataset, split, budget, max_rounds, source_kind)
 
-\n
+
 
 def freeze_protocol(state: ResearchState, protocol: ResearchProtocol) -> ResearchState:
     """Bind settings once, before screening through the frozen API."""
