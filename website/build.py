@@ -73,7 +73,8 @@ def picture(page, kind, zh=False, cls="diagram"):
       'trust-boundaries': ('可信性与安全边界', 'Trust and Safety Boundaries')
     }
     alt = labels[name][0 if zh else 1]
-    return f'<img class="atlas-art" src="{rel(page, f\'assets/diagrams/atlas-{name}.svg\')}" alt="{escape(alt)}" loading="lazy" decoding="async">'
+    src = rel(page, 'assets/diagrams/atlas-' + name + '.svg')
+    return f'<img class="atlas-art" src="{src}" alt="{escape(alt)}" loading="lazy" decoding="async">'
 
 def link(page,target,label,cls=""):
     href = target if target.startswith("https://") else rel(page,target)
