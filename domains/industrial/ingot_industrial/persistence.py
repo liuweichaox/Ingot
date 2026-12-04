@@ -106,9 +106,13 @@ def load(path: Path) -> ResearchState:
         artifact = json.loads(raw, object_pairs_hook=_unique)
         body = artifact["body"]
         if (set(artifact) != {"body", "sha256"} or digest(body) != artifact["sha256"]
-                or body["schema"] != "industrial-checkpoint/2"):
+                or body["schema"] not in ("industrial-checkpoint/1", "industrial-checkpoint/2")):
             raise ValueError("Invalid checkpoint integrity or schema")
         s = body["state"]
+        if body["schema"] == "industrial-checkpoint/1":
+            if "protocol_sha256" in s:
+                raise ValueError("Unexpected legacy protocol field")
+            s = {**s, "protocol_sha256": None}
         d = s["dataset"]
         dataset = IndustrialDataset(
             DatasetRef(**d["ref"]), tuple(d["columns"]),
