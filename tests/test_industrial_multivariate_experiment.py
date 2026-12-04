@@ -12,7 +12,7 @@ from ingot_industrial.multivariate_screening import screen_multivariate
 from ingot_industrial.workflow import Target
 
 
-def test_reviewed_multivariate_run(tmp_path):
+def test_reviewed_multivariate_run(tmp_path, monkeypatch):
     path = tmp_path / "data.csv"
     rows = ["experiment_id,batch_id,sample_id,x,z,y"]
     for batch, points in (("a", tuple(product((0, 1), repeat=2))),
@@ -85,7 +85,11 @@ def test_reviewed_multivariate_run(tmp_path):
                         [measurement], "reviewer", "fixture", "e", "es0", evidence_root=root)
     history = discover_history(root, final)
     assert len(history) == 3
-    assert replay_round(root, history[0])["replayed"]
+    assert replay_round(root, history[0])["environment_matched"]
+    with monkeypatch.context() as patch:
+        patch.setenv("OMP_NUM_THREADS", "999999")
+        with pytest.raises(ValueError, match="Numerical environment mismatch"):
+            replay_round(root, history[0])
     assert replay_history(root, history, final)["rounds"] == 2
     with pytest.raises(ValueError):
         replay_history(root, history[1:], final)
