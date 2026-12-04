@@ -36,3 +36,37 @@ def load(root: Path, checksum: str) -> dict:
             or not isinstance(artifact["body"], dict)):
         raise ValueError("Evidence integrity mismatch")
     return artifact["body"]
+
+
+def verify_round(root: Path, checksum: str) -> dict:
+    """Verify referenced content and links, not scientific recomputation."""
+    manifest = load(root, checksum)
+    if manifest.get("schema") != "industrial-round-evidence/1":
+        raise ValueError("Unsupported evidence manifest")
+    items = {key: load(root, manifest[key]) for key in (
+        "before", "after", "proposal", "review", "feedback", "screening",
+        "measurement_schema", "measurements",
+    )}
+    p, r, f = items["proposal"], items["review"], items["feedback"]
+    before, after = items["before"], items["after"]
+    if (p["inputs"]["screening"] != manifest["screening"]
+            or p["inputs"]["schema_sha256"] != manifest["measurement_schema"]
+            or r["inputs"]["proposal"] != manifest["proposal"]
+            or f["inputs"]["proposal"] != manifest["proposal"]
+            or f["inputs"]["review"] != manifest["review"]
+            or f["inputs"]["schema_sha256"] != manifest["measurement_schema"]
+            or before["protocol_sha256"] != manifest["protocol"]
+            or after["protocol_sha256"] != manifest["protocol"]
+            or after["rounds"][:-1] != before["rounds"]):
+        raise ValueError("Evidence linkage mismatch")
+    last = after["rounds"][-1]
+    for key in ("proposal", "feedback", "batch_id", "sample_id"):
+        if last[key] != manifest[key]:
+            raise ValueError("Round record mismatch")
+    if manifest["protocol"] is not None:
+        protocol = load(root, manifest["protocol"])
+        if protocol["schema_sha256"] != manifest["measurement_schema"]:
+            raise ValueError("Protocol schema mismatch")
+    return {"manifest": checksum, "after": manifest["after"],
+            "integrity_verified": True, "replayed": False,
+            "externally_verified": False}
