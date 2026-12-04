@@ -10,7 +10,7 @@ from ingot_industrial.evidence import load as load_evidence, verify_round
 from ingot_industrial.experiment import propose
 from ingot_industrial.persistence import load, save
 from ingot_industrial.protocol import ResearchProtocol
-from ingot_industrial.replay import replay_round
+from ingot_industrial.replay import replay_history, replay_round
 from ingot_industrial.workflow import Target, screen
 from ingot_industrial.experiment import review
 
@@ -80,6 +80,7 @@ def test_append_preserves_holdout(tmp_path):
     assert replayed["replayed"] and replayed["after"] == updated.sha256
     assert not replayed["externally_verified"]
     evidence_path = archive / (feedback_hash + ".json")
+    original = evidence_path.read_bytes()
     evidence_path.write_bytes(b"{}")
     with pytest.raises(ValueError):
         load_evidence(archive, feedback_hash)
@@ -87,6 +88,7 @@ def test_append_preserves_holdout(tmp_path):
         verify_round(archive, manifests[0])
     with pytest.raises(ValueError):
         replay_round(archive, manifests[0])
+    evidence_path.write_bytes(original)
     with pytest.raises(ValueError):
         update(updated, measurement)
     with pytest.raises(ValueError):
@@ -106,7 +108,7 @@ def test_append_preserves_holdout(tmp_path):
         renew_holdout(updated, data, "synthetic")
     with pytest.raises(ValueError):
         renew_holdout(updated, fresh, "measured_attestation")
-    resumed = renew_holdout(updated, fresh, "synthetic")
+    resumed = renew_holdout(updated, fresh, "synthetic", evidence_root=archive)
     assert resumed.status == "ready"
     assert resumed.split.test_ids == ("d1", "d2")
     assert set(split.test_ids) <= set(resumed.split.train_ids)
@@ -119,7 +121,19 @@ def test_append_preserves_holdout(tmp_path):
     second_proposal = propose(second, schema, 1, "protocol")
     second_approval = review(second_proposal, "r", "accepted_for_manual_reviewed_work", "test")
     final = incorporate(resumed, second, schema, 1, "protocol", second_approval,
-                        [measurement], "r", "test", "e", "es1")
+                        [measurement], "r", "test", "e", "es1", evidence_root=archive)
+    by_after = {}
+    for path in archive.glob("*.json"):
+        body = load_evidence(archive, path.stem)
+        if body.get("schema") in ("industrial-round-evidence/1", "industrial-renewal-evidence/1"):
+            by_after[body["after"]] = path.stem
+    history = tuple(by_after[s.sha256] for s in (updated, resumed, final))
+    result = replay_history(archive, history, final)
+    assert result["replayed"] and result["rounds"] == 2 and result["renewals"] == 1
+    with pytest.raises(ValueError):
+        replay_history(archive, (history[0], history[2]), final)
+    with pytest.raises(ValueError):
+        replay_history(archive, history[:-1], final)
     assert final.spent == 6
     assert len(final.rounds) == 2
     assert final.retired_holdouts == resumed.retired_holdouts
