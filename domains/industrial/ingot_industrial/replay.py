@@ -1,10 +1,12 @@
 """Recompute archived rounds without writing evidence or executing experiments."""
 from pathlib import Path
 
+from ingot_core import DatasetRef
 from ingot_data.table import Schema, Variable
 
 from .constraints import ConstraintSet, LinearLimit, Parameter
-from .continuous import incorporate
+from .continuous import incorporate, renew_holdout, ResearchState
+from .dataset import Experiment, IndustrialDataset
 from .evidence import load, verify_round
 from .experiment import propose
 from .persistence import restore_state
@@ -40,3 +42,41 @@ def replay_round(root: Path, checksum: str) -> dict:
     if updated.sha256 != m["after"] or updated.rounds[-1].feedback != m["feedback"]:
         raise ValueError("State or feedback replay mismatch")
     return {**verified, "replayed": True}
+
+
+def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState) -> dict:
+    """Replay an explicitly ordered history from its first archived state."""
+    if not manifests or len(manifests) > 200 or len(set(manifests)) != len(manifests):
+        raise ValueError("Invalid history length or duplicate manifest")
+    previous = None
+    rounds = 0
+    renewals = 0
+    for checksum in manifests:
+        m = load(root, checksum)
+        before = restore_state(load(root, m["before"]))
+        if previous is None:
+            if before.rounds or before.retired_holdouts or before.status != "ready":
+                raise ValueError("History must begin before the first round")
+        elif previous != before.sha256:
+            raise ValueError("History discontinuity")
+        if m["schema"] == "industrial-round-evidence/1":
+            replay_round(root, checksum)
+            rounds += 1
+        elif m["schema"] == "industrial-renewal-evidence/1":
+            d = load(root, m["fresh"])
+            fresh = IndustrialDataset(
+                DatasetRef(**d["ref"]), tuple(d["columns"]),
+                tuple(Experiment(r["experiment_id"], r["batch_id"], r["sample_id"],
+                                 tuple(r["values"])) for r in d["records"]),
+            )
+            updated = renew_holdout(before, fresh, m["source_kind"])
+            if updated.sha256 != m["after"]:
+                raise ValueError("Renewal replay mismatch")
+            renewals += 1
+        else:
+            raise ValueError("Unknown history event")
+        previous = restore_state(load(root, m["after"])).sha256
+    if previous != final.sha256 or rounds != len(final.rounds) or renewals != len(final.retired_holdouts):
+        raise ValueError("History does not match final checkpoint")
+    return {"after": previous, "rounds": rounds, "renewals": renewals,
+            "replayed": True, "externally_verified": False}
