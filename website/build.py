@@ -203,7 +203,12 @@ def documentation(source,page):
     html=rewrite(md.convert(text),source,page)
     counterpart=source.replace(".zh-CN.md",".md") if zh else source[:-3]+".zh-CN.md"
     alt=PAGES.get(counterpart,"docs/zh-CN/index.html" if not zh else "docs/index.html")
-    content=f'<main id="content" class="docs"><aside class="sidebar"><nav aria-label="Documentation">{"".join(sidebar)}</nav></aside><article>{html}</article></main>'
+    atlas_names = ("research-loop","capability-map","evidence-graph","compute-landscape","domain-ecosystem","scientific-objects","trust-boundaries")
+    atlas = ""
+    if source.startswith("ARCHITECTURE"):
+        plates = "".join(f'<figure class="docs-atlas-figure">{atlas_picture(page,name,zh)}</figure>' for name in atlas_names)
+        atlas = f'<section class="docs-atlas"><h2>{"架构图谱" if zh else "Architecture Atlas"}</h2><p>{"七张互补图示，分别解释研究闭环、能力边界、证据链、计算体系、领域扩展、科学对象与可信性控制。" if zh else "Seven complementary views of the research loop, capability boundaries, evidence lineage, computation, domain extensions, scientific objects and trust controls."}</p><div class="docs-atlas-grid">{plates}</div></section>'
+    content=f'<main id="content" class="docs"><aside class="sidebar"><nav aria-label="Documentation">{"".join(sidebar)}</nav></aside><article>{html}{atlas}</article></main>'
     write(page,shell(page,zh,source.split("/")[-1].replace(".md",""),content,True,alt))
 
 class Links(HTMLParser):

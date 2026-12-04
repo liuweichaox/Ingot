@@ -22,3 +22,5 @@ body.site-docs .docs article table{box-shadow:0 8px 28px rgba(28,48,35,.045)}
 
 /* Reading instrument: calm editorial grid, zero particle overlay */
 #cosmos{display:none!important}
+
+.docs-atlas{margin-top:70px;padding-top:35px;border-top:1px solid var(--line)}.docs-atlas>h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.05em}.docs-atlas>p{color:var(--muted);max-width:720px}.docs-atlas-grid{display:grid;grid-template-columns:1fr;gap:28px;margin-top:28px}.docs-atlas-figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0d1714}.docs-atlas-figure .atlas-art{width:100%;height:auto;display:block}
