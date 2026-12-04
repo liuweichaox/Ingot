@@ -160,7 +160,8 @@ def incorporate(
     return updated
 
 
-def renew_holdout(state: ResearchState, fresh: IndustrialDataset, source_kind: str) -> ResearchState:
+def renew_holdout(state: ResearchState, fresh: IndustrialDataset, source_kind: str, *,
+                  evidence_root: Path | None = None) -> ResearchState:
     """Enroll a new holdout; retire the old one into historical training.
 
     Freshness and source kind are caller attestations, not proof of independence.
@@ -188,5 +189,14 @@ def renew_holdout(state: ResearchState, fresh: IndustrialDataset, source_kind: s
     split = BatchSplit(ref, tuple(r.experiment_id for r in state.dataset.records),
                        tuple(r.experiment_id for r in fresh.records), state.split.seed)
     validate_split(dataset, split)
-    return replace(state, dataset=dataset, split=split, status="ready",
-                   retired_holdouts=(*state.retired_holdouts, state.split))
+    updated = replace(state, dataset=dataset, split=split, status="ready",
+                      retired_holdouts=(*state.retired_holdouts, state.split))
+    if evidence_root is not None:
+        store(evidence_root, {
+            "schema": "industrial-renewal-evidence/1",
+            "before": store(evidence_root, asdict(state)),
+            "after": store(evidence_root, asdict(updated)),
+            "fresh": store(evidence_root, asdict(fresh)),
+            "source_kind": source_kind,
+        })
+    return updated
