@@ -43,7 +43,7 @@ def public_path(page):
     return page.removesuffix("index.html")
 
 def rel(page, target):
-    asset = target.startswith("assets/") or target == "styles.css"
+    asset = target.startswith("assets/") or target in ("styles.css", "scene.js")
     if target == "styles.css" and TARGET == "combined" and is_docs(page):
         target = "docs/styles.css"
     if not asset and TARGET != "combined" and is_docs(page) != is_docs(target):
@@ -89,7 +89,7 @@ def write(page,html):
 def landing(zh):
     page = "zh-CN/index.html" if zh else "index.html"
     docs = "docs/zh-CN/" if zh else "docs/"
-    eyebrow = "开放科学智能 / OPEN SCIENTIFIC INTELLIGENCE" if zh else "OPEN SCIENTIFIC INTELLIGENCE"
+    eyebrow = "开放科学智能" if zh else "OPEN SCIENTIFIC INTELLIGENCE"
     headline = "让未知，<em>变得可探索。</em>" if zh else "Make the unknown<br><em>explorable.</em>"
     lead = ("Ingot 是一个面向科学发现的开源系统。它把实验数据、科学计算、领域知识与 AI 研究流程连接起来，让问题能够被拆解、假设能够被检验、结论能够追溯。" if zh else "Ingot is an open system for scientific discovery. It connects experimental data, scientific computation, domain knowledge and AI research workflows — so questions can be decomposed, hypotheses tested and conclusions traced.")
     status = ("研究系统的开放架构 · 当前处于早期建设阶段" if zh else "OPEN RESEARCH ARCHITECTURE · EARLY DEVELOPMENT")
@@ -110,13 +110,13 @@ def landing(zh):
     <p class="hero-status"><i></i>{status}</p>
   </div>
   <div class="specimen" aria-label="Scientific discovery visualization">
-    <div class="specimen-top"><span>FIELD STUDY / 0001</span><span>FIG. A</span></div>
-    <div class="specimen-graphic">{picture(page, "architecture", zh, "specimen-diagram")}</div>
-    <div class="specimen-bottom"><span>DATA → MODEL → EVIDENCE</span><span>INGOT / SCIENCE ENGINE</span></div>
+    <div class="specimen-top"><span>{"科学发现" if zh else "SCIENTIFIC DISCOVERY"}</span><span>01</span></div>
+    <div class="specimen-graphic"><img class="hero-field" src="{rel(page, "assets/diagrams/discovery-surface.svg")}" alt="{"数学曲面艺术示意" if zh else "Conceptual mathematical surface"}"></div>
+    <div class="specimen-bottom"><span>{"数据 → 模型 → 证据" if zh else "DATA → MODEL → EVIDENCE"}</span><span>Ingot</span></div>
   </div>
   <div class="hero-index">I<br>N<br>G<br>O<br>T</div>
 </section>
-<section class="manifesto-band"><span>THE QUESTION</span><p>{"不只是让 AI 给出答案，而是让每一个答案都能回到数据、方法与证据。" if zh else "Not just asking AI for answers — making every answer accountable to data, methods and evidence."}</p></section>
+<section class="manifesto-band"><span>{"研究问题" if zh else "THE QUESTION"}</span><p>{"不只是让 AI 给出答案，而是让每一个答案都能回到数据、方法与证据。" if zh else "Not just asking AI for answers — making every answer accountable to data, methods and evidence."}</p></section>
 <section class="capabilities-section">
   <div class="section-heading"><div><span class="section-no">01 — THE METHOD</span><h2>{"从观察到发现。" if zh else "From observation<br>to discovery."}</h2></div><p>{"科学发现不是一次模型调用，而是一条可以复核、可以反驳、可以持续推进的研究路径。" if zh else "Discovery is not a single model call. It is a research path that can be inspected, challenged and advanced."}</p></div>
   <div class="capability-grid">{tiles}</div>
@@ -132,7 +132,7 @@ def landing(zh):
 <section class="principle-section">
   <span class="section-no">03 — THE STANDARD</span>
   <div class="principle-quote">{"科学结论，必须经得起证据的追问。" if zh else "A scientific claim must survive the scrutiny of evidence."}</div>
-  <div class="principle-meta"><span>REPRODUCIBILITY</span><span>TRACEABILITY</span><span>FALSIFIABILITY</span><span>HUMAN OVERSIGHT</span></div>
+  <div class="principle-meta"><span>{"可复现" if zh else "REPRODUCIBILITY"}</span><span>{"可追溯" if zh else "TRACEABILITY"}</span><span>{"可证伪" if zh else "FALSIFIABILITY"}</span><span>{"人工监督" if zh else "HUMAN OVERSIGHT"}</span></div>
 </section>
 <section class="roadmap-section">
   <div><span class="section-no">04 — WHAT'S NEXT</span><h2>{"从可信基础开始，逐步走向自主研究。" if zh else "Build the foundations.<br>Earn autonomy."}</h2></div>
