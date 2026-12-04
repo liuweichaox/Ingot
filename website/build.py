@@ -236,7 +236,8 @@ def main():
         docs_css = OUT / "docs" / "styles.css" if TARGET == "combined" else OUT / "styles.css"
         docs_css.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT/"website"/"styles-docs.css", docs_css)
-    shutil.copy2(ROOT/"website"/"scene.js", OUT/"scene.js")\n    (OUT/".nojekyll").touch()
+    shutil.copy2(ROOT/"website"/"scene.js", OUT/"scene.js")
+    (OUT/".nojekyll").touch()
     if TARGET != "docs":
         for zh in (False,True): landing(zh)
     if TARGET != "home":
