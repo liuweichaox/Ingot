@@ -111,8 +111,8 @@ def landing(zh):
   </div>
   <div class="specimen" aria-label="Scientific discovery visualization">
     <div class="specimen-top"><span>{"科学发现" if zh else "SCIENTIFIC DISCOVERY"}</span><span>01</span></div>
-    <div class="specimen-graphic"><img class="hero-field" src="{rel(page, "assets/diagrams/discovery-surface.svg")}" alt="{"数学曲面艺术示意" if zh else "Conceptual mathematical surface"}"></div>
-    <div class="specimen-bottom"><span>{"数据 → 模型 → 证据" if zh else "DATA → MODEL → EVIDENCE"}</span><span>Ingot</span></div>
+    <div class="specimen-graphic" id="field-demo"><img class="hero-field" src="{rel(page, "assets/diagrams/discovery-surface.svg")}" alt="{"数学曲面艺术示意" if zh else "Conceptual mathematical surface"}"></div>
+    <div class="field-controls"><label for="field-phase">{"曲面相位" if zh else "Surface phase"}</label><input id="field-phase" type="range" min="0" max="628" value="0" step="1"><button type="button" id="field-play">{"播放" if zh else "Play"}</button></div><p class="field-note">{"数学函数示意，非实验数据或引擎运行结果。" if zh else "Illustrative mathematical function, not experimental data or engine output."}</p><div class="specimen-bottom"><span>{"数据 → 模型 → 证据" if zh else "DATA → MODEL → EVIDENCE"}</span><span>Ingot</span></div>
   </div>
   <div class="hero-index">I<br>N<br>G<br>O<br>T</div>
 </section>
@@ -197,7 +197,9 @@ def documentation(source,page):
         src = rel(page, "assets/diagrams/atlas-compute-landscape." + lang + ".svg")
         title = "科学计算能力地图" if zh else "Scientific computing capabilities"
         atlas = f'<figure class="docs-atlas-figure"><a href="{src}"><img src="{src}" alt="{title}" loading="lazy"></a><figcaption>{title}</figcaption></figure>'
-    content=f'<main id="content" class="docs"><aside class="sidebar"><nav aria-label="Documentation">{"".join(sidebar)}</nav></aside><article>{html}{atlas}</article></main>'
+    search_label = "筛选文档目录" if zh else "Filter documentation"
+    search = f'<label class="doc-filter-label" for="doc-filter">{search_label}</label><input id="doc-filter" type="search" placeholder="{search_label}" autocomplete="off"><p id="doc-filter-status" role="status"></p>'
+    content=f'<main id="content" class="docs"><aside class="sidebar">{search}<nav aria-label="Documentation">{"".join(sidebar)}</nav></aside><article>{html}{atlas}</article></main>'
     write(page,shell(page,zh,source.split("/")[-1].replace(".md",""),content,True,alt))
 
 class Links(HTMLParser):
