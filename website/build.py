@@ -71,7 +71,17 @@ def atlas_picture(page, name, zh=True):
       'compute-landscape': ('科学计算能力地图', 'Scientific Computing Landscape'),
       'domain-ecosystem': ('跨学科领域扩展', 'Cross-domain Ecosystem'),
       'scientific-objects': ('统一科学对象模型', 'Scientific Object Model'),
-      'trust-boundaries': ('可信性与安全边界', 'Trust and Safety Boundaries')
+      'trust-boundaries': ('可信性与安全边界', 'Trust and Safety Boundaries'),
+      'dependency-map': ('子系统依赖关系', 'Subsystem Dependency Map'),
+      'plugin-lifecycle': ('插件生命周期', 'Plugin Lifecycle'),
+      'data-lineage': ('数据血缘与溯源', 'Data Lineage and Provenance'),
+      'runtime-lifecycle': ('运行时执行生命周期', 'Runtime Execution Lifecycle'),
+      'deployment-topology': ('部署拓扑', 'Deployment Topology'),
+      'experiment-design': ('实验设计与决策', 'Experiment Design and Decision'),
+      'evaluation-framework': ('科学评估框架', 'Scientific Evaluation Framework'),
+      'observability-model': ('可观测性与审计模型', 'Observability and Audit Model'),
+      'integration-boundary': ('集成与适配边界', 'Integration and Adapter Boundary'),
+      'governance-model': ('治理与人工监督', 'Governance and Human Oversight')
     }
     alt = labels[name][0 if zh else 1]
     src = rel(page, 'assets/diagrams/atlas-' + name + '.svg')
