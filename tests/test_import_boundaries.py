@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-ALLOWED={"core":set(),"data":{"ingot_core"},"compute":{"ingot_core"},"discovery":{"ingot_core"},"scientist":{"ingot_core"},"runtime":{"ingot_core"}}
+ALLOWED={"core":set(),"data":{"ingot_core"},"compute":{"ingot_core"},"discovery":{"ingot_core"},"scientist":{"ingot_core"},"runtime":{"ingot_core"},"intelligence":{"ingot_core"}}
 
 class BoundaryTests(unittest.TestCase):
     def test_subsystem_imports(self):

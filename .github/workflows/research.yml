@@ -56,6 +56,10 @@ jobs:
           ingot run --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --threshold 0.3 --checkpoint research.db --output run.json
           ingot run --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --threshold 0.3 --checkpoint research.db --output resumed.json
           python -c "import json,sqlite3; a=json.load(open('run.json')); b=json.load(open('resumed.json')); assert a==b and a['status']=='completed'; assert sqlite3.connect('research.db').execute('SELECT COUNT(*) FROM attempts').fetchone()[0]==2"
+      - name: Validate offline model research proposal
+        run: |
+          ingot plan --schema examples/industrial/schema.json --question "Assess experimental factors" --threshold 0.3 --replay examples/industrial/model_proposal.json --output plan.json
+          python -c "import json; r=json.load(open('plan.json')); assert r['plan']['action']=='discover' and not r['execution_authorized'] and not r['reasoning']['scientific_evidence']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -68,3 +72,4 @@ jobs:
             causal.json
             solutions.json
             run.json
+            plan.json

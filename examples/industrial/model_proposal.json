@@ -1,0 +1,8 @@
+{
+  "action": "discover",
+  "features": [
+    "temperature_c",
+    "pressure_kpa"
+  ],
+  "rationale": "Evaluate the two declared experimental factors with prespecified association tests."
+}

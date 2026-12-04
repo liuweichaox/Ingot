@@ -13,7 +13,7 @@ dependencies = ["numpy==2.2.6"]
 ingot = "ingot_cli:main"
 
 [tool.setuptools]
-packages = ["ingot_core", "ingot_data", "ingot_compute", "ingot_discovery", "ingot_scientist", "ingot_cli", "ingot_runtime"]
+packages = ["ingot_core", "ingot_data", "ingot_compute", "ingot_discovery", "ingot_scientist", "ingot_cli", "ingot_runtime", "ingot_intelligence"]
 
 [tool.setuptools.package-dir]
 ingot_core = "core/ingot_core"
@@ -23,3 +23,4 @@ ingot_discovery = "discovery/ingot_discovery"
 ingot_scientist = "scientist/ingot_scientist"
 ingot_cli = "apps/cli/ingot_cli"
 ingot_runtime = "runtime/ingot_runtime"
+ingot_intelligence = "intelligence/ingot_intelligence"
