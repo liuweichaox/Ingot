@@ -24,3 +24,5 @@ Bounded Pareto grid search combines declared industrial constraints, caller-supp
 The initial screening workflow links batch association, training-only regression, per-batch error gates and constrained Pareto search for one predictor and multiple responses. It records blockers and a content digest; no experiment approval or feedback integration yet.
 
 The industrial experiment adapter converts a screened single-response candidate into a review-only proposal, reuses local review and feedback collection, and compares measured and predicted responses. Attestations are unauthenticated; batch-aware training augmentation and campaign integration remain pending.
+
+Industrial research state appends reviewed completed observations to training only, retains failed-round metadata and budget accounting, and stops before reusing a historical holdout as fresh confirmation. Fresh-holdout enrollment and persistent campaign storage remain pending.
