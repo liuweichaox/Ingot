@@ -62,7 +62,8 @@ def picture(page, kind, zh=False, cls="diagram"):
         light, dark = stem+".svg", stem+".dark.svg"
         alt = ("Ingot 科研图示" if zh else "Ingot scientific diagram")
     return f'<picture class="{cls}"><source media="(prefers-color-scheme: dark)" srcset="{rel(page,dark)}"><img src="{rel(page,light)}" alt="{alt}"></picture>'
-\ndef atlas_picture(page, name, zh=True):
+
+def atlas_picture(page, name, zh=True):
     labels = {
       'research-loop': ('自主科研闭环', 'Autonomous Research Loop'),
       'capability-map': ('AI Scientist 能力图谱', 'AI Scientist Capability Map'),
