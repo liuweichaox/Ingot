@@ -47,6 +47,20 @@ def _validate(state: ResearchState) -> None:
         or any(r.status == "failed" for r in state.rounds)
     ):
         raise ValueError("Active state violates stop conditions")
+    if state.status == "round_limit" and len(state.rounds) != state.max_rounds:
+        raise ValueError("Round limit status inconsistent")
+    if state.status == "budget_exhausted" and state.spent != state.budget:
+        raise ValueError("Budget exhaustion status inconsistent")
+    if state.status == "measurement_failed" and (
+        not state.rounds or state.rounds[-1].status != "failed"
+    ):
+        raise ValueError("Failure status inconsistent")
+    if state.status == "ready" and len(state.retired_holdouts) != len(state.rounds):
+        raise ValueError("Ready state requires fresh holdout")
+    if state.status == "requires_fresh_holdout" and (
+        len(state.rounds) != len(state.retired_holdouts) + 1
+    ):
+        raise ValueError("Holdout renewal status inconsistent")
     if len(state.retired_holdouts) > len(state.rounds):
         raise ValueError("Invalid holdout history")
     seen: set[str] = set()
