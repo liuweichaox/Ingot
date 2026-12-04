@@ -5,7 +5,7 @@ from ingot_industrial import BatchSplit, load_csv
 from ingot_industrial.constraints import ConstraintSet, Parameter
 from ingot_industrial.experiment import compare, propose
 from ingot_industrial.workflow import Target, screen
-from ingot_scientist.feedback import collect, review
+from ingot_industrial.experiment import collect, review
 
 
 def test_reviewed_industrial_feedback(tmp_path):
