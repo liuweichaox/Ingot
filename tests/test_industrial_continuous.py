@@ -5,6 +5,7 @@ from ingot_industrial import BatchSplit, load_csv
 from ingot_industrial.constraints import ConstraintSet, Parameter
 from ingot_industrial.continuous import incorporate, renew_holdout, start
 from ingot_industrial.experiment import propose
+from ingot_industrial.persistence import load, save
 from ingot_industrial.workflow import Target, screen
 from ingot_scientist.feedback import review
 
@@ -73,3 +74,14 @@ def test_append_preserves_holdout(tmp_path):
     assert len(final.rounds) == 2
     assert final.retired_holdouts == resumed.retired_holdouts
     assert final.status == "requires_fresh_holdout"
+
+    checkpoint = tmp_path / "checkpoint.json"
+    save(final, checkpoint)
+    restored = load(checkpoint)
+    assert restored == final
+    assert restored.sha256 == final.sha256
+    with pytest.raises(FileExistsError):
+        save(final, checkpoint)
+    checkpoint.write_bytes(checkpoint.read_bytes().replace(b'"spent":6.0', b'"spent":0.0'))
+    with pytest.raises(ValueError):
+        load(checkpoint)
