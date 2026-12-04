@@ -1,0 +1,105 @@
+"""Append reviewed industrial feedback without contaminating historical holdouts."""
+from dataclasses import asdict, dataclass
+import math
+
+from ingot_core import DatasetRef
+from ingot_core.artifacts import digest
+from ingot_data.table import Schema
+from ingot_scientist.feedback import collect
+
+from .dataset import Experiment, IndustrialDataset
+from .experiment import compare, propose
+from .splitting import BatchSplit, validate_split
+from .workflow import ScreeningReport
+
+
+@dataclass(frozen=True, slots=True)
+class RoundRecord:
+    proposal: str
+    feedback: str
+    batch_id: str
+    sample_id: str
+    status: str
+    cost: float
+    absolute_error: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class ResearchState:
+    dataset: IndustrialDataset
+    split: BatchSplit
+    budget: float
+    max_rounds: int
+    source_kind: str
+    rounds: tuple[RoundRecord, ...] = ()
+    spent: float = 0.0
+    status: str = "ready"
+
+    @property
+    def sha256(self) -> str:
+        return digest(asdict(self))
+
+
+def start(dataset: IndustrialDataset, split: BatchSplit, budget: float,
+          max_rounds: int, source_kind: str) -> ResearchState:
+    validate_split(dataset, split)
+    if not math.isfinite(budget) or budget <= 0 or type(max_rounds) is not int or not 1 <= max_rounds <= 100:
+        raise ValueError("Invalid campaign limits")
+    if source_kind not in ("synthetic", "measured_attestation"):
+        raise ValueError("Explicit source kind required")
+    return ResearchState(dataset, split, budget, max_rounds, source_kind)
+
+
+def incorporate(
+    state: ResearchState, report: ScreeningReport, schema: Schema, index: int,
+    protocol: str, approval: dict, measurements: list, reviewer: str, source: str,
+    batch_id: str, sample_id: str,
+) -> ResearchState:
+    """Rebuild proposal and feedback; append completed runs to training only.
+
+    Historical holdout is preserved but repeated inspection makes it unsuitable
+    as fresh independent confirmation. A new holdout is required before another round.
+    """
+    if state.status != "ready":
+        raise ValueError("Research state not ready")
+    if not report.validation or any(v.split != state.split for v in report.validation):
+        raise ValueError("Screening split mismatch")
+    if not batch_id.strip() or not sample_id.strip() or batch_id != batch_id.strip() or sample_id != sample_id.strip():
+        raise ValueError("Fresh batch and sample identifiers required")
+    if any(r.batch_id == batch_id or r.sample_id == sample_id for r in state.dataset.records) or any(
+        r.batch_id == batch_id or r.sample_id == sample_id for r in state.rounds
+    ):
+        raise ValueError("Batch or sample already used")
+    proposal = propose(report, schema, index, protocol)
+    if any(r.proposal == proposal["sha256"] for r in state.rounds):
+        raise ValueError("Proposal already recorded")
+    if proposal["body"]["result"]["selected"]["cost"] > state.budget - state.spent:
+        raise ValueError("Estimated cost exceeds remaining campaign budget")
+    feedback = collect(proposal, approval, measurements, schema, reviewer, source, state.source_kind)
+    comparison = compare(proposal, feedback)
+    result = feedback["body"]["result"]
+    record = result["records"][0]
+    spent = math.fsum((state.spent, result["actual_cost"]))
+    if not math.isfinite(spent):
+        raise ValueError("Nonfinite cumulative spend")
+    entry = RoundRecord(proposal["sha256"], feedback["sha256"], batch_id, sample_id,
+                        record["status"], result["actual_cost"], comparison["absolute_error"])
+    dataset, split = state.dataset, state.split
+    if record["status"] == "completed":
+        values = {**record["point"], proposal["body"]["result"]["response"]: record["response"]}
+        if set(values) != set(dataset.columns):
+            raise ValueError("Feedback must cover all measurement columns")
+        observation = Experiment(record["observation_id"], batch_id, sample_id,
+                                 tuple(values[c] for c in dataset.columns))
+        ref = DatasetRef(digest({"parent": asdict(dataset.ref), "feedback": feedback["sha256"],
+                                 "observation": asdict(observation)}), "industrial-append/1")
+        dataset = IndustrialDataset(ref, dataset.columns, (*dataset.records, observation))
+        split = BatchSplit(ref, (*split.train_ids, observation.experiment_id), split.test_ids, split.seed)
+        validate_split(dataset, split)
+    rounds = (*state.rounds, entry)
+    status = ("budget_overrun" if spent > state.budget or result["budget_exceeded"] else
+              "measurement_failed" if record["status"] == "failed" else
+              "round_limit" if len(rounds) >= state.max_rounds else
+              "budget_exhausted" if spent >= state.budget else "requires_fresh_holdout")
+    return ResearchState(dataset, split, state.budget, state.max_rounds, state.source_kind,
+                         rounds, spent, status)
