@@ -24,7 +24,7 @@ def test_reviewed_multivariate_run(tmp_path):
     split = BatchSplit(data.ref, tuple(f"a{i}" for i in range(4)), ("b0", "b1"), 0)
     constraints = ConstraintSet((Parameter("x", "1", 0, 1, 0, 1),
                                  Parameter("z", "1", 0, 1, 0, 1)), 2)
-    report = screen_multivariate(data, split, constraints, (Target("y", "maximize", .01),),
+    report = screen_multivariate(data, split, constraints, (Target("y", "maximize", 1.),),
                                  ((0., 1.), (0., 1.)))
     schema = Schema("id", (Variable("x", "1"), Variable("z", "1"),
                            Variable("y", "1", "response")))
@@ -59,8 +59,9 @@ def test_reviewed_multivariate_run(tmp_path):
                                     "synthetic protocol")
     state = freeze_protocol(start(data, split, 10., 3, "synthetic"), protocol)
     assert screen_frozen(state, protocol).sha256 == report.sha256
+    root = tmp_path / "evidence"
     updated = incorporate(state, report, schema, index, protocol.procedure, approval,
-                          [measurement], "reviewer", "fixture", "c", "cs0")
+                          [measurement], "reviewer", "fixture", "c", "cs0", evidence_root=root)
     assert updated.status == "requires_fresh_holdout"
     assert updated.spent == 2.
     assert updated.split.test_ids == split.test_ids
@@ -69,7 +70,26 @@ def test_reviewed_multivariate_run(tmp_path):
     save(updated, checkpoint)
     assert load(checkpoint) == updated
     path.write_text("experiment_id,batch_id,sample_id,x,z,y\nd0,d,ds0,0,0,0\nd1,d,ds1,1,1,5", encoding="utf-8")
-    renewed = renew_holdout(updated, load_csv(path, ("x", "z", "y")), "synthetic")
+    renewed = renew_holdout(updated, load_csv(path, ("x", "z", "y")), "synthetic", evidence_root=root)
     assert renewed.status == "ready"
     assert renewed.protocol_sha256 == protocol.sha256
     assert renewed.split.test_ids == ("d0", "d1")
+
+    from ingot_industrial.replay import discover_history, replay_history, replay_round
+    second = screen_frozen(renewed, protocol)
+    assert not second.blockers
+    idx = next(i for i, c in enumerate(second.front) if c.point == (1., 1.))
+    proposal2 = propose(renewed.dataset, second, schema, idx, protocol.procedure)
+    approval2 = review(proposal2, "reviewer", "accepted_for_manual_reviewed_work", "test")
+    final = incorporate(renewed, second, schema, idx, protocol.procedure, approval2,
+                        [measurement], "reviewer", "fixture", "e", "es0", evidence_root=root)
+    history = discover_history(root, final)
+    assert len(history) == 3
+    assert replay_round(root, history[0])["replayed"]
+    assert replay_history(root, history, final)["rounds"] == 2
+    with pytest.raises(ValueError):
+        replay_history(root, history[1:], final)
+    evidence = root / (final.rounds[-1].feedback + ".json")
+    evidence.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError):
+        replay_round(root, history[-1])
