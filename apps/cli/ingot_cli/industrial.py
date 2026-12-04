@@ -107,6 +107,8 @@ def main(argv):
     p.add_argument("--manifest", required=True)
     p = command("replay-history", ("evidence-dir", "state"))
     p.add_argument("--manifest", action="append")
+    p.add_argument("--initial-source")
+    p.add_argument("--require-sources", action="store_true")
     command("campaign-init", ("campaign-dir", "state"))
     command("campaign-head", ("campaign-dir", "output"))
     p = command("campaign-commit", ("campaign-dir",))
@@ -139,7 +141,9 @@ def main(argv):
         elif args.action == "replay-history":
             final = load(args.state)
             manifests = tuple(args.manifest) if args.manifest else discover_history(args.evidence_dir, final)
-            print(canonical_json({**replay_history(args.evidence_dir, manifests, final),
+            print(canonical_json({**replay_history(args.evidence_dir, manifests, final,
+                                                    initial_source=args.initial_source,
+                                                    require_sources=args.require_sources),
                                   "manifests": manifests}).decode())
         elif args.action == "replay":
             print(canonical_json(replay_round(args.evidence_dir, args.manifest)).decode())
