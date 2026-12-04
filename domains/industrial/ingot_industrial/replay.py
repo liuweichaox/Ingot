@@ -15,6 +15,7 @@ from . import multivariate_experiment
 from .multivariate_screening import screen_multivariate
 from .persistence import restore_state
 from .workflow import Target, screen
+from .sources import reconstruct
 
 
 def replay_round(root: Path, checksum: str) -> dict:
@@ -81,6 +82,8 @@ def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState)
                 tuple(Experiment(r["experiment_id"], r["batch_id"], r["sample_id"],
                                  tuple(r["values"])) for r in d["records"]),
             )
+            if "source_manifest" in m and reconstruct(root, m["source_manifest"]) != fresh:
+                raise ValueError("Renewal raw source mismatch")
             updated = renew_holdout(before, fresh, m["source_kind"])
             if updated.sha256 != m["after"]:
                 raise ValueError("Renewal replay mismatch")
