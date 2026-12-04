@@ -10,6 +10,7 @@ from ingot_industrial.evidence import load as load_evidence, verify_round
 from ingot_industrial.experiment import propose
 from ingot_industrial.persistence import load, save
 from ingot_industrial.protocol import ResearchProtocol
+from ingot_industrial.replay import replay_round
 from ingot_industrial.workflow import Target, screen
 from ingot_industrial.experiment import review
 
@@ -75,12 +76,17 @@ def test_append_preserves_holdout(tmp_path):
     verified = verify_round(archive, manifests[0])
     assert verified["after"] == updated.sha256
     assert verified["integrity_verified"] and not verified["replayed"]
+    replayed = replay_round(archive, manifests[0])
+    assert replayed["replayed"] and replayed["after"] == updated.sha256
+    assert not replayed["externally_verified"]
     evidence_path = archive / (feedback_hash + ".json")
     evidence_path.write_bytes(b"{}")
     with pytest.raises(ValueError):
         load_evidence(archive, feedback_hash)
     with pytest.raises(ValueError):
         verify_round(archive, manifests[0])
+    with pytest.raises(ValueError):
+        replay_round(archive, manifests[0])
     with pytest.raises(ValueError):
         update(updated, measurement)
     with pytest.raises(ValueError):
