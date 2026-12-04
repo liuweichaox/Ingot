@@ -4,7 +4,7 @@
 
 Supply domain constraints, semantics and validation methods through ports.
 
-Status: design only, not implemented.
+Status: initial industrial dataset and batch holdout implementation; CI and industrial validation pending.
 
 ## Planned capabilities
 
