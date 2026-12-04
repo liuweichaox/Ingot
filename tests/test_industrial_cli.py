@@ -25,8 +25,13 @@ def test_industrial_cli(tmp_path, capsys):
         assert main(["industrial", *map(str, args)]) == 0
     run("init", "--input", data, "--output", state, "--column", "x", "--column", "y",
         "--budget", 10, "--max-rounds", 3, "--source-kind", "synthetic")
-    common = ("--state", state, "--spec", spec)
-    run("screen", *common, "--output", tmp_path / "report.json")
+    frozen = tmp_path / "frozen.json"
+    run("freeze", "--state", state, "--spec", spec, "--schema", schema,
+        "--protocol", "synthetic", "--output", frozen)
+    assert load(frozen).protocol_sha256 is not None
+    common = ("--state", frozen, "--spec", spec)
+    run("screen", *common, "--schema", schema, "--protocol", "synthetic",
+        "--output", tmp_path / "report.json")
     proposal = tmp_path / "proposal.json"
     selection = ("--schema", schema, "--index", 1, "--protocol", "synthetic")
     run("propose", *common, *selection, "--output", proposal)
@@ -49,3 +54,4 @@ def test_industrial_cli(tmp_path, capsys):
     run("renew", "--state", updated, "--input", fresh, "--source-kind", "synthetic",
         "--output", renewed)
     assert load(renewed).status == "ready"
+    assert load(renewed).protocol_sha256 == load(frozen).protocol_sha256
