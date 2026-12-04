@@ -9,7 +9,7 @@
   <h1>Ingot</h1>
   <p><strong>Open-source Scientific Discovery Engine</strong></p>
   <p>From experimental data to scientific discovery and solutions.</p>
-  <p><a href="README.zh-CN.md">简体中文</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="docs/roadmap.md">Roadmap</a> · <a href="https://github.com/liuweichaox/Ingot/issues">Issues</a></p>
+  <p><a href="https://liuweichaox.github.io/Ingot/">Website</a> · <a href="https://liuweichaox.github.io/Ingot/docs/">Docs</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="docs/roadmap.md">Roadmap</a> · <a href="https://github.com/liuweichaox/Ingot/issues">Issues</a></p>
   <p>
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/liuweichaox/Ingot?style=flat-square"></a>
@@ -68,21 +68,10 @@ Target domains: industrial R&D, biology, biomanufacturing, chemistry, materials 
 
 Eight core subsystems live at repository root, organized by stable scientific responsibilities rather than specific AI frameworks.
 
-```mermaid
-flowchart TD
-    Apps --> Scientist
-    Scientist --> Discovery
-    Scientist --> Runtime
-    Discovery --> Data
-    Discovery --> Compute
-    Discovery --> Knowledge
-    Discovery --> Intelligence
-    Data --> Core
-    Compute --> Core
-    Knowledge --> Core
-    Intelligence --> Core
-    Runtime --> Core
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture.en.dark.svg">
+  <img src="assets/diagrams/architecture.en.svg" alt="Ingot logical architecture" width="100%">
+</picture>
 
 | Subsystem | Responsibility |
 | --- | --- |
@@ -107,19 +96,10 @@ Extensibility relies on versioned scientific contracts, capability registration,
 
 ## Scientific workflow
 
-```mermaid
-flowchart TD
-    Q["Research question and success criteria"] --> D["Data and knowledge snapshot"]
-    D --> E["Exploration and computation"]
-    E --> H["Competing hypotheses"]
-    H --> V["Testing and counterevidence"]
-    V --> S["Candidate solutions"]
-    S --> X["Experiment design and human approval"]
-    X --> F["Verified experiment feedback"]
-    F --> E
-    V --> R["Supported findings or evidence gaps"]
-    F --> R
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/workflow.en.dark.svg">
+  <img src="assets/diagrams/workflow.en.svg" alt="Ingot research workflow" width="100%">
+</picture>
 
 Each research run should record data versions, methods, parameters, assumptions, uncertainty and provenance. Association is not causation, and LLM output is not scientific evidence. Rejected hypotheses, inconclusive outcomes and termination are valid; discoveries are not guaranteed and equipment is not controlled autonomously.
 

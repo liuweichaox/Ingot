@@ -36,7 +36,8 @@
 ```text
 Ingot/
 ├── assets/
-│   └── branding/
+│   ├── branding/
+│   └── diagrams/
 ├── core/
 │   ├── contracts/
 │   ├── interfaces/
@@ -133,6 +134,7 @@ Ingot/
 │   ├── storage/
 │   ├── security/
 │   └── observability/
+├── website/             # Project website and documentation build
 ├── apps/
 │   ├── web/
 │   ├── api/
@@ -174,21 +176,10 @@ Ingot/
 
 ## 逻辑依赖
 
-```mermaid
-flowchart TD
- Apps --> Scientist
- Scientist --> Discovery
- Scientist --> Runtime
- Discovery --> Data
- Discovery --> Compute
- Discovery --> Knowledge
- Discovery --> Intelligence
- Data --> Core
- Compute --> Core
- Knowledge --> Core
- Intelligence --> Core
- Runtime --> Core
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture.zh-CN.dark.svg">
+  <img src="assets/diagrams/architecture.zh-CN.svg" alt="Ingot 逻辑架构" width="100%">
+</picture>
 
 ## 架构约束
 

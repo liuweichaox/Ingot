@@ -9,7 +9,7 @@
   <h1>Ingot</h1>
   <p><strong>开源科学发现引擎</strong></p>
   <p>从实验数据，到科学发现与问题解决。</p>
-  <p><a href="README.md">English</a> · <a href="ARCHITECTURE.zh-CN.md">架构文档</a> · <a href="docs/roadmap.zh-CN.md">研发路线</a> · <a href="https://github.com/liuweichaox/Ingot/issues">问题与建议</a></p>
+  <p><a href="https://liuweichaox.github.io/Ingot/zh-CN/">官网</a> · <a href="https://liuweichaox.github.io/Ingot/docs/zh-CN/">文档站</a> · <a href="README.md">English</a> · <a href="ARCHITECTURE.zh-CN.md">架构文档</a> · <a href="docs/roadmap.zh-CN.md">研发路线</a> · <a href="https://github.com/liuweichaox/Ingot/issues">问题与建议</a></p>
   <p>
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/liuweichaox/Ingot?style=flat-square"></a>
@@ -68,21 +68,10 @@ Ingot 是一个从零设计的 AI for Science 研究系统，旨在将科学计�
 
 八大核心子系统直接位于仓库根目录，按稳定科研职责划分，不按特定 AI 框架划分。
 
-```mermaid
-flowchart TD
-    Apps --> Scientist
-    Scientist --> Discovery
-    Scientist --> Runtime
-    Discovery --> Data
-    Discovery --> Compute
-    Discovery --> Knowledge
-    Discovery --> Intelligence
-    Data --> Core
-    Compute --> Core
-    Knowledge --> Core
-    Intelligence --> Core
-    Runtime --> Core
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture.zh-CN.dark.svg">
+  <img src="assets/diagrams/architecture.zh-CN.svg" alt="Ingot 逻辑架构" width="100%">
+</picture>
 
 | 核心模块 | 职责 |
 | --- | --- |
@@ -107,19 +96,10 @@ flowchart TD
 
 ## 科研工作流
 
-```mermaid
-flowchart TD
-    Q["研究问题与成功标准"] --> D["数据与知识快照"]
-    D --> E["探索与科学计算"]
-    E --> H["竞争性假设"]
-    H --> V["检验与寻找反证"]
-    V --> S["候选解决方案"]
-    S --> X["实验设计与人工审批"]
-    X --> F["经核实的实验反馈"]
-    F --> E
-    V --> R["有证据的结论或证据缺口"]
-    F --> R
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/workflow.zh-CN.dark.svg">
+  <img src="assets/diagrams/workflow.zh-CN.svg" alt="Ingot 科研闭环" width="100%">
+</picture>
 
 每次研究应记录数据版本、方法、参数、假设、不确定性与证据来源。相关性不等于因果，大模型输出不等于科学证据。允许否定假设、证据不足与终止研究；不承诺必然发现新知识，也不自主控制设备。
 

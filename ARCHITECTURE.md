@@ -36,7 +36,8 @@ Use AI, scientific computing, experimental data and domain knowledge to explore,
 ```text
 Ingot/
 ├── assets/
-│   └── branding/
+│   ├── branding/
+│   └── diagrams/
 ├── core/
 │   ├── contracts/
 │   ├── interfaces/
@@ -133,6 +134,7 @@ Ingot/
 │   ├── storage/
 │   ├── security/
 │   └── observability/
+├── website/             # Project website and documentation build
 ├── apps/
 │   ├── web/
 │   ├── api/
@@ -174,21 +176,10 @@ Subdirectories are a capability map; create them only with actual implementation
 
 ## Logical dependencies
 
-```mermaid
-flowchart TD
- Apps --> Scientist
- Scientist --> Discovery
- Scientist --> Runtime
- Discovery --> Data
- Discovery --> Compute
- Discovery --> Knowledge
- Discovery --> Intelligence
- Data --> Core
- Compute --> Core
- Knowledge --> Core
- Intelligence --> Core
- Runtime --> Core
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture.en.dark.svg">
+  <img src="assets/diagrams/architecture.en.svg" alt="Ingot logical architecture" width="100%">
+</picture>
 
 ## Architecture rules
 
