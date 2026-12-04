@@ -8,6 +8,7 @@ from ingot_data.table import Schema
 
 from .dataset import Experiment, IndustrialDataset
 from .experiment import collect, compare, propose
+from .protocol import ResearchProtocol
 from .splitting import BatchSplit, validate_split
 from .workflow import ScreeningReport, screen
 
@@ -34,6 +35,7 @@ class ResearchState:
     spent: float = 0.0
     status: str = "ready"
     retired_holdouts: tuple[BatchSplit, ...] = ()
+    protocol_sha256: str | None = None
 
     @property
     def sha256(self) -> str:
@@ -48,6 +50,20 @@ def start(dataset: IndustrialDataset, split: BatchSplit, budget: float,
     if source_kind not in ("synthetic", "measured_attestation"):
         raise ValueError("Explicit source kind required")
     return ResearchState(dataset, split, budget, max_rounds, source_kind)
+
+\n
+
+def freeze_protocol(state: ResearchState, protocol: ResearchProtocol) -> ResearchState:
+    """Bind settings once, before screening through the frozen API."""
+    if state.status != "ready" or state.rounds or state.protocol_sha256 is not None:
+        raise ValueError("Protocol can only be frozen once at campaign start")
+    return replace(state, protocol_sha256=protocol.sha256)
+
+
+def screen_frozen(state: ResearchState, protocol: ResearchProtocol) -> ScreeningReport:
+    if state.status != "ready" or state.protocol_sha256 != protocol.sha256:
+        raise ValueError("Frozen protocol mismatch or state not ready")
+    return protocol.evaluate(state.dataset, state.split)
 
 
 def incorporate(
@@ -64,6 +80,11 @@ def incorporate(
         raise ValueError("Research state not ready")
     if not report.validation or any(v.split != state.split for v in report.validation):
         raise ValueError("Screening split mismatch")
+    if state.protocol_sha256 is not None:
+        declared = ResearchProtocol(report.constraints, report.targets, report.axis,
+                                    schema.digest, protocol)
+        if declared.sha256 != state.protocol_sha256:
+            raise ValueError("Frozen protocol mismatch")
     expected = screen(state.dataset, state.split, report.constraints, report.targets, report.axis)
     if expected.sha256 != report.sha256:
         raise ValueError("Screening report does not reproduce from current dataset")
@@ -113,7 +134,7 @@ def incorporate(
               "round_limit" if len(rounds) >= state.max_rounds else
               "budget_exhausted" if spent >= state.budget else "requires_fresh_holdout")
     return ResearchState(dataset, split, state.budget, state.max_rounds, state.source_kind,
-                         rounds, spent, status, state.retired_holdouts)
+                         rounds, spent, status, state.retired_holdouts, state.protocol_sha256)
 
 
 def renew_holdout(state: ResearchState, fresh: IndustrialDataset, source_kind: str) -> ResearchState:
