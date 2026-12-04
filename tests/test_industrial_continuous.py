@@ -112,3 +112,23 @@ def test_append_preserves_holdout(tmp_path):
     checkpoint.write_bytes(checkpoint.read_bytes().replace(b'"spent":6.0', b'"spent":0.0'))
     with pytest.raises(ValueError):
         load(checkpoint)
+
+
+def test_legacy_checkpoint(tmp_path):
+    from dataclasses import asdict
+    from ingot_core.artifacts import canonical_json, digest
+
+    path = tmp_path / "legacy.csv"
+    path.write_text("experiment_id,batch_id,sample_id,x,y\na,a,sa,0,0\nb,b,sb,1,2\n",
+                    encoding="utf-8")
+    data = load_csv(path, ("x", "y"))
+    state = start(data, BatchSplit(data.ref, ("a",), ("b",), 0), 10, 2, "synthetic")
+    raw = asdict(state)
+    del raw["protocol_sha256"]
+    body = {"schema": "industrial-checkpoint/1", "state": raw}
+    legacy = tmp_path / "legacy.json"
+    legacy.write_bytes(canonical_json({"body": body, "sha256": digest(body)}))
+    assert load(legacy) == state
+    migrated = tmp_path / "migrated.json"
+    save(load(legacy), migrated)
+    assert load(migrated) == state
