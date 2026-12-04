@@ -35,3 +35,7 @@ The `ingot industrial` CLI exposes `init`, `screen`, `propose`, `review`, `feedb
 
 ### Two-round synthetic CLI demo
 From the repository root run `uv sync --locked` and `uv run --locked python examples/industrial/demo.py --output industrial-demo-output`. The output directory must not exist. The demo uses `demo-schema.json`, not the existing multivariate schema. Expected final status: `round_limit`, two rounds, cost 6 of budget 10. All measurements and reviews are synthetic fixtures, not industrial validation. Inspect the final state with `uv run --locked ingot industrial status --state industrial-demo-output/state-2.json`.
+
+### Multivariate campaign demo
+
+Run `uv run --locked python examples/industrial/multivariate_demo.py --output multivariate-demo-output` from the repository root. The output directory must not exist. The synthetic two-round campaign uses `axes` instead of `axis`, requires a frozen protocol and single response, and archives evidence. Replay with `uv run --locked ingot industrial replay-history --state multivariate-demo-output/state-2.json --evidence-dir multivariate-demo-output/evidence`. No physical execution or real industrial validation.
