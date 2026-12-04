@@ -9,11 +9,10 @@ from ingot_data.table import read_schema
 from ingot_industrial.constraints import ConstraintSet, LinearLimit, Parameter
 from ingot_industrial.continuous import incorporate, renew_holdout, start
 from ingot_industrial.dataset import load_csv
-from ingot_industrial.experiment import propose
+from ingot_industrial.experiment import propose, review
 from ingot_industrial.persistence import load, save
 from ingot_industrial.splitting import split_batches
 from ingot_industrial.workflow import Target, screen
-from ingot_scientist.feedback import review
 
 from .feedback import read
 
