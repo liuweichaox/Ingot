@@ -86,14 +86,56 @@ def write(page,html):
     target.write_text(html,encoding="utf-8")
 
 def landing(zh):
-    page="zh-CN/index.html" if zh else "index.html"
-    docs="docs/zh-CN/" if zh else "docs/"
-    hero=("从实验数据，到科学发现与问题解决。" if zh else "From experimental data to scientific discovery and solutions.")
-    subtitle=("面向复杂科研问题的 AI for Science 引擎。科学计算、实验数据、领域知识和自主研究在同一证据体系中协作。" if zh else "An AI for Science engine for complex research problems. Scientific computing, experimental data, domain knowledge and autonomous research work within one evidence-driven system.")
-    caps=[("Scientific computing","科学计算","Mathematics, statistics, models and optimization.","数学、统计、模型与优化。"),("Scientific discovery","科学发现","Competing hypotheses, falsification and validation.","竞争性假设、证伪与验证。"),("Autonomous research","自主科研","Research decisions and verified experimental feedback.","研究决策与经核实的实验反馈。")]
-    cards="".join(f'<div class="tile"><h3>{b if zh else a}</h3><p>{d if zh else c}</p></div>' for a,b,c,d in caps)
-    body=f'<main id="content" class="wrap"><div class="hero"><div><div class="eyebrow">AI for Science / Scientific Discovery Engine</div><h1>{hero}</h1><p class="lead">{subtitle}</p><div class="buttons">{link(page,docs+"index.html","阅读文档" if zh else "Explore documentation","btn primary")}{link(page,REPO,"GitHub","btn")}</div></div><div class="hero-art"><img class="field-art" src="{rel(page,"assets/diagrams/scientific-field.svg")}" alt="Scientific data field visualization"><div class="field-caption"><strong>INGOT / SCIENTIFIC DISCOVERY</strong><span>DATA → COMPUTE → EVIDENCE → DISCOVERY</span></div></div></div><div class="status">{"当前为架构基线：科研能力尚待实现和独立验证。" if zh else "Architecture baseline: research capabilities await implementation and independent validation."}</div><section><h2>{"科研核心能力" if zh else "Research capabilities"}</h2><div class="cards">{cards}</div></section><section><h2>{"八大核心子系统" if zh else "Eight core subsystems"}</h2>{picture(page,"architecture",zh)}{link(page,docs+"architecture/index.html","完整架构" if zh else "Full architecture")}</section><section><h2>{"证据驱动科研闭环" if zh else "Evidence-driven research lifecycle"}</h2>{picture(page,"workflow",zh)}</section><section><h2>{"研发路线" if zh else "Development roadmap"}</h2><p>{"从可信数据与基线计算逐步走向自主科研和工业验证。" if zh else "From trusted data and baseline computation toward autonomous research and industrial validation."}</p>{link(page,docs+"roadmap/index.html","查看路线图" if zh else "Read the roadmap","btn")}</section></main>'
-    write(page,shell(page,zh,"科学发现引擎" if zh else "Scientific Discovery Engine",body))
+    page = "zh-CN/index.html" if zh else "index.html"
+    docs = "docs/zh-CN/" if zh else "docs/"
+    eyebrow = "开放科学智能 / OPEN SCIENTIFIC INTELLIGENCE" if zh else "OPEN SCIENTIFIC INTELLIGENCE"
+    headline = "让未知，<em>变得可探索。</em>" if zh else "Make the unknown<br><em>explorable.</em>"
+    lead = ("Ingot 是一个面向科学发现的开源系统。它把实验数据、科学计算、领域知识与 AI 研究流程连接起来，让问题能够被拆解、假设能够被检验、结论能够追溯。" if zh else "Ingot is an open system for scientific discovery. It connects experimental data, scientific computation, domain knowledge and AI research workflows — so questions can be decomposed, hypotheses tested and conclusions traced.")
+    status = ("研究系统的开放架构 · 当前处于早期建设阶段" if zh else "OPEN RESEARCH ARCHITECTURE · EARLY DEVELOPMENT")
+    cards = [
+      ("01 / OBSERVE", "观察数据" if zh else "Observe", "让实验记录成为可检查、可追溯的科学数据。" if zh else "Make experimental records inspectable, structured and traceable."),
+      ("02 / COMPUTE", "执行计算" if zh else "Compute", "用可复现的统计、模型与数值方法分析证据。" if zh else "Use reproducible statistics, models and numerical methods."),
+      ("03 / DISCOVER", "探索假设" if zh else "Discover", "提出解释、比较证据，并主动寻找反例。" if zh else "Propose explanations, compare evidence and seek counterexamples.")
+    ]
+    tiles = "".join(f'<article class="capability"><span>{a}</span><h3>{b}</h3><p>{c}</p></article>' for a,b,c in cards)
+    body = f"""
+<main id="content">
+<section class="ingot-hero">
+  <div class="hero-copy">
+    <p class="overline">{eyebrow}</p>
+    <h1>{headline}</h1>
+    <p class="hero-lead">{lead}</p>
+    <div class="hero-actions">{link(page, docs+"index.html", "阅读研究文档 ↗" if zh else "READ THE DOCUMENTATION ↗", "action-primary")}{link(page, REPO, "探索开源仓库 ↗" if zh else "EXPLORE THE SOURCE ↗", "action-secondary")}</div>
+    <p class="hero-status"><i></i>{status}</p>
+  </div>
+  <div class="specimen" aria-label="Scientific discovery visualization">
+    <div class="specimen-top"><span>FIELD STUDY / 0001</span><span>FIG. A</span></div>
+    <div class="specimen-graphic">{picture(page, "architecture", zh, "specimen-diagram")}</div>
+    <div class="specimen-bottom"><span>DATA → MODEL → EVIDENCE</span><span>INGOT / SCIENCE ENGINE</span></div>
+  </div>
+  <div class="hero-index">I<br>N<br>G<br>O<br>T</div>
+</section>
+<section class="manifesto-band"><span>THE QUESTION</span><p>{"不只是让 AI 给出答案，而是让每一个答案都能回到数据、方法与证据。" if zh else "Not just asking AI for answers — making every answer accountable to data, methods and evidence."}</p></section>
+<section class="capabilities-section">
+  <div class="section-heading"><div><span class="section-no">01 — THE METHOD</span><h2>{"从观察到发现。" if zh else "From observation<br>to discovery."}</h2></div><p>{"科学发现不是一次模型调用，而是一条可以复核、可以反驳、可以持续推进的研究路径。" if zh else "Discovery is not a single model call. It is a research path that can be inspected, challenged and advanced."}</p></div>
+  <div class="capability-grid">{tiles}</div>
+</section>
+<section class="architecture-section">
+  <div class="section-heading"><div><span class="section-no">02 — THE SYSTEM</span><h2>{"为科学研究而组织。" if zh else "Organized around<br>scientific work."}</h2></div><p>{"八个通用子系统构成研究引擎。领域知识通过扩展接入，不把某个行业的业务模型写死在核心里。" if zh else "Eight general subsystems form the research engine. Domain expertise plugs in through extensions rather than hard-coding one industry's business model into the core."}</p></div>
+  <div class="architecture-visual">{picture(page, "architecture", zh, "architecture-plate")}</div>
+  <div class="architecture-link">{link(page, docs+"architecture/index.html", "查看系统架构 ↗" if zh else "EXPLORE THE ARCHITECTURE ↗", "text-link")}</div>
+</section>
+<section class="principle-section">
+  <span class="section-no">03 — THE STANDARD</span>
+  <div class="principle-quote">{"科学结论，必须经得起证据的追问。" if zh else "A scientific claim must survive the scrutiny of evidence."}</div>
+  <div class="principle-meta"><span>REPRODUCIBILITY</span><span>TRACEABILITY</span><span>FALSIFIABILITY</span><span>HUMAN OVERSIGHT</span></div>
+</section>
+<section class="roadmap-section">
+  <div><span class="section-no">04 — WHAT'S NEXT</span><h2>{"从可信基础开始，逐步走向自主研究。" if zh else "Build the foundations.<br>Earn autonomy."}</h2></div>
+  <div class="roadmap-copy"><p>{"当前优先建立统一科学对象、数据治理、可复现计算与证据追踪。自主研究和实验闭环将随着真实能力与验证逐步推进。" if zh else "The immediate priority is a sound scientific object model, data governance, reproducible computation and evidence traceability. Autonomous research and experimental loops will follow only as capabilities are implemented and validated."}</p>{link(page, docs+"roadmap/index.html", "阅读研发路线 ↗" if zh else "READ THE ROADMAP ↗", "text-link")}</div>
+</section>
+</main>"""
+    write(page, shell(page, zh, "科学发现引擎" if zh else "Scientific Discovery Engine", body))
 
 def rewrite(html,source,page):
     # Canonical Markdown is trusted repository content; rewrite relative asset and page links.
