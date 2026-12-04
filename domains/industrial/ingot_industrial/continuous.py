@@ -1,12 +1,14 @@
 """Append reviewed industrial feedback without contaminating historical holdouts."""
 from dataclasses import asdict, dataclass, replace
 import math
+from pathlib import Path
 
 from ingot_core import DatasetRef
 from ingot_core.artifacts import digest
 from ingot_data.table import Schema
 
 from .dataset import Experiment, IndustrialDataset
+from .evidence import store
 from .experiment import collect, compare, propose
 from .protocol import ResearchProtocol
 from .splitting import BatchSplit, validate_split
@@ -69,7 +71,7 @@ def screen_frozen(state: ResearchState, protocol: ResearchProtocol) -> Screening
 def incorporate(
     state: ResearchState, report: ScreeningReport, schema: Schema, index: int,
     protocol: str, approval: dict, measurements: list, reviewer: str, source: str,
-    batch_id: str, sample_id: str,
+    batch_id: str, sample_id: str, *, evidence_root: Path | None = None,
 ) -> ResearchState:
     """Rebuild proposal and feedback; append completed runs to training only.
 
@@ -133,8 +135,17 @@ def incorporate(
               "measurement_failed" if record["status"] == "failed" else
               "round_limit" if len(rounds) >= state.max_rounds else
               "budget_exhausted" if spent >= state.budget else "requires_fresh_holdout")
-    return ResearchState(dataset, split, state.budget, state.max_rounds, state.source_kind,
-                         rounds, spent, status, state.retired_holdouts, state.protocol_sha256)
+    updated = ResearchState(dataset, split, state.budget, state.max_rounds, state.source_kind,
+                            rounds, spent, status, state.retired_holdouts, state.protocol_sha256)
+    if evidence_root is not None:
+        for artifact in (proposal, approval, feedback):
+            store(evidence_root, artifact["body"])
+        store(evidence_root, asdict(report))
+        store(evidence_root, asdict(state))
+        store(evidence_root, asdict(updated))
+        if state.protocol_sha256 is not None:
+            store(evidence_root, asdict(declared))
+    return updated
 
 
 def renew_holdout(state: ResearchState, fresh: IndustrialDataset, source_kind: str) -> ResearchState:
