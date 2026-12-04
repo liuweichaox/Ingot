@@ -24,3 +24,5 @@ body.site-docs .docs article table{box-shadow:0 8px 28px rgba(28,48,35,.045)}
 #cosmos{display:none!important}
 
 .docs-atlas{margin-top:70px;padding-top:35px;border-top:1px solid var(--line)}.docs-atlas>h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.05em}.docs-atlas>p{color:var(--muted);max-width:720px}.docs-atlas-grid{display:grid;grid-template-columns:1fr;gap:28px;margin-top:28px}.docs-atlas-figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0d1714}.docs-atlas-figure .atlas-art{width:100%;height:auto;display:block}
+
+.docs article{max-width:850px;overflow-wrap:anywhere}.docs article p,.docs article li{font-size:15px;line-height:1.85}.docs-atlas-figure{border-radius:6px}.docs-atlas-figure img{border:0;box-shadow:none}.docs-atlas-grid{gap:32px}.docs article h1,.docs article h2{line-height:1.35;letter-spacing:-.015em}@media(max-width:700px){.docs article{font-size:14px}.docs article p,.docs article li{font-size:14px}}
