@@ -133,8 +133,8 @@ Git and uv are required. Python 3.12 is the development default; compatibility t
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
 uv python install 3.12
-uv sync
-uv run pytest
+uv sync --locked
+uv run --locked pytest
 ```
 
 Run the [synthetic industrial example](examples/industrial/README.md).

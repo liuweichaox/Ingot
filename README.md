@@ -133,8 +133,8 @@ Ingot 是一个从零设计的 AI for Science 研究系统，旨在将科学计�
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
 uv python install 3.12
-uv sync
-uv run pytest
+uv sync --locked
+uv run --locked pytest
 ```
 
 运行示例：[合成工业实验与证据报告](examples/industrial/README.md)。

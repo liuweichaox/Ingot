@@ -20,14 +20,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.10.0"
-      - name: Resolve and export initial lock
-        run: |
-          uv lock
-          echo 'INGOT_LOCK_BEGIN'
-          cat uv.lock
-          echo 'INGOT_LOCK_END'
+      - run: uv lock --check
       - run: uv sync --locked --python ${{ matrix.python }}
       - run: uv run --locked --python ${{ matrix.python }} pytest -q
+      - run: uv run --locked ruff check --select E9,F63,F7,F82 core data compute knowledge intelligence discovery scientist runtime apps/cli tests
       - run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Run synthetic research example
         run: |
