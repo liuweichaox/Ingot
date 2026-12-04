@@ -6,7 +6,7 @@ from ingot_data.table import Schema, Variable
 from ingot_industrial import BatchSplit, load_csv
 from ingot_industrial.constraints import ConstraintSet, Parameter
 from ingot_industrial.continuous import freeze_protocol, incorporate, renew_holdout, screen_frozen, start
-from ingot_industrial.evidence import load as load_evidence
+from ingot_industrial.evidence import load as load_evidence, verify_round
 from ingot_industrial.experiment import propose
 from ingot_industrial.persistence import load, save
 from ingot_industrial.protocol import ResearchProtocol
@@ -69,10 +69,18 @@ def test_append_preserves_holdout(tmp_path):
     assert load_evidence(archive, feedback_hash)["result"]["records"][0]["response"] == 5
     assert load_evidence(archive, frozen.sha256)["procedure"] == "protocol"
     assert load_evidence(archive, updated.sha256)["spent"] == 3
+    manifests = [p.stem for p in archive.glob("*.json")
+                 if load_evidence(archive, p.stem).get("schema") == "industrial-round-evidence/1"]
+    assert len(manifests) == 1
+    verified = verify_round(archive, manifests[0])
+    assert verified["after"] == updated.sha256
+    assert verified["integrity_verified"] and not verified["replayed"]
     evidence_path = archive / (feedback_hash + ".json")
     evidence_path.write_bytes(b"{}")
     with pytest.raises(ValueError):
         load_evidence(archive, feedback_hash)
+    with pytest.raises(ValueError):
+        verify_round(archive, manifests[0])
     with pytest.raises(ValueError):
         update(updated, measurement)
     with pytest.raises(ValueError):
