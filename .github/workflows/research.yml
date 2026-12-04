@@ -37,6 +37,10 @@ jobs:
           ingot discover --explore examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --feature pressure_kpa --threshold 0.3 --output discovery.json
           ingot verify discovery.json
           python -c "import json; r=json.load(open('discovery.json')); assert len(r['body']['result']['hypotheses'])==6 and r['body']['result']['hypotheses'][0]['outcome']=='replicated_association'"
+      - name: Evaluate multivariable model
+        run: |
+          ingot adjust --train examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --feature temperature_c --feature pressure_kpa --output adjusted.json
+          ingot verify adjusted.json
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -45,3 +49,4 @@ jobs:
             profile.json
             regression.json
             discovery.json
+            adjusted.json

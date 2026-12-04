@@ -11,6 +11,8 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "adjust":
+        return adjust_main(argv[1:])
     if argv and argv[0] == "discover":
         return discover_main(argv[1:])
     if argv and argv[0] == "regress":
@@ -118,4 +120,25 @@ def discover_main(argv):
             f.write(payload)
     except (ValueError,OSError,csv.Error,ArithmeticError) as e:
         parser.exit(2,f"ingot discover: {e}\n")
+    return 0
+
+def adjust_main(argv):
+    import numpy as np
+    from ingot_data.table import read_schema,load_table
+    from ingot_compute.multivariate import fit,evaluate,diagnostics,CAPABILITY
+    from ingot_scientist.multivariate import analyze
+    parser=argparse.ArgumentParser(prog="ingot adjust")
+    for name in ("train","validate","schema","output"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    parser.add_argument("--feature",action="append",required=True)
+    args=parser.parse_args(argv)
+    try:
+        schema=read_schema(args.schema)
+        artifact=analyze(load_table(args.train,schema),load_table(args.validate,schema),args.feature,
+                         fit,evaluate,diagnostics,CAPABILITY,{"numpy":np.__version__})
+        payload=json.dumps(artifact,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
+        with args.output.open("x",encoding="utf-8") as f:
+            f.write(payload)
+    except (ValueError,OSError,csv.Error,ArithmeticError,np.linalg.LinAlgError) as e:
+        parser.exit(2,f"ingot adjust: {e}\n")
     return 0

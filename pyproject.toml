@@ -7,7 +7,7 @@ name = "ingot-research"
 version = "0.1.0.dev0"
 description = "Evidence-driven scientific research engine, initial vertical slice"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["numpy==2.2.6"]
 
 [project.scripts]
 ingot = "ingot_cli:main"
