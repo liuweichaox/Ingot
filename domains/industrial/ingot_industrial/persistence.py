@@ -11,6 +11,8 @@ from .continuous import ResearchState, RoundRecord, start
 from .dataset import Experiment, IndustrialDataset
 from .splitting import BatchSplit, validate_split
 
+from .atomic import publish
+
 MAX_BYTES = 20_000_000
 
 
@@ -82,8 +84,7 @@ def save(state: ResearchState, path: Path) -> str:
     raw = canonical_json({"sha256": checksum, "body": body})
     if len(raw) > MAX_BYTES:
         raise ValueError("Checkpoint too large")
-    with path.open("xb") as stream:
-        stream.write(raw)
+    publish(path, raw)
     return checksum
 
 
