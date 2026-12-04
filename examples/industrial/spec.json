@@ -1,0 +1,24 @@
+{
+  "parameters": [
+    {
+      "name": "x",
+      "unit": "1",
+      "lower": 0,
+      "upper": 3,
+      "reference": 0,
+      "change_cost": 1
+    }
+  ],
+  "budget": 3,
+  "targets": [
+    {
+      "column": "y",
+      "direction": "maximize",
+      "max_rmse": 1
+    }
+  ],
+  "axis": [
+    0,
+    3
+  ]
+}
