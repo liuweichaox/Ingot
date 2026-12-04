@@ -57,10 +57,13 @@ def replay_round(root: Path, checksum: str) -> dict:
     return {**verified, "replayed": True, "environment_matched": "environment" in m}
 
 
-def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState) -> dict:
+def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState, *, initial_source: str | None = None, require_sources: bool = False) -> dict:
     """Replay an explicitly ordered history from its first archived state."""
     if not manifests or len(manifests) > 200 or len(set(manifests)) != len(manifests):
         raise ValueError("Invalid history length or duplicate manifest")
+    if require_sources and initial_source is None:
+        raise ValueError("Initial raw source required")
+    sources_verified = 0
     previous = None
     rounds = 0
     renewals = 0
@@ -70,6 +73,10 @@ def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState)
         if previous is None:
             if before.rounds or before.retired_holdouts or before.status != "ready":
                 raise ValueError("History must begin before the first round")
+            if initial_source is not None:
+                if reconstruct(root, initial_source) != before.dataset:
+                    raise ValueError("Initial raw source mismatch")
+                sources_verified += 1
         elif previous != before.sha256:
             raise ValueError("History discontinuity")
         if m["schema"] == "industrial-round-evidence/1":
@@ -82,8 +89,12 @@ def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState)
                 tuple(Experiment(r["experiment_id"], r["batch_id"], r["sample_id"],
                                  tuple(r["values"])) for r in d["records"]),
             )
-            if "source_manifest" in m and reconstruct(root, m["source_manifest"]) != fresh:
-                raise ValueError("Renewal raw source mismatch")
+            if "source_manifest" in m:
+                if reconstruct(root, m["source_manifest"]) != fresh:
+                    raise ValueError("Renewal raw source mismatch")
+                sources_verified += 1
+            elif require_sources:
+                raise ValueError("Renewal raw source required")
             updated = renew_holdout(before, fresh, m["source_kind"])
             if updated.sha256 != m["after"]:
                 raise ValueError("Renewal replay mismatch")
@@ -94,7 +105,9 @@ def replay_history(root: Path, manifests: tuple[str, ...], final: ResearchState)
     if previous != final.sha256 or rounds != len(final.rounds) or renewals != len(final.retired_holdouts):
         raise ValueError("History does not match final checkpoint")
     return {"after": previous, "rounds": rounds, "renewals": renewals,
-            "replayed": True, "externally_verified": False}
+            "replayed": True, "externally_verified": False,
+            "raw_sources_verified": sources_verified,
+            "all_csv_sources_verified": sources_verified == renewals + 1}
 
 
 def discover_history(root: Path, final: ResearchState) -> tuple[str, ...]:
