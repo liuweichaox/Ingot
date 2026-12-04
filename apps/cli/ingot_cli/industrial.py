@@ -13,7 +13,7 @@ from ingot_industrial.evidence import store, verify_round
 from ingot_industrial.experiment import propose, review
 from ingot_industrial.persistence import load, save
 from ingot_industrial.protocol import ResearchProtocol
-from ingot_industrial.replay import replay_history, replay_round
+from ingot_industrial.replay import discover_history, replay_history, replay_round
 from ingot_industrial.splitting import split_batches
 from ingot_industrial.workflow import Target, screen
 
@@ -94,7 +94,7 @@ def main(argv):
     p = command("replay", ("evidence-dir",))
     p.add_argument("--manifest", required=True)
     p = command("replay-history", ("evidence-dir", "state"))
-    p.add_argument("--manifest", action="append", required=True)
+    p.add_argument("--manifest", action="append")
     args = parser.parse_args(argv)
     try:
         if args.action == "init":
@@ -103,7 +103,10 @@ def main(argv):
                           seed=args.seed), args.budget, args.max_rounds, args.source_kind)
             save(state, args.output)
         elif args.action == "replay-history":
-            print(canonical_json(replay_history(args.evidence_dir, tuple(args.manifest), load(args.state))).decode())
+            final = load(args.state)
+            manifests = tuple(args.manifest) if args.manifest else discover_history(args.evidence_dir, final)
+            print(canonical_json({**replay_history(args.evidence_dir, manifests, final),
+                                  "manifests": manifests}).decode())
         elif args.action == "replay":
             print(canonical_json(replay_round(args.evidence_dir, args.manifest)).decode())
         elif args.action == "verify":
