@@ -11,6 +11,8 @@ from ingot_scientist import Question, investigate
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "solve":
+        return solve_main(argv[1:])
     if argv and argv[0] == "causal":
         return causal_main(argv[1:])
     if argv and argv[0] == "adjust":
@@ -168,4 +170,28 @@ def causal_main(argv):
             f.write(payload)
     except (ValueError,OSError,csv.Error,ArithmeticError,KeyError,TypeError,np.linalg.LinAlgError) as e:
         parser.exit(2,f"ingot causal: {e}\n")
+    return 0
+
+def solve_main(argv):
+    import numpy as np
+    from ingot_data.table import read_schema,load_table
+    from ingot_compute.multivariate import fit,evaluate
+    from ingot_compute.optimization import search,CAPABILITY
+    from ingot_discovery.solutions import SolutionPolicy,gate,assess_candidates
+    from ingot_scientist.solutions import solve
+    parser=argparse.ArgumentParser(prog="ingot solve")
+    for name in ("train","validate","schema","spec","output"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    args=parser.parse_args(argv)
+    try:
+        spec=json.loads(args.spec.read_text(encoding="utf-8"))
+        policy=SolutionPolicy(spec.pop("maximum_validation_rmse"),spec.pop("minimum_improvement"))
+        schema=read_schema(args.schema)
+        artifact=solve(load_table(args.train,schema),load_table(args.validate,schema),spec,policy,
+                       fit,evaluate,search,gate,assess_candidates,CAPABILITY,{"numpy":np.__version__})
+        payload=json.dumps(artifact,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
+        with args.output.open("x",encoding="utf-8") as f:
+            f.write(payload)
+    except (ValueError,OSError,csv.Error,ArithmeticError,KeyError,TypeError,np.linalg.LinAlgError) as e:
+        parser.exit(2,f"ingot solve: {e}\n")
     return 0

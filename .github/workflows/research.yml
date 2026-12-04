@@ -46,6 +46,11 @@ jobs:
           ingot causal --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --graph examples/industrial/causal_graph.json --treatment temperature_c --outcome response_index --output causal.json
           ingot verify causal.json
           python -c "import json; r=json.load(open('causal.json')); assert r['body']['result']['status']=='estimated_under_assumptions' and r['body']['parameters']['controls']==['pressure_kpa']"
+      - name: Search bounded candidate solutions
+        run: |
+          ingot solve --train examples/industrial/multivariate.csv --validate examples/industrial/multivariate_validation.csv --schema examples/industrial/schema.json --spec examples/industrial/solution_spec.json --output solutions.json
+          ingot verify solutions.json
+          python -c "import json; r=json.load(open('solutions.json'))['body']['result']; assert r['status']=='proposals_for_review' and all(not c['execution_authorized'] for c in r['candidates'])"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -56,3 +61,4 @@ jobs:
             discovery.json
             adjusted.json
             causal.json
+            solutions.json

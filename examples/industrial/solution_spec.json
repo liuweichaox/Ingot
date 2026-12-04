@@ -1,0 +1,34 @@
+{
+  "features": [
+    "temperature_c",
+    "pressure_kpa"
+  ],
+  "axes": {
+    "temperature_c": [
+      41,
+      44,
+      47,
+      50
+    ],
+    "pressure_kpa": [
+      100,
+      102,
+      104,
+      106,
+      108
+    ]
+  },
+  "reference": {
+    "temperature_c": 41,
+    "pressure_kpa": 104
+  },
+  "costs": {
+    "temperature_c": 1,
+    "pressure_kpa": 0.5
+  },
+  "budget": 8,
+  "direction": "maximize",
+  "limit": 5,
+  "maximum_validation_rmse": 2,
+  "minimum_improvement": 0.5
+}
