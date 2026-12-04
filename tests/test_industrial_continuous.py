@@ -4,9 +4,10 @@ import pytest
 from ingot_data.table import Schema, Variable
 from ingot_industrial import BatchSplit, load_csv
 from ingot_industrial.constraints import ConstraintSet, Parameter
-from ingot_industrial.continuous import incorporate, renew_holdout, start
+from ingot_industrial.continuous import freeze_protocol, incorporate, renew_holdout, screen_frozen, start
 from ingot_industrial.experiment import propose
 from ingot_industrial.persistence import load, save
+from ingot_industrial.protocol import ResearchProtocol
 from ingot_industrial.workflow import Target, screen
 from ingot_industrial.experiment import review
 
@@ -41,6 +42,17 @@ def test_append_preserves_holdout(tmp_path):
     with pytest.raises(ValueError, match="Historical measurement"):
         incorporate(state, report, bounded, 1, "protocol", approval,
                     [measurement], "r", "test", "c", "new-sample")
+    frozen = ResearchProtocol(constraints, report.targets, report.axis, schema.digest, "protocol")
+    state = freeze_protocol(state, frozen)
+    assert screen_frozen(state, frozen) == report
+    changed = replace(frozen, targets=(Target("y", "maximize", 2),))
+    with pytest.raises(ValueError, match="Frozen protocol mismatch"):
+        screen_frozen(state, changed)
+    with pytest.raises(ValueError, match="Frozen protocol mismatch"):
+        incorporate(state, changed.evaluate(data, split), schema, 1, "protocol", approval,
+                    [measurement], "r", "test", "c", "new-sample")
+    with pytest.raises(ValueError):
+        freeze_protocol(state, changed)
     updated = update(state, measurement)
     assert updated.status == "requires_fresh_holdout"
     assert updated.dataset.ref != data.ref
@@ -73,6 +85,7 @@ def test_append_preserves_holdout(tmp_path):
     assert set(split.test_ids) <= set(resumed.split.train_ids)
     assert resumed.retired_holdouts == (updated.split,)
     assert resumed.spent == 3
+    assert resumed.protocol_sha256 == frozen.sha256
     second = screen(resumed.dataset, resumed.split, constraints,
                     (Target("y", "maximize", 1),), (0., 3.))
     assert not second.blockers
@@ -92,6 +105,7 @@ def test_append_preserves_holdout(tmp_path):
     save(final, checkpoint)
     restored = load(checkpoint)
     assert restored == final
+    assert restored.protocol_sha256 == frozen.sha256
     assert restored.sha256 == final.sha256
     with pytest.raises(FileExistsError):
         save(final, checkpoint)
