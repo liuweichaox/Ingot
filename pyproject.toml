@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ingot-research"
+version = "0.1.0.dev0"
+description = "Evidence-driven scientific research engine, initial vertical slice"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+ingot = "ingot_cli:main"
+
+[tool.setuptools]
+packages = ["ingot_core", "ingot_data", "ingot_compute", "ingot_discovery", "ingot_scientist", "ingot_cli"]
+
+[tool.setuptools.package-dir]
+ingot_core = "core/ingot_core"
+ingot_data = "data/ingot_data"
+ingot_compute = "compute/ingot_compute"
+ingot_discovery = "discovery/ingot_discovery"
+ingot_scientist = "scientist/ingot_scientist"
+ingot_cli = "apps/cli/ingot_cli"

@@ -1,0 +1,29 @@
+name: Research engine tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -v
+      - name: Run synthetic research example
+        run: |
+          ingot --explore examples/industrial/explore.csv --validate examples/industrial/validation.csv --x temperature_c --y response_index --question "Positive synthetic association" --direction positive --minimum-effect 0.5 --output report.json
+          python -c "import json; r=json.load(open('report.json')); assert r['outcome']=='supported_association'; print(json.dumps(r,indent=2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-evidence-${{ matrix.python }}
+          path: report.json
