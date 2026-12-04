@@ -113,20 +113,25 @@ def load(path: Path) -> ResearchState:
             if "protocol_sha256" in s:
                 raise ValueError("Unexpected legacy protocol field")
             s = {**s, "protocol_sha256": None}
-        d = s["dataset"]
-        dataset = IndustrialDataset(
-            DatasetRef(**d["ref"]), tuple(d["columns"]),
-            tuple(Experiment(r["experiment_id"], r["batch_id"], r["sample_id"],
-                             tuple(r["values"])) for r in d["records"]),
-        )
-        state = ResearchState(
-            dataset, _split(s["split"]), s["budget"], s["max_rounds"], s["source_kind"],
-            tuple(RoundRecord(**r) for r in s["rounds"]), s["spent"], s["status"],
-            tuple(_split(r) for r in s["retired_holdouts"]), s["protocol_sha256"],
-        )
-        if digest(asdict(state)) != digest(s):
-            raise ValueError("Unexpected checkpoint fields")
-        _validate(state)
-        return state
+        return restore_state(s)
     except (KeyError, TypeError, AttributeError, ArithmeticError) as exc:
         raise ValueError("Malformed checkpoint") from exc
+
+
+def restore_state(s: dict) -> ResearchState:
+    """Restore a state body already retrieved from verified evidence."""
+    d = s["dataset"]
+    dataset = IndustrialDataset(
+        DatasetRef(**d["ref"]), tuple(d["columns"]),
+        tuple(Experiment(r["experiment_id"], r["batch_id"], r["sample_id"],
+                         tuple(r["values"])) for r in d["records"]),
+    )
+    state = ResearchState(
+        dataset, _split(s["split"]), s["budget"], s["max_rounds"], s["source_kind"],
+        tuple(RoundRecord(**r) for r in s["rounds"]), s["spent"], s["status"],
+        tuple(_split(r) for r in s["retired_holdouts"]), s["protocol_sha256"],
+    )
+    if digest(asdict(state)) != digest(s):
+        raise ValueError("Unexpected checkpoint fields")
+    _validate(state)
+    return state
