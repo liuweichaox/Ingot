@@ -9,6 +9,8 @@ from .continuous import incorporate, renew_holdout, ResearchState
 from .dataset import Experiment, IndustrialDataset
 from .evidence import load, verify_round
 from .experiment import propose
+from . import multivariate_experiment
+from .multivariate_screening import screen_multivariate
 from .persistence import restore_state
 from .workflow import Target, screen
 
@@ -28,11 +30,17 @@ def replay_round(root: Path, checksum: str) -> dict:
     schema = Schema(schema_raw["observation_id"],
                     tuple(Variable(**v) for v in schema_raw["variables"]),
                     schema_raw["version"])
-    report = screen(state.dataset, state.split, constraints,
-                    tuple(Target(**t) for t in archived["targets"]), tuple(archived["axis"]))
+    targets = tuple(Target(**t) for t in archived["targets"])
+    if archived.get("schema") == "industrial-multivariate-screening/1":
+        report = screen_multivariate(state.dataset, state.split, constraints, targets,
+                                     tuple(tuple(a) for a in archived["axes"]))
+        proposal = multivariate_experiment.propose(state.dataset, report, schema,
+                                                   m["candidate_index"], m["procedure"])
+    else:
+        report = screen(state.dataset, state.split, constraints, targets, tuple(archived["axis"]))
+        proposal = propose(report, schema, m["candidate_index"], m["procedure"])
     if report.sha256 != m["screening"]:
         raise ValueError("Screening replay mismatch")
-    proposal = propose(report, schema, m["candidate_index"], m["procedure"])
     if proposal["sha256"] != m["proposal"]:
         raise ValueError("Proposal replay mismatch")
     approval = {"sha256": m["review"], "body": load(root, m["review"])}
