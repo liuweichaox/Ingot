@@ -1,0 +1,22 @@
+{
+  "question": "Synthetic demonstration of two-factor factorial design",
+  "protocol": "synthetic-demo/1; not a real laboratory procedure",
+  "factors": [
+    "temperature_c",
+    "pressure_kpa"
+  ],
+  "levels": {
+    "temperature_c": [
+      42,
+      48
+    ],
+    "pressure_kpa": [
+      102,
+      106
+    ]
+  },
+  "replicates": 3,
+  "seed": 42,
+  "cost_per_run": 10,
+  "budget": 120
+}

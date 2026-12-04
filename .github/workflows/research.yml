@@ -93,6 +93,11 @@ jobs:
           ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
           ingot verify benchmark.json
           python -c "import json; r=json.load(open('benchmark.json'))['body']['result']; assert r['passed']; print(json.dumps(r['metrics'],indent=2))"
+      - name: Generate review-only randomized factorial experiment
+        run: |
+          ingot design --schema examples/industrial/schema.json --spec examples/industrial/experiment_spec.json --output experiment.json
+          ingot verify experiment.json
+          python -c "import json; r=json.load(open('experiment.json'))['body']['result']; assert r['required_runs']==12 and r['status']=='requires_review' and not r['execution_authorized']"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
@@ -111,3 +116,4 @@ jobs:
             adaptive.json
             tools.json
             benchmark.json
+            experiment.json
