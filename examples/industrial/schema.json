@@ -1,0 +1,24 @@
+{
+  "version": "1",
+  "observation_id": "sample_id",
+  "variables": [
+    {
+      "name": "temperature_c",
+      "unit": "degC",
+      "role": "feature",
+      "minimum": 0,
+      "maximum": 100
+    },
+    {
+      "name": "pressure_kpa",
+      "unit": "kPa",
+      "role": "feature",
+      "minimum": 0
+    },
+    {
+      "name": "response_index",
+      "unit": "1",
+      "role": "response"
+    }
+  ]
+}

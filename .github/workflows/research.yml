@@ -23,7 +23,13 @@ jobs:
         run: |
           ingot --explore examples/industrial/explore.csv --validate examples/industrial/validation.csv --x temperature_c --y response_index --question "Positive synthetic association" --direction positive --minimum-effect 0.5 --output report.json
           python -c "import json; r=json.load(open('report.json')); assert r['outcome']=='supported_association'; print(json.dumps(r,indent=2))"
+      - name: Run schema-bound multivariable profile
+        run: |
+          ingot profile --input examples/industrial/multivariate.csv --schema examples/industrial/schema.json --output profile.json
+          python -c "import json; r=json.load(open('profile.json')); assert r['row_count']==24 and len(r['associations'])==3"
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python }}
-          path: report.json
+          path: |
+            report.json
+            profile.json
