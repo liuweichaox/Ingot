@@ -81,7 +81,7 @@ def shell(page,zh,title,content,docs=False,alternate=None):
         canonical = f'<link rel="canonical" href="{escape(origin+public_path(physical(page)),quote=True)}">'
     return f'''<!doctype html>
 <html lang="{"zh-CN" if zh else "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ingot — evidence-driven scientific discovery and problem solving"><title>{escape(title)} · Ingot</title>{canonical}<link rel="icon" href="{rel(page,"assets/branding/ingot-mark.svg")}" type="image/svg+xml"><link rel="stylesheet" href="{rel(page,"styles.css")}"></head>
-<body class="site-{"docs" if docs else "home"}"><canvas id="cosmos" aria-hidden="true"></canvas><a class="skip" href="#content">{"跳至正文" if zh else "Skip to content"}</a><header><nav class="nav" aria-label="Primary">{nav}</nav></header>{content}<footer><div class="wrap">Ingot · Science First · AI Native · Evidence Driven · <a href="{REPO}">GitHub</a></div></footer>{PARTICLE_SCRIPT}</body></html>'''
+<body class="site-{"docs" if docs else "home"}"><a class="skip" href="#content">{"跳至正文" if zh else "Skip to content"}</a><header><nav class="nav" aria-label="Primary">{nav}</nav></header>{content}<footer><div class="wrap">Ingot · Science First · AI Native · Evidence Driven · <a href="{REPO}">GitHub</a></div></footer><script defer src="{rel(page,"scene.js")}"></script></body></html>'''
 
 def write(page,html):
     target=OUT/physical(page)
@@ -111,7 +111,7 @@ def landing(zh):
     <div class="hero-actions">{link(page, docs+"index.html", "阅读研究文档 ↗" if zh else "READ THE DOCUMENTATION ↗", "action-primary")}{link(page, REPO, "探索开源仓库 ↗" if zh else "EXPLORE THE SOURCE ↗", "action-secondary")}</div>
     <p class="hero-status"><i></i>{status}</p>
   </div>
-  <div class="specimen" aria-label="Scientific discovery visualization">
+  <div class="specimen" aria-label="Scientific discovery visualization"><canvas class="ingot-scene" data-scene="ingot" aria-hidden="true"></canvas>
     <div class="specimen-top"><span>FIELD STUDY / 0001</span><span>FIG. A</span></div>
     <div class="specimen-graphic">{picture(page, "architecture", zh, "specimen-diagram")}</div>
     <div class="specimen-bottom"><span>DATA → MODEL → EVIDENCE</span><span>INGOT / SCIENCE ENGINE</span></div>
@@ -236,7 +236,7 @@ def main():
         docs_css = OUT / "docs" / "styles.css" if TARGET == "combined" else OUT / "styles.css"
         docs_css.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT/"website"/"styles-docs.css", docs_css)
-    (OUT/".nojekyll").touch()
+    shutil.copy2(ROOT/"website"/"scene.js", OUT/"scene.js")\n    (OUT/".nojekyll").touch()
     if TARGET != "docs":
         for zh in (False,True): landing(zh)
     if TARGET != "home":

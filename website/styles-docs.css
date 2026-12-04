@@ -12,3 +12,10 @@ body.site-docs .sidebar a[aria-current=page]{box-shadow:inset 0 0 22px rgba(75,1
 body.site-docs .docs article pre{box-shadow:0 12px 35px rgba(12,28,20,.12),8px 8px 0 var(--soft)}
 body.site-docs .docs article img{box-shadow:0 12px 35px rgba(12,28,20,.06)}
 @media(prefers-color-scheme:dark){body.site-docs{background-image:radial-gradient(ellipse at 12% 8%,rgba(80,140,105,.12),transparent 32%),radial-gradient(ellipse at 90% 70%,rgba(80,140,105,.07),transparent 35%)}}@media(prefers-reduced-motion:reduce){#cosmos{opacity:.12}}
+
+body.site-docs{background-image:linear-gradient(rgba(89,120,101,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(89,120,101,.035) 1px,transparent 1px),radial-gradient(ellipse at 80% 0%,rgba(100,145,115,.1),transparent 42%);background-size:48px 48px,48px 48px,auto;background-attachment:fixed}
+body.site-docs header{border-bottom-color:color-mix(in srgb,var(--line),transparent 15%)}
+body.site-docs .docs:before{content:"FIELD MANUAL / INGOT SYSTEMS";position:absolute;top:16px;right:42px;font:9px var(--mono);letter-spacing:.16em;color:#9aa79e;opacity:.65}
+body.site-docs .docs article>h1:after{content:"";display:block;width:68px;height:2px;background:var(--accent);margin-top:22px}
+body.site-docs .docs article table{box-shadow:0 8px 28px rgba(28,48,35,.045)}
+@media(max-width:700px){body.site-docs .docs:before{display:none}}
