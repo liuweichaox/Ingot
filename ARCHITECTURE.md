@@ -6,7 +6,7 @@ Status: the first local research vertical slice is implemented and has passed CI
 
 ## Mission
 
-Use AI, scientific computing, experimental data and domain knowledge to explore, solve complex scientific problems and enable verifiable discoveries. Science first. AI native. Evidence driven.
+Use AI, scientific computing, industrial data and domain knowledge to explore and solve complex industrial R&D problems and enable verifiable discoveries. Science first. AI native. Evidence driven.
 
 ## Module responsibilities
 
@@ -116,12 +116,7 @@ Ingot/
 │   ├── checkpoint/
 │   └── distributed/
 ├── domains/
-│   ├── industrial/
-│   ├── biology/
-│   ├── biomanufacturing/
-│   ├── chemistry/
-│   ├── materials/
-│   └── physics/
+│   └── industrial/
 ├── integrations/
 │   ├── files/
 │   ├── databases/
@@ -151,9 +146,7 @@ Ingot/
 │   ├── evaluations/
 │   └── replay/
 ├── examples/
-│   ├── industrial/
-│   ├── biology/
-│   └── materials/
+│   └── industrial/
 ├── deploy/
 │   ├── docker/
 │   └── kubernetes/
@@ -207,7 +200,7 @@ Authorize dataset and tool access per research scope; enforce tenant isolation b
 
 ## Technology and scope
 
-Python is the initial scientific language; React/TypeScript and FastAPI are application candidates. NumPy/SciPy, Polars/Arrow, scikit-learn, PyTorch, PyMC, BoTorch, DoWhy/EconML and PySR are optional candidates. PostgreSQL and S3-compatible storage, pgvector, durable task engines and MLflow are considered when required. Use uv workspace only when multiple packages justify it. Docker Compose before orchestration clusters. Validate licenses, compatibility and performance before adopting dependencies. No industrial database, MES, SCADA, LIMS replacement, foundation-model training or general-purpose agent platform. Industrial R&D is the first domain; optimization is one scientific capability.
+Python is the initial scientific language; React/TypeScript and FastAPI are application candidates. NumPy/SciPy, Polars/Arrow, scikit-learn, PyTorch, PyMC, BoTorch, DoWhy/EconML and PySR are optional candidates. PostgreSQL and S3-compatible storage, pgvector, durable task engines and MLflow are considered when required. Use uv workspace only when multiple packages justify it. Docker Compose before orchestration clusters. Validate licenses, compatibility and performance before adopting dependencies. No industrial database, MES, SCADA, LIMS replacement, foundation-model training or general-purpose agent platform. Industrial R&D is the sole product scope; optimization is one scientific capability. Keep core methods reusable without building standalone basic-science research platforms.
 
 ## Evaluation and delivery
 
