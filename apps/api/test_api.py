@@ -226,9 +226,13 @@ def test_approved_assistant_execution(monkeypatch):
     assert client.post(url+"/review",json=review).status_code==200
     assert client.post(url+"/review",json=review).status_code==409
     execution=client.post(url+"/execute")
-    assert execution.status_code==200,execution.text
-    assert execution.json()["report"]["workflow"]["status"]=="completed"
-    assert client.post(url+"/execute").json()["id"]==execution.json()["id"]
+    assert execution.status_code==202,execution.text
+    jobs=client.get(base+"/research-jobs").json()
+    assert jobs[0]["id"]==execution.json()["job_id"]
+    assert jobs[0]["state"]=="completed",jobs
+    record_id=jobs[0]["result"]["execution_record_id"]
+    assert client.post(url+"/execute").status_code==202
+    assert client.get(base+"/research-jobs").json()[0]["result"]["execution_record_id"]==record_id
 
 
 def test_durable_queue(tmp_path):

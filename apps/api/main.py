@@ -7,7 +7,7 @@ from apps.api.storage import Store
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, BackgroundTasks
 from pydantic import BaseModel, Field
 from ingot_data.table import Schema, Variable, load_table
 from apps.api.services import profile as profile_service
@@ -444,7 +444,6 @@ def review_suggestion(key: str, suggestion_id: str, request: SuggestionReview):
     except ValueError as error:
         raise HTTPException(409,str(error)) from error
 
-@app.post("/api/projects/{key}/assistant/{suggestion_id}/execute")
 def execute_suggestion(key: str, suggestion_id: str):
     suggestion = checked_suggestion(key,suggestion_id)
     records = [r for r in store.reports(key) if r.get("proposal_id")==suggestion_id]
@@ -462,6 +461,8 @@ def execute_suggestion(key: str, suggestion_id: str):
     request = ResearchTask(training_id=review["dataset_ids"][0],validation_id=review["dataset_ids"][1],
                            features=plan["features"],threshold=plan["threshold"])
     result = run_research_task(key,request)
+    if result.get("status") != "completed":
+        return {"report":{"workflow":result}}
     try:
         return store.experiment_transition(key,suggestion_id,["ai_review"],{"method":"ai_execution",
             "source_kind":suggestion["source_kind"],"dataset_ids":review["dataset_ids"],
@@ -473,15 +474,20 @@ def execute_suggestion(key: str, suggestion_id: str):
 
 
 from apps.api import jobs
-from fastapi import BackgroundTasks
 
 from threading import Lock
 
 queue_lock = Lock()
 
+def execute_job(key,inputs):
+    if "suggestion_id" in inputs:
+        record=execute_suggestion(key,inputs["suggestion_id"])
+        return {**record["report"]["workflow"],"execution_record_id":record.get("id"),"suggestion_id":inputs["suggestion_id"]}
+    return run_research_task(key,ResearchTask(**inputs))
+
 def drain_jobs():
     with queue_lock:
-        while jobs.work_one(store,lambda key,inputs:run_research_task(key,ResearchTask(**inputs))):
+        while jobs.work_one(store,execute_job):
             pass
 
 @app.post("/api/projects/{key}/research-jobs",status_code=202)
@@ -531,3 +537,20 @@ def interrupt_research_job(key: str,identity: str,request: QueueRecovery,backgro
         queue_lock.release()
     background.add_task(drain_jobs)
     return {"state":"interrupted"}
+
+
+@app.post("/api/projects/{key}/assistant/{suggestion_id}/execute",status_code=202)
+def enqueue_suggestion(key: str,suggestion_id: str,background: BackgroundTasks):
+    suggestion=checked_suggestion(key,suggestion_id)
+    review=next((r for r in store.reports(key) if r.get("proposal_id")==suggestion_id and r["method"]=="ai_review"),None)
+    if review is None or store.digest(review)!=review.get("sha256") or review["report"]["decision"]!="accepted":
+        raise HTTPException(409,"Accepted review required")
+    plan=suggestion["report"]["authorization"]["plan"]
+    if review["report"]["suggestion_sha256"]!=suggestion["sha256"] or review["report"]["plan"]!=plan or plan["action"]!="discover":
+        raise HTTPException(409,"No approved discovery plan")
+    try:
+        identity=jobs.enqueue(store,key,{"suggestion_id":suggestion_id})
+    except ValueError as error:
+        raise HTTPException(409,str(error)) from error
+    background.add_task(drain_jobs)
+    return {"job_id":identity}
