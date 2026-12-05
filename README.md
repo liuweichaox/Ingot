@@ -135,7 +135,7 @@ uv sync --locked
 uv run --locked pytest
 ```
 
-运行示例：[合成工业实验与证据报告](examples/industrial/README.zh-CN.md)。
+运行示例：[合成工业实验与证据报告](examples/industrial/README.md)。
 
 建议首先阅读 [架构](ARCHITECTURE.zh-CN.md), [文档索引](docs/README.zh-CN.md) 与 [工程规范](docs/engineering.zh-CN.md)。
 
