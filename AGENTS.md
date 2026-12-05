@@ -8,3 +8,5 @@
 - Human approval for consequential experiments; no automatic device control. / 重大实验人工审批，不自动控制设备。
 - Never commit secrets or confidential data. / 不提交密钥或机密数据。
 - Report actual verification and distinguish planned from implemented capabilities. / 报告实际验证，区分规划与实现。
+
+- Industrial R&D is the sole product scope; prioritize original stage acceptance and concrete industrial research needs. / 工业研发是唯一产品范围，优先完成原定阶段验收，以实际工业科研需求驱动开发。
