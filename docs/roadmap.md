@@ -1,16 +1,16 @@
-# Industrial R&D roadmap
+# 工业科研研发路线图
 
-Industrial R&D is the sole product scope. Preserve the original stage sequence. Existing synthetic vertical slices do not constitute formal stage acceptance. The package remains a development version without real industrial acceptance.
+工业研发是唯一产品范围。保留原有阶段顺序；已有合成数据纵向切片不代表正式阶段验收。当前包版本仍为开发版本，尚无真实工业验收。
 
-| Version | Delivery and acceptance |
+| 版本 | 交付与验收 |
 | --- | --- |
-| V0.1 | Trusted industrial data, baseline statistics and reproducible evidence; invalid-data and independent-check tests |
-| V0.2 | Industrial patterns, competing hypotheses, falsification and solution assessment; synthetic ground truth and independent data validation |
-| V0.3 | Budgeted autonomous industrial research, capability registration, durable state and recovery; failure and authorization tests |
-| V0.4 | Constrained experiment design, human approval, verified feedback and strategy updates; closed-loop audit |
-| V0.5 | Real industrial pilot; baseline and expert comparison, independent prospective batch validation |
-| V1.0 | Independent scientific evaluation, security and deployment acceptance |
+| V0.1 | 可信工业数据、基线统计、可复现证据；验证无效数据与独立检验 |
+| V0.2 | 工业规律、竞争性假设、证伪与方案评估；合成真值和独立数据验证 |
+| V0.3 | 有预算的自主工业研发、能力注册、持久状态与恢复；故障及越权测试 |
+| V0.4 | 受约束实验设计、人工审批、经核实反馈与策略更新；闭环审计 |
+| V0.5 | 真实工业试点；与基线及专家对照，独立批次前瞻验证 |
+| V1.0 | 独立科学评估、安全与部署验收 |
 
-Initially focus on small-sample, expensive, multivariate industrial experiments. Expand industries and methods only when justified by concrete needs. No standalone basic-science platforms, replacement of industrial databases, MES, SCADA or LIMS, or autonomous equipment control.
+初期聚焦小样本、高成本、多变量工业实验。按实际需求扩展行业和方法，不建设独立基础学科平台，不替代工业数据库、MES、SCADA 或 LIMS，不自主控制设备。
 
-Record actual tests, scientific validation, limitations and failed gates for each stage. Close original acceptance gaps before expanding scope; archival features and synthetic tests do not replace scientific acceptance.
+各阶段须记录实际测试、科学验证、限制和未通过项。优先补齐原定验收缺口，不以新增归档功能或合成测试代替科学验收。

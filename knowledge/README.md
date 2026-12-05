@@ -1,11 +1,11 @@
-# knowledge — Scientific knowledge
+# knowledge — 科学知识
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-Own sourced claims, literature references and evidence indexes; do not promote unreviewed hypotheses to knowledge.
+拥有带来源的知识声明、文献引用与证据索引；未经复核的假设不得成为知识。
 
-Implemented: local sources, claims, supporting and contradictory evidence, review records, immutable snapshots, SHA-256 integrity checks and basic Chinese/English lexical retrieval. Only accepted claims are retrieved, retaining counterevidence and scope.
+已实现：本地来源、知识声明、支持与反对证据、人工复核记录、不可变快照、SHA-256 校验及中英文基础词项检索。默认只检索已接受声明，保留反证及适用范围。
 
-Reviews are local attestations, not authenticated peer review. Sources are not automatically verified externally; synthetic data are not real scientific knowledge. Graphs, literature acquisition, semantic retrieval and mechanism libraries remain design goals.
+复核为本地身份声明，不是经过认证的同行评议。来源没有自动外部验证；合成数据不代表真实知识。知识图谱、文献下载、语义检索和机制库仍为设计目标。
 
-Run `ingot knowledge --help` for commands.
+运行 `ingot knowledge --help` 查看命令。

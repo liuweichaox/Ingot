@@ -1,12 +1,12 @@
-# core — Minimal shared scientific contracts
+# core — 最小共享科学契约
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-Units, identifiers, references and versioned capability protocols; no domain lifecycle or infrastructure.
+量纲、标识、引用及版本化能力协议；不拥有领域生命周期或基础设施。
 
-Status: design only, not implemented.
+状态：仅设计，尚未实现。
 
-## Planned capabilities
+## 计划能力
 
 - `contracts/`
 - `interfaces/`

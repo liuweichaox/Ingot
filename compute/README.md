@@ -1,12 +1,12 @@
-# compute — Scientific computing
+# compute — 科学计算
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-Execute numerical methods and return artifacts, assumptions and uncertainty; independent of LLMs and databases.
+执行数值方法并返回产物、假设和不确定性；独立于大模型和数据库。
 
-Status: design only, not implemented.
+状态：仅设计，尚未实现。
 
-## Planned capabilities
+## 计划能力
 
 - `mathematics/`
 - `statistics/`

@@ -1,8 +1,8 @@
-# scripts — Engineering utilities
+# scripts — 工程工具
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-Repeatable developer operations.
+可重复的开发操作。
 
-Status: design only, not implemented.
+状态：仅设计，尚未实现。
 

@@ -1,14 +1,14 @@
-# docs — Documentation
+# docs — 文档
 
-Ingot is an open-source industrial scientific discovery engine combining artificial intelligence, scientific computing, industrial data and domain knowledge. It aims to advance verifiable industrial scientific discovery through pattern discovery, mechanistic exploration, scientific modeling, autonomous R&D, experimental design and continuous optimization.
+Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、工业数据与领域知识，面向复杂工业科学问题，致力于规律发现、机理探索、科学建模、自主研发、实验设计与持续优化，推动可验证的工业科学发现。
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-Maintain bilingual design, decisions and implementation status.
+维护双语设计、决策与实施状态。
 
-Status: initial research engine implementation exists; full stage acceptance remains pending.
+状态：已有初始科研引擎实现，完整阶段验收仍待完成。
 
-## Documentation directories
+## 文档目录
 
 - `architecture/`
 - `science/`

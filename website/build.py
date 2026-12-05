@@ -26,18 +26,18 @@ LABELS = {
 }
 PAGES = {}
 for zh in (False, True):
-    suffix = ".zh-CN" if zh else ""
+    suffix = "" if zh else ".en"
     prefix = "docs/" if zh else "docs/en/"
     for src, slug in [(f"docs/README{suffix}.md",""),(f"ARCHITECTURE{suffix}.md","architecture/"),(f"docs/roadmap{suffix}.md","roadmap/"),(("README.md" if zh else "README.en.md"),"overview/")]+[(f"{m}/README{suffix}.md",f"modules/{m}/") for m in MODULES]:
         PAGES[src] = prefix + slug + "index.html"
 PAGES["examples/industrial/README.en.md"]="docs/en/examples/industrial/index.html"
 PAGES["examples/industrial/README.md"]="docs/examples/industrial/index.html"
-PAGES["docs/benchmark.md"]="docs/en/benchmark/index.html"
-PAGES["docs/benchmark.zh-CN.md"]="docs/benchmark/index.html"
-PAGES["docs/engineering.md"]="docs/en/engineering/index.html"
-PAGES["docs/engineering.zh-CN.md"]="docs/engineering/index.html"
+PAGES["docs/benchmark.en.md"]="docs/en/benchmark/index.html"
+PAGES["docs/benchmark.md"]="docs/benchmark/index.html"
+PAGES["docs/engineering.en.md"]="docs/en/engineering/index.html"
+PAGES["docs/engineering.md"]="docs/engineering/index.html"
 PAGES["docs/adr/0001-root-monorepo.en.md"]="docs/en/adr/root-monorepo/index.html"
-PAGES["docs/adr/0001-root-monorepo.zh-CN.md"]="docs/adr/root-monorepo/index.html"
+PAGES["docs/adr/0001-root-monorepo.md"]="docs/adr/root-monorepo/index.html"
 
 def is_docs(page):
     return page.startswith("docs/")
@@ -159,12 +159,12 @@ def rewrite(html,source,page):
             name=target.relative_to(ROOT).as_posix()
         except ValueError:
             raise ValueError(f"Link escapes repository: {source}: {value}")
-        if name == "README.zh-CN.md":
-            name = "README.md"
+        if name.endswith(".zh-CN.md"):
+            name = name.replace(".zh-CN.md", ".md")
         if name == "AGENTS.md":
-            name = "docs/engineering.md" if page.startswith("docs/en/") else "docs/engineering.zh-CN.md"
+            name = "docs/engineering.en.md" if page.startswith("docs/en/") else "docs/engineering.md"
         if name == "docs/adr/0001-root-monorepo.md":
-            name = "docs/adr/0001-root-monorepo.en.md" if page.startswith("docs/en/") else "docs/adr/0001-root-monorepo.zh-CN.md"
+            name = "docs/adr/0001-root-monorepo.en.md" if page.startswith("docs/en/") else "docs/adr/0001-root-monorepo.md"
         if name in PAGES:
             # Language-switch links are explicit; ordinary document references stay local.
             result=rel(page,PAGES[name])
@@ -180,15 +180,15 @@ def rewrite(html,source,page):
     return re.sub(r'\b(href|src|srcset)="([^"]+)"',attr,html)
 
 def documentation(source,page):
-    zh="zh-CN" in source or source in ("README.md", "examples/industrial/README.md")
+    zh=not source.endswith(".en.md")
     prefix="docs/" if zh else "docs/en/"
-    suffix=".zh-CN" if zh else ""
+    suffix="" if zh else ".en"
     sidebar=[]
     def item(src,label):
         target=PAGES[src]
         active=' aria-current="page"' if target==page else ""
         return f'<a href="{rel(page,target)}"{active}>{escape(label)}</a>'
-    for src,label in [(f"docs/README{suffix}.md","文档首页" if zh else "Documentation"),(("README.md" if zh else "README.en.md"),"项目概览" if zh else "Overview"),(f"ARCHITECTURE{suffix}.md","系统架构" if zh else "Architecture"),(f"docs/roadmap{suffix}.md","研发路线" if zh else "Roadmap"),(f"docs/engineering{suffix}.md","工程规范" if zh else "Engineering rules"),(("docs/adr/0001-root-monorepo.zh-CN.md" if zh else "docs/adr/0001-root-monorepo.en.md"),"架构决策" if zh else "Architecture decision")]:
+    for src,label in [(f"docs/README{suffix}.md","文档首页" if zh else "Documentation"),(("README.md" if zh else "README.en.md"),"项目概览" if zh else "Overview"),(f"ARCHITECTURE{suffix}.md","系统架构" if zh else "Architecture"),(f"docs/roadmap{suffix}.md","研发路线" if zh else "Roadmap"),(f"docs/engineering{suffix}.md","工程规范" if zh else "Engineering rules"),(("docs/adr/0001-root-monorepo.md" if zh else "docs/adr/0001-root-monorepo.en.md"),"架构决策" if zh else "Architecture decision")]:
         sidebar.append(item(src,label))
     sidebar.append(item("examples/industrial/README.md" if zh else "examples/industrial/README.en.md","工业实验示例" if zh else "Industrial example"))
     sidebar.append(item(f"docs/benchmark{suffix}.md","基准测试" if zh else "Benchmarks"))
@@ -204,16 +204,16 @@ def documentation(source,page):
         text=f"# {'项目概览' if zh else 'Project overview'}\n\n"+text
     md=markdown.Markdown(extensions=["fenced_code","tables","toc","sane_lists"],extension_configs={"toc":{"permalink":True}})
     html=rewrite(md.convert(text),source,page)
-    counterpart=source.replace(".zh-CN.md",".md") if zh else source[:-3]+".zh-CN.md"
+    counterpart=source[:-3]+".en.md" if zh else source.replace(".en.md",".md")
     if source in ("README.md","README.en.md"):
         counterpart = "README.en.md" if zh else "README.md"
     if source.startswith("docs/adr/0001-root-monorepo."):
-        counterpart = "docs/adr/0001-root-monorepo.en.md" if zh else "docs/adr/0001-root-monorepo.zh-CN.md"
+        counterpart = "docs/adr/0001-root-monorepo.en.md" if zh else "docs/adr/0001-root-monorepo.md"
     if source in ("examples/industrial/README.md", "examples/industrial/README.en.md"):
         counterpart = "examples/industrial/README.en.md" if zh else "examples/industrial/README.md"
     alt=PAGES.get(counterpart,"docs/index.html" if not zh else "docs/en/index.html")
     atlas = ""
-    if source in ("compute/README.md", "compute/README.zh-CN.md"):
+    if source in ("compute/README.md", "compute/README.en.md"):
         lang = "zh-CN" if zh else "en"
         src = rel(page, "assets/diagrams/atlas-compute-landscape." + lang + ".svg")
         title = "科学计算能力地图" if zh else "Scientific computing capabilities"
@@ -278,7 +278,7 @@ def main():
         aliases["zh-CN/index.html"] = "index.html"
     if TARGET != "home":
         for source, page in PAGES.items():
-            if ".zh-CN.md" in source or source in ("README.md", "examples/industrial/README.md"):
+            if not source.endswith(".en.md"):
                 aliases["docs/zh-CN/" + page.removeprefix("docs/")] = page
     for alias, target in aliases.items():
         href = escape(rel(alias, target), quote=True)

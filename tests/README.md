@@ -1,12 +1,12 @@
-# tests — Software and scientific tests
+# tests — 软件与科学测试
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-Verify behavior, boundaries and scientific correctness.
+验证行为、边界及科学正确性。
 
-Status: design only, not implemented.
+状态：仅设计，尚未实现。
 
-## Planned capabilities
+## 计划能力
 
 - `unit/`
 - `integration/`

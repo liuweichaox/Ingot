@@ -1,12 +1,12 @@
-# apps — Application entry points
+# apps — 应用入口
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-Compose implementations and expose user workflows; no scientific policy duplication.
+组装实现并提供用户工作流；不重复科学规则。
 
-Status: design only, not implemented.
+状态：仅设计，尚未实现。
 
-## Planned capabilities
+## 计划能力
 
 - `web/`
 - `api/`
