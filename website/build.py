@@ -30,6 +30,10 @@ for zh in (False, True):
     prefix = "docs/" if zh else "docs/en/"
     for src, slug in [(f"docs/README{suffix}.md",""),(f"ARCHITECTURE{suffix}.md","architecture/"),(f"docs/roadmap{suffix}.md","roadmap/"),(("README.md" if zh else "README.en.md"),"overview/")]+[(f"{m}/README{suffix}.md",f"modules/{m}/") for m in MODULES]:
         PAGES[src] = prefix + slug + "index.html"
+PAGES["examples/industrial/README.md"]="docs/en/examples/industrial/index.html"
+PAGES["examples/industrial/README.zh-CN.md"]="docs/examples/industrial/index.html"
+PAGES["docs/benchmark.md"]="docs/en/benchmark/index.html"
+PAGES["docs/benchmark.zh-CN.md"]="docs/benchmark/index.html"
 PAGES["docs/engineering.md"]="docs/en/engineering/index.html"
 PAGES["docs/engineering.zh-CN.md"]="docs/engineering/index.html"
 PAGES["docs/adr/0001-root-monorepo.en.md"]="docs/en/adr/root-monorepo/index.html"
@@ -162,6 +166,7 @@ def rewrite(html,source,page):
         if name == "docs/adr/0001-root-monorepo.md":
             name = "docs/adr/0001-root-monorepo.en.md" if page.startswith("docs/en/") else "docs/adr/0001-root-monorepo.zh-CN.md"
         if name in PAGES:
+            # Language-switch links are explicit; ordinary document references stay local.
             result=rel(page,PAGES[name])
         elif name.startswith("assets/") and target.is_file():
             result=rel(page,name)
@@ -185,6 +190,8 @@ def documentation(source,page):
         return f'<a href="{rel(page,target)}"{active}>{escape(label)}</a>'
     for src,label in [(f"docs/README{suffix}.md","文档首页" if zh else "Documentation"),(("README.md" if zh else "README.en.md"),"项目概览" if zh else "Overview"),(f"ARCHITECTURE{suffix}.md","系统架构" if zh else "Architecture"),(f"docs/roadmap{suffix}.md","研发路线" if zh else "Roadmap"),(f"docs/engineering{suffix}.md","工程规范" if zh else "Engineering rules"),(("docs/adr/0001-root-monorepo.zh-CN.md" if zh else "docs/adr/0001-root-monorepo.en.md"),"架构决策" if zh else "Architecture decision")]:
         sidebar.append(item(src,label))
+    sidebar.append(item(f"examples/industrial/README{suffix}.md","工业实验示例" if zh else "Industrial example"))
+    sidebar.append(item(f"docs/benchmark{suffix}.md","基准测试" if zh else "Benchmarks"))
     sidebar.append(f'<h3>{"模块" if zh else "Subsystems"}</h3>')
     for m in MODULES:
         sidebar.append(item(f"{m}/README{suffix}.md",LABELS.get(m,(m,m))[1 if zh else 0]))
