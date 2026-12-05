@@ -103,20 +103,23 @@ class Runner:
                     if not verify(artifact) or artifact["body"]["capability"]!=json.loads(canonical_json(asdict(entries[t.name].capability))):
                         raise ValueError("Handler returned incompatible artifact")
                 encoded=canonical_json(artifact).decode()
-                binding=digest({"run_id":run_id,"task":t.name,"attempt":number,"dependencies":dependencies,"artifact":artifact["sha256"]})
-                self.db.execute("BEGIN IMMEDIATE")
-                try:
-                    updated=self.db.execute("UPDATE attempts SET state='completed',artifact=? WHERE run_id=? AND number=? AND state='running'",(encoded,run_id,number))
-                    if updated.rowcount!=1:
-                        raise ValueError("Attempt state changed before completion")
-                    self.db.execute("INSERT INTO checkpoint_bindings VALUES(?,?,?)",(run_id,number,binding))
-                    self.db.execute("COMMIT")
-                except BaseException:
-                    if self.db.in_transaction:
-                        self.db.execute("ROLLBACK")
-                    raise
-                results[t.name]=json.loads(encoded)
             except Exception:
-                self.db.execute("UPDATE attempts SET state='failed' WHERE run_id=? AND number=? AND state='running'",(run_id,number))
+                updated=self.db.execute("UPDATE attempts SET state='failed' WHERE run_id=? AND number=? AND state='running'",(run_id,number))
+                if updated.rowcount!=1:
+                    raise ValueError("Attempt state changed before failure")
                 return {"run_id":run_id,"status":"task_failed","failed_task":t.name,"results":results}
+            # Persistence failures are not handler failures. Leave the attempt unresolved.
+            binding=digest({"run_id":run_id,"task":t.name,"attempt":number,"dependencies":dependencies,"artifact":artifact["sha256"]})
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                updated=self.db.execute("UPDATE attempts SET state='completed',artifact=? WHERE run_id=? AND number=? AND state='running'",(encoded,run_id,number))
+                if updated.rowcount!=1:
+                    raise ValueError("Attempt state changed before completion")
+                self.db.execute("INSERT INTO checkpoint_bindings VALUES(?,?,?)",(run_id,number,binding))
+                self.db.execute("COMMIT")
+            except BaseException:
+                if self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
+                raise
+            results[t.name]=json.loads(encoded)
         return {"run_id":run_id,"status":"completed","results":results}

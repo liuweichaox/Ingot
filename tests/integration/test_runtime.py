@@ -129,3 +129,31 @@ class RuntimeTests(unittest.TestCase):
                     runner.run(p,{})
             finally:
                 runner.close()
+
+    def test_checkpoint_write_failure_is_not_retryable_handler_failure(self):
+        import sqlite3
+        calls=[]
+        def handler(i,d):
+            calls.append(1)
+            return envelope(CAP,i,{},{"ok":True},{})
+        r=Registry()
+        r.register(CAP,handler)
+        r.seal()
+        with TemporaryDirectory() as d:
+            path=Path(d)/"run.db"
+            p=Plan((task("a"),),2)
+            runner=Runner(path,r)
+            try:
+                runner.db.execute("CREATE TRIGGER reject_binding BEFORE INSERT ON checkpoint_bindings BEGIN SELECT RAISE(ABORT,'synthetic write failure'); END")
+                with self.assertRaises(sqlite3.IntegrityError):
+                    runner.run(p,{})
+                self.assertEqual(runner.db.execute("SELECT state,artifact FROM attempts").fetchall(),[("running",None)])
+                self.assertEqual(runner.db.execute("SELECT COUNT(*) FROM checkpoint_bindings").fetchone()[0],0)
+            finally:
+                runner.close()
+            runner=Runner(path,r)
+            try:
+                self.assertEqual(runner.run(p,{})["status"],"interrupted_or_active")
+                self.assertEqual(calls,[1])
+            finally:
+                runner.close()
