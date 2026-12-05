@@ -248,3 +248,23 @@ def test_durable_queue(tmp_path):
     assert [r["state"] for r in records]==["cancelled","completed"]
     assert records[1]["result"]["value"]==1
     assert list_jobs(queue,"b")==[]
+
+
+def test_abandoned_queue_claim(tmp_path):
+    from apps.api.jobs import enqueue,list_jobs,interrupt,work_one
+    from apps.api.storage import Store
+    queue=Store(tmp_path/"recovery.sqlite3")
+    queue.create({"id":"a"})
+    queue.create({"id":"b"})
+    first=enqueue(queue,"a",{"x":1})
+    second=enqueue(queue,"b",{"x":2})
+    with queue.connection() as db:
+        db.execute("UPDATE research_jobs SET state='running' WHERE id=?",(first,))
+    assert not work_one(queue,lambda key,inputs:{"status":"completed"})
+    assert not interrupt(queue,"b",first)
+    assert interrupt(queue,"a",first)
+    assert not interrupt(queue,"a",first)
+    assert work_one(queue,lambda key,inputs:{"status":"completed"})
+    assert list_jobs(queue,"a")[0]["state"]=="interrupted"
+    assert list_jobs(queue,"b")[0]["id"]==second
+    assert list_jobs(queue,"b")[0]["state"]=="completed"

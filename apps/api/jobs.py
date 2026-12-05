@@ -60,3 +60,11 @@ def work_one(store,execute):
     with store.connection() as db:
         db.execute("UPDATE research_jobs SET state=?,result=?,error=?,updated_at=? WHERE id=? AND state='running'",(state,encoded,error,now(),identity))
     return True
+
+
+def interrupt(store,key,identity):
+    """Release an abandoned queue claim; never modify scientific checkpoints."""
+    with store.connection() as db:
+        setup(db)
+        return db.execute("UPDATE research_jobs SET state='interrupted',error=?,updated_at=? WHERE project_id=? AND id=? AND state='running'",
+                          ("Abandoned queue claim released; runtime checkpoints retained",now(),key,identity)).rowcount==1

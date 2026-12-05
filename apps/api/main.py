@@ -475,9 +475,14 @@ def execute_suggestion(key: str, suggestion_id: str):
 from apps.api import jobs
 from fastapi import BackgroundTasks
 
+from threading import Lock
+
+queue_lock = Lock()
+
 def drain_jobs():
-    while jobs.work_one(store,lambda key,inputs:run_research_task(key,ResearchTask(**inputs))):
-        pass
+    with queue_lock:
+        while jobs.work_one(store,lambda key,inputs:run_research_task(key,ResearchTask(**inputs))):
+            pass
 
 @app.post("/api/projects/{key}/research-jobs",status_code=202)
 def enqueue_research_job(key: str,request: ResearchTask,background: BackgroundTasks):
@@ -507,3 +512,22 @@ def resume_queue(key: str,background: BackgroundTasks):
     get_project(key)
     background.add_task(drain_jobs)
     return {"state":"scheduled"}
+
+
+class QueueRecovery(BaseModel):
+    confirmed_abandoned: bool
+
+@app.post("/api/projects/{key}/research-jobs/{identity}/interrupt")
+def interrupt_research_job(key: str,identity: str,request: QueueRecovery,background: BackgroundTasks):
+    get_project(key)
+    if not request.confirmed_abandoned:
+        raise HTTPException(422,"Confirm the previous executor has stopped")
+    if not queue_lock.acquire(blocking=False):
+        raise HTTPException(409,"Local executor is active")
+    try:
+        if not jobs.interrupt(store,key,identity):
+            raise HTTPException(409,"No running claim for this project and job")
+    finally:
+        queue_lock.release()
+    background.add_task(drain_jobs)
+    return {"state":"interrupted"}
