@@ -226,7 +226,7 @@ def verify_report(key: str, report_id: str):
             "scientific_validity_verified": False}
 
 
-from apps.api.experiments import DesignRequest, ReviewRequest, FeedbackRequest, design_artifact, review_artifact, feedback_artifact
+from apps.api.experiments import ActiveRequest, active_artifact, DesignRequest, ReviewRequest, FeedbackRequest, design_artifact, review_artifact, feedback_artifact
 
 @app.post("/api/projects/{key}/experiments", status_code=201)
 def create_experiment(key: str, request: DesignRequest):
@@ -308,3 +308,14 @@ def experiment_training_snapshot(key: str, proposal_id: str):
         return store.publish_training(key, proposal_id, dataset, parent["id"], feedback["id"], added)
     except (ValueError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
+
+
+@app.post("/api/projects/{key}/experiments/active", status_code=201)
+def create_active_experiment(key: str, request: ActiveRequest):
+    dataset = get_dataset(key, request.dataset_id)
+    try:
+        artifact = active_artifact(dataset, request)
+    except (ValueError, ArithmeticError, csv.Error) as error:
+        raise HTTPException(422, str(error)) from error
+    return store.record(key, "experiment_designed", {"method": "experiment_design",
+        "source_kind": dataset["source_kind"], "dataset_ids": [dataset["id"]], "report": artifact})

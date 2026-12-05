@@ -54,3 +54,32 @@ def review_artifact(proposal, request):
 def feedback_artifact(dataset, proposal, approval, request):
     return collect(proposal, approval, [m.model_dump() for m in request.measurements],
                    schema_for(dataset), request.reviewer, request.source, request.source_kind)
+
+
+class Candidate(BaseModel):
+    point: dict[str, FiniteFloat]
+    cost: FiniteFloat = Field(gt=0)
+
+class ActiveRequest(BaseModel):
+    dataset_id: str
+    question: str = Field(min_length=1, max_length=2000)
+    protocol: str = Field(min_length=1, max_length=2000)
+    candidates: list[Candidate] = Field(min_length=1, max_length=10000)
+    budget: FiniteFloat = Field(ge=0)
+    max_runs: int = Field(ge=1, le=100)
+
+def active_artifact(dataset, request):
+    import numpy as np
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from ingot_data.table import load_table
+    from ingot_compute.active import select, CAPABILITY as ACTIVE
+    from ingot_scientist.active import propose
+    schema = schema_for(dataset)
+    spec = request.model_dump(exclude={"dataset_id"})
+    spec["features"] = [v.name for v in schema.variables if v.role == "feature"]
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "input.csv"
+        path.write_bytes(dataset["csv_text"].encode("utf-8"))
+        table = load_table(path, schema)
+        return propose(table, spec, select, ACTIVE, {"numpy": np.__version__})

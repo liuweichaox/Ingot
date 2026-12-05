@@ -113,3 +113,28 @@ def test_experiment_workflow():
     assert client.get(base+"/datasets/"+new_id).json()["row_count"] == 6
     assert client.get(base+"/datasets/"+dataset["id"]).json()["row_count"] == 2
     assert client.post(url+"/training-snapshot").json()["id"] == record["id"]
+
+
+def test_active_experiment_workflow():
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Active","question":"Information"}).json()["id"]
+    base = f"/api/projects/{key}"
+    dataset = client.post(base+"/datasets", json={"name":"Fixture","csv_text":"id,x,y\na,0,0\nb,1,2\nc,2,4\nd,3,6\n",
+        "observation_id":"id","source_kind":"synthetic","variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}]}).json()
+    spec = {"dataset_id":dataset["id"],"question":"Information","protocol":"fixture/1",
+            "candidates":[{"point":{"x":0},"cost":1},{"point":{"x":3},"cost":1}],"budget":1,"max_runs":1}
+    response = client.post(base+"/experiments/active", json=spec)
+    assert response.status_code == 201, response.text
+    proposal = response.json()
+    result = proposal["report"]["body"]["result"]
+    assert len(result["selected"]) == 1 and result["spent"] == 1
+    assert not result["execution_authorized"]
+    url = base+"/experiments/"+proposal["id"]
+    approval = client.post(url+"/review", json={"reviewer":"fixture","decision":"accepted_for_manual_reviewed_work","rationale":"Test"})
+    assert approval.status_code == 200, approval.text
+    feedback = client.post(url+"/feedback", json={"review_id":approval.json()["id"],"reviewer":"fixture","source":"fixture","source_kind":"synthetic",
+        "measurements":[{"run_id":"run-0001","point":{"x":result["selected"][0]["point"][0]},"status":"completed","response":2,"actual_cost":1,"note":"fixture"}]})
+    assert feedback.status_code == 200, feedback.text
+    assert client.post(url+"/training-snapshot").status_code == 200
+    spec["candidates"][0]["point"]["x"] = 99
+    assert client.post(base+"/experiments/active", json=spec).status_code == 422
