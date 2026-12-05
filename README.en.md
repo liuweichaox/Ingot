@@ -39,9 +39,7 @@
 
 ## Project overview
 
-Ingot is an industrial scientific discovery engine combining scientific computing, artificial intelligence, industrial data and domain knowledge to solve complex industrial R&D problems and enable verifiable discoveries. Its initial focus is small-sample, expensive, multivariate industrial experiments.
-
-It is not a replacement for industrial databases, MES, SCADA or LIMS, nor a general-purpose chatbot. Its focus is industrial R&D and evidence-driven problem solving.
+Ingot is an open-source industrial scientific discovery engine combining artificial intelligence, scientific computing, industrial data and domain knowledge. It aims to advance verifiable industrial scientific discovery through pattern discovery, mechanistic exploration, scientific modeling, autonomous R&D, experimental design and continuous optimization. Its initial focus is small-sample, expensive, multivariate industrial experiments.
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
