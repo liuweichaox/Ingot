@@ -181,4 +181,4 @@ V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎�
 
 ### 工业科研命令
 
-使用 `ingot research --help`、`ingot discover --help`、`ingot experiment --help`、`ingot evidence --help` 查看科研、筛选、实验与证据命令。旧 `ingot industrial` 入口暂时兼容。
+使用 `ingot research --help`、`ingot discover --help`、`ingot experiment --help`、`ingot evidence --help` 查看科研、筛选、实验与证据命令。
