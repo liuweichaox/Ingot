@@ -28,3 +28,12 @@ Use standard Python, pip and pyproject.toml as the default installation and exec
 - Use Chinese as the default documentation language and separate English counterparts with the .en.md suffix. Keep corresponding documents and same-language links synchronized.
 - Update affected documentation and diagrams in the same change as implementation. Check for stale references and run relevant tests and builds before reporting completion. Disclose any unverified or incomplete work.
 - Work directly on main for authorized repository changes; do not create branches or pull requests unless explicitly requested.
+
+## Development decision gates
+
+- Use README.md, ARCHITECTURE.md, docs/roadmap.md and docs/workbench.md as the approved product baseline. Before recommending or implementing work, inspect the current source, tests and relevant stage acceptance criteria at a known revision.
+- Prioritize the earliest unaccepted stage and its demonstrated blockers. Evaluate strategic fit, scientific value, subsystem ownership, necessity, reuse and measurable acceptance. Do not infer priority from missing features alone.
+- Define the research scenario, baseline, expected outcome, failure criteria and verification method before implementation. Prefer the smallest end-to-end change that closes a demonstrated acceptance gap.
+- Distinguish engineering tests, architecture checks, workflow validation, scientific validation and real industrial acceptance. Passing CI is not proof of scientific or industrial validity. Record evidence, limitations and unresolved failures; do not declare a stage accepted without its required evidence.
+- Periodically audit the entire system against the approved baseline, including duplication, dependencies, scientific assumptions, user workflows and documentation accuracy. Do not expand scope or introduce infrastructure without demonstrated need. Seek explicit approval for material changes to product goals, architecture or stage criteria.
+- When a stage is blocked by unavailable real data, independent review or external validation, disclose the blocker and prioritize feasible acceptance work rather than inventing new scope. Do not automatically append a new feature recommendation after every change.
