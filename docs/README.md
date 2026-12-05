@@ -1,18 +1,9 @@
-# docs — 文档
+# 文档
 
-Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、工业数据与领域知识，面向复杂工业科学问题，致力于规律发现、机理探索、科学建模、自主研发、实验设计与持续优化，推动可验证的工业科学发现。
+[English](README.en.md)
 
-[English](README.md) · [总体架构](../ARCHITECTURE.md)
-
-维护双语设计、决策与实施状态。
-
-状态：已有初始科研引擎实现，完整阶段验收仍待完成。
-
-## 文档目录
-
-- `architecture/`
-- `science/`
-- `guides/`
-- `adr/`
-
-[Web 工业科研工作台](workbench.md) — 产品设计与开发验收规范。
+- [系统架构](../ARCHITECTURE.md)
+- [研发路线](roadmap.md)
+- [工程规范](engineering.md)
+- [Web 工业科研工作台](workbench.md)
+- [科研基准](benchmark.md)
