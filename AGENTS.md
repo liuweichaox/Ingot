@@ -10,3 +10,7 @@
 - Report actual verification and distinguish planned from implemented capabilities.
 
 - Industrial R&D is the sole product scope; prioritize stage acceptance and concrete industrial research needs.
+
+## Workbench development
+
+Follow `docs/workbench.en.md` for Web and API product design and acceptance. Connect actual engine capabilities; do not present mock results as implemented features.

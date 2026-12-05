@@ -39,6 +39,9 @@ PAGES["docs/engineering.md"]="docs/engineering/index.html"
 PAGES["docs/adr/0001-root-monorepo.en.md"]="docs/en/adr/root-monorepo/index.html"
 PAGES["docs/adr/0001-root-monorepo.md"]="docs/adr/root-monorepo/index.html"
 
+PAGES["docs/workbench.md"]="docs/workbench/index.html"
+PAGES["docs/workbench.en.md"]="docs/en/workbench/index.html"
+
 def is_docs(page):
     return page.startswith("docs/")
 
@@ -190,6 +193,7 @@ def documentation(source,page):
     for src,label in [(f"docs/README{suffix}.md","文档首页" if zh else "Documentation"),(("README.md" if zh else "README.en.md"),"项目概览" if zh else "Overview"),(f"ARCHITECTURE{suffix}.md","系统架构" if zh else "Architecture"),(f"docs/roadmap{suffix}.md","研发路线" if zh else "Roadmap"),(f"docs/engineering{suffix}.md","工程规范" if zh else "Engineering rules"),(("docs/adr/0001-root-monorepo.md" if zh else "docs/adr/0001-root-monorepo.en.md"),"架构决策" if zh else "Architecture decision")]:
         sidebar.append(item(src,label))
     sidebar.append(item("examples/industrial/README.md" if zh else "examples/industrial/README.en.md","工业实验示例" if zh else "Industrial example"))
+    sidebar.append(item(f"docs/workbench{suffix}.md","科研工作台" if zh else "Research workbench"))
     sidebar.append(item(f"docs/benchmark{suffix}.md","基准测试" if zh else "Benchmarks"))
     sidebar.append(f'<h3>{"模块" if zh else "Subsystems"}</h3>')
     for m in MODULES:

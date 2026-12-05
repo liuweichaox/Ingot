@@ -14,3 +14,5 @@ Status: initial research engine implementation exists; full stage acceptance rem
 - `science/`
 - `guides/`
 - `adr/`
+
+[Web research workbench](workbench.en.md) — product design and development acceptance.

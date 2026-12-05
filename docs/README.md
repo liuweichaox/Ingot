@@ -14,3 +14,5 @@ Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、�
 - `science/`
 - `guides/`
 - `adr/`
+
+[Web 工业科研工作台](workbench.md) — 产品设计与开发验收规范。
