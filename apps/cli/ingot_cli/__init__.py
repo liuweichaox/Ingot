@@ -9,8 +9,21 @@ from ingot_compute import METHOD, pearson
 from ingot_discovery import assess
 from ingot_scientist import Question, investigate
 
+# Public groups share existing handlers and artifact contracts.
+_GROUPS = {
+    "research": ("init", "freeze", "renew", "status", "campaign-init", "campaign-head", "campaign-commit"),
+    "experiment": ("propose", "review", "feedback"),
+    "evidence": ("verify", "replay", "replay-history", "verify-source"),
+    "discover": ("screen",),
+}
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in _GROUPS:
+        group = argv[0]
+        if group != "discover" or len(argv) == 1 or not argv[1].startswith("-") or argv[1] == "--help":
+            from .industrial import main as grouped_main
+            return grouped_main(argv[1:], prog=f"ingot {group}", actions=_GROUPS[group])
     if argv and argv[0] == "industrial":
         from .industrial import main as industrial_main
         return industrial_main(argv[1:])
@@ -64,7 +77,8 @@ def main(argv=None):
         return verify_main(argv[1:])
     if argv and argv[0] == "profile":
         return profile_main(argv[1:])
-    parser = argparse.ArgumentParser(prog="ingot", description="Local evidence-driven research baseline")
+    parser = argparse.ArgumentParser(prog="ingot", description="Industrial scientific discovery engine",
+        epilog="Command groups: research, experiment, evidence, discover. Existing commands remain supported.")
     parser.add_argument("--explore", required=True, type=Path)
     parser.add_argument("--validate", required=True, type=Path)
     parser.add_argument("--x", required=True)
