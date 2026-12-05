@@ -125,14 +125,18 @@ Dependencies will be introduced according to research needs, with license, compa
 
 ## Getting started
 
-Git and uv are required. Python 3.12 is the development default; compatibility testing retains 3.11. The local research example needs no external services.
+Git and Python 3.11 or later are required; 3.12 is recommended. Standard Python and pip are the default; uv is optional. The local research example needs no external services.
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
-uv python install 3.12
-uv sync --locked
-uv run --locked pytest
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e .
+python -m pip install --upgrade pip
+python -m pip install --group dev
+python -m pytest
 ```
 
 Run the [synthetic industrial example](examples/industrial/README.en.md).

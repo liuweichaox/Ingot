@@ -125,14 +125,18 @@ Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、�
 
 ## 开始使用
 
-需要 Git 和 uv。默认 Python 3.12，兼容测试保留 3.11。首个本地科研案例无需外部服务。
+需要 Git 和 Python 3.11 或以上版本，推荐 3.12。使用标准 Python 与 pip；uv 可选。首个本地科研案例无需外部服务。
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git
 cd Ingot
-uv python install 3.12
-uv sync --locked
-uv run --locked pytest
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e .
+python -m pip install --upgrade pip
+python -m pip install --group dev
+python -m pytest
 ```
 
 运行示例：[合成工业实验与证据报告](examples/industrial/README.md)。

@@ -14,3 +14,7 @@
 ## Workbench development
 
 Follow `docs/workbench.en.md` for Web and API product design and acceptance. Connect actual engine capabilities; do not present mock results as implemented features.
+
+## Python tooling
+
+Use standard Python, pip and pyproject.toml as the default installation and execution interface. uv is optional; retain uv.lock for users who choose it. Do not require a specific environment manager at runtime.

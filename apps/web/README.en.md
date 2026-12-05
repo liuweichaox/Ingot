@@ -5,8 +5,11 @@ Local development slice: project creation, CSV upload, explicit variables and un
 From repository root run:
 
 ```bash
-uv sync --locked
-uv run --with-requirements apps/api/requirements.txt uvicorn apps.api.main:app --host 127.0.0.1 --port 8000
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e . -r apps/api/requirements.txt
+python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000
 ```
 
 In another terminal:

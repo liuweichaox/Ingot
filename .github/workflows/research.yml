@@ -17,14 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - uses: astral-sh/setup-uv@v6
-        with:
-          version: "0.10.0"
-      - run: uv lock --check
-      - run: uv sync --locked --python ${{ matrix.python }}
-      - run: uv run --locked --python ${{ matrix.python }} pytest -q
-      - run: uv run --locked ruff check --select E9,F63,F7,F82 core data compute knowledge intelligence discovery scientist runtime apps/cli tests
-      - run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install . --group dev
+      - run: python -m pytest -q
+      - run: python -m ruff check --select E9,F63,F7,F82 core data compute knowledge intelligence discovery scientist runtime apps/cli tests
       - name: Run synthetic research example
         run: |
           ingot --explore examples/industrial/explore.csv --validate examples/industrial/validation.csv --x temperature_c --y response_index --question "Positive synthetic association" --direction positive --minimum-effect 0.5 --output report.json
