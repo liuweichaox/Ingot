@@ -177,15 +177,20 @@ def get_dataset(key: str, dataset_id: str):
     body = store.dataset(key, dataset_id)
     if body is None:
         raise HTTPException(404, "Dataset not found")
-    if sha256(body["csv_text"].encode("utf-8")).hexdigest() != body["raw_sha256"]:
-        raise HTTPException(409, "Dataset integrity check failed")
     try:
-        schema = Schema(body["observation_id"], tuple(Variable(**v) for v in body["variables"]))
-        snapshot = sha256(("numeric-csv/1:" + body["raw_sha256"] + ":" + schema.digest).encode()).hexdigest()
-        identity = sha256((snapshot + ":" + body["source_kind"]).encode()).hexdigest()
-        if schema.digest != body["schema_sha256"] or snapshot != body["snapshot_id"] or identity != dataset_id:
+        request = DatasetRequest(**body)
+        schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "input.csv"
+            path.write_bytes(request.csv_text.encode("utf-8"))
+            table = load_table(path, schema)
+        expected = dataset_body(request, table)
+        if not 1 <= len(table.rows) <= 10000 or type(body["row_count"]) is not int:
+            raise ValueError("Invalid stored observation count")
+        if expected["id"] != dataset_id or any(body[k] != expected[k] for k in
+                ("id", "snapshot_id", "raw_sha256", "schema_sha256", "row_count")):
             raise ValueError("Dataset metadata mismatch")
-    except (ValueError, KeyError, TypeError) as error:
+    except (ValueError, KeyError, TypeError, csv.Error) as error:
         raise HTTPException(409, "Dataset integrity check failed") from error
     return body
 

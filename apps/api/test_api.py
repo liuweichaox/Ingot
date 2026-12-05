@@ -294,3 +294,38 @@ def test_bayesian_experiment_api():
     assert client.post(base+"/experiments/bayesian",json=payload).json()["report"]["body"]["result"]["status"]=="blocked"
     payload["candidates"][0]["point"]["x"]=99
     assert client.post(base+"/experiments/bayesian",json=payload).status_code==422
+
+
+@pytest.mark.parametrize("field,value", [
+    ("row_count", 99), ("row_count", True), ("row_count", None),
+    ("id", "wrong"), ("raw_sha256", "wrong"), ("snapshot_id", "wrong"),
+    ("schema_sha256", "wrong"), ("source_kind", "unknown"),
+    ("source_kind", "user_supplied"), ("csv_text", "id,x,y\\na,1,9\\n"),
+    ("csv_text", None), ("variables", []),
+])
+def test_corrupt_dataset_rejected(field, value):
+    import json
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Integrity","question":"Test"}).json()["id"]
+    base = f"/api/projects/{key}"
+    response = client.post(base+"/datasets", json={
+        "name":"Fixture", "csv_text":"id,x,y\na,1,2\nb,2,4\nc,3,6\n",
+        "observation_id":"id", "source_kind":"synthetic",
+        "variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}]})
+    assert response.status_code == 201, response.text
+    dataset_id = response.json()["id"]
+    url = base+"/datasets/"+dataset_id
+    assert client.get(url).status_code == 200
+    report = client.post(url+"/profile")
+    assert report.status_code == 200, report.text
+    verify_url = base+"/reports/"+report.json()["id"]+"/verify"
+    assert client.get(verify_url).json()["dataset_integrity"]
+    with api_main.store.connection() as db:
+        body = api_main.store.dataset(key, dataset_id)
+        body[field] = value
+        db.execute("UPDATE datasets SET body=? WHERE project_id=? AND id=?",
+                   (json.dumps(body), key, dataset_id))
+    assert client.get(url).status_code == 409
+    assert client.post(url+"/profile").status_code == 409
+    assert client.get(verify_url).status_code == 409
+    assert len(client.get(base+"/reports").json()) == 1
