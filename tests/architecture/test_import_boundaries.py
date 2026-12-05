@@ -3,7 +3,7 @@ import ast
 from pathlib import Path
 import unittest
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 ALLOWED={"core":set(),"data":{"ingot_core"},"compute":{"ingot_core"},"discovery":{"ingot_core"},"scientist":{"ingot_core"},"runtime":{"ingot_core"},"intelligence":{"ingot_core"},"knowledge":{"ingot_core"}}
 
 class BoundaryTests(unittest.TestCase):

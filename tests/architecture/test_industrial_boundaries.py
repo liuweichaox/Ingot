@@ -2,7 +2,7 @@
 import ast
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CORE = ("core", "data", "compute", "knowledge", "intelligence",
         "discovery", "scientist", "runtime")
 

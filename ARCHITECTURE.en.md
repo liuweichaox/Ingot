@@ -67,6 +67,11 @@ Ingot/
 ├── integrations/
 ├── infrastructure/
 ├── tests/
+│   ├── architecture/
+│   ├── benchmarks/
+│   ├── industrial/
+│   ├── integration/
+│   └── scientific/
 ├── benchmarks/
 ├── examples/industrial/
 ├── deploy/website/
