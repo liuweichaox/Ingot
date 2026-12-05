@@ -33,6 +33,15 @@ def test_analysis_validation():
     assert response.status_code == 200, response.text
     assert response.json()["source_kind"] == "synthetic"
     assert response.json()["independence_verified"] is False
+    record = response.json()
+    assert len(record["dataset_ids"]) == 2
+    verified = client.get(f"/api/projects/{key}/reports/{record['id']}/verify").json()
+    assert verified["report_integrity"] and verified["dataset_integrity"]
+    assert not verified["scientific_validity_verified"]
+    original = payload["validation_csv"]
+    payload["validation_csv"] = original.replace("e,5,10", "a,5,10")
+    assert client.post(f"/api/projects/{key}/analysis", json=payload).status_code == 422
+    payload["validation_csv"] = original
     payload["features"] = ["y"]
     assert client.post(f"/api/projects/{key}/analysis", json=payload).status_code == 422
 

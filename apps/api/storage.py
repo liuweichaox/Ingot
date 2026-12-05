@@ -1,5 +1,6 @@
 """Local research project and evidence storage."""
 import json
+from hashlib import sha256
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -40,9 +41,15 @@ class Store:
                 raise ValueError("Local project limit reached")
             db.execute("INSERT INTO projects VALUES (?,?)", (body["id"], json.dumps(body)))
 
+    @staticmethod
+    def digest(record):
+        body = {k:v for k,v in record.items() if k != "sha256"}
+        return sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+
     def record(self, key, status, result):
         record = {**result, "id": uuid4().hex, "project_id": key,
                   "created_at": datetime.now(timezone.utc).isoformat()}
+        record["sha256"] = self.digest(record)
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT body FROM projects WHERE id=?", (key,)).fetchone()

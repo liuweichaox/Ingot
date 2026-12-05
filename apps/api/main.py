@@ -64,9 +64,10 @@ def profile(key: str, request: ProfileRequest):
             if not table.rows or len(table.rows) > 10000:
                 raise ValueError("Expected 1 to 10000 observations")
             report = profile_service(table)
+            dataset = store.save_dataset(key, dataset_body(DatasetRequest(**request.model_dump(), name='Profile input'), table))
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
-    return store.record(key, "profiled", {"method": "profile", "source_kind": request.source_kind, "report": report})
+    return store.record(key, "profiled", {"method": "profile", "source_kind": request.source_kind, "dataset_ids": [dataset["id"]], "report": report})
 
 
 class AnalysisRequest(ProfileRequest):
@@ -97,6 +98,8 @@ def analysis(key: str, request: AnalysisRequest):
                     raise ValueError("Expected 1 to 10000 observations per dataset")
                 tables.append(table)
             train, validate = tables
+            if train.ref.sha256 == validate.ref.sha256 or set(train.ids) & set(validate.ids):
+                raise ValueError('Training and validation observations must not overlap')
             if request.method == "regression":
                 report = services.regress(train, validate, request.features[0])
             elif request.method == "multivariate":
@@ -105,8 +108,14 @@ def analysis(key: str, request: AnalysisRequest):
                 report = services.hypotheses(train, validate, tuple(request.features), request.threshold)
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
+    inputs = []
+    for label, content, table in (("Training", request.csv_text, train), ("Validation", request.validation_csv, validate)):
+        data = DatasetRequest(name=label, csv_text=content, observation_id=request.observation_id,
+                              variables=request.variables, source_kind=request.source_kind)
+        inputs.append(store.save_dataset(key, dataset_body(data, table))["id"])
     return store.record(key, "analyzed", {"method": request.method, "source_kind": request.source_kind,
-            "independence_verified": False, "report": report})
+            "independence_verified": False, "observation_overlap_checked": True,
+            "dataset_ids": inputs, "parameters": {"features": request.features, "threshold": request.threshold}, "report": report})
 
 
 @app.get("/api/projects/{key}")
@@ -169,6 +178,14 @@ def get_dataset(key: str, dataset_id: str):
         raise HTTPException(404, "Dataset not found")
     if sha256(body["csv_text"].encode("utf-8")).hexdigest() != body["raw_sha256"]:
         raise HTTPException(409, "Dataset integrity check failed")
+    try:
+        schema = Schema(body["observation_id"], tuple(Variable(**v) for v in body["variables"]))
+        snapshot = sha256(("numeric-csv/1:" + body["raw_sha256"] + ":" + schema.digest).encode()).hexdigest()
+        identity = sha256((snapshot + ":" + body["source_kind"]).encode()).hexdigest()
+        if schema.digest != body["schema_sha256"] or snapshot != body["snapshot_id"] or identity != dataset_id:
+            raise ValueError("Dataset metadata mismatch")
+    except (ValueError, KeyError, TypeError) as error:
+        raise HTTPException(409, "Dataset integrity check failed") from error
     return body
 
 @app.post("/api/projects/{key}/datasets/{dataset_id}/profile")
@@ -195,3 +212,15 @@ def analyze_datasets(key: str, request: StoredAnalysis):
         raise HTTPException(422, "Dataset source classifications must match")
     return analysis(key, AnalysisRequest(**train, validation_csv=validate["csv_text"],
                     method=request.method, features=request.features, threshold=request.threshold))
+
+
+@app.get("/api/projects/{key}/reports/{report_id}/verify")
+def verify_report(key: str, report_id: str):
+    record = get_report(key, report_id)
+    digest = record.get("sha256")
+    ids = record.get("dataset_ids", [])
+    for dataset_id in ids:
+        get_dataset(key, dataset_id)
+    return {"report_id": report_id, "report_integrity": digest is not None and digest == store.digest(record),
+            "dataset_integrity": bool(ids), "dataset_ids": ids,
+            "scientific_validity_verified": False}
