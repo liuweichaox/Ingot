@@ -104,6 +104,23 @@ def test_experiment_workflow():
     feedback = client.post(url+"/feedback", json=payload)
     assert feedback.status_code == 200, feedback.text
     assert feedback.json()["report"]["body"]["result"]["actual_cost"] == 4
+    for evidence in (proposal, approval.json(), feedback.json()):
+        checked = client.get(base+"/reports/"+evidence["id"]+"/verify")
+        assert checked.status_code == 200, checked.text
+        assert checked.json()["replay_verified"] is True
+    import json
+    from ingot_core.artifacts import digest
+    damaged = feedback.json()
+    damaged["report"]["body"]["result"]["actual_cost"] = 0
+    damaged["report"]["sha256"] = digest(damaged["report"]["body"])
+    damaged["sha256"] = api_main.store.digest(damaged)
+    with api_main.store.connection() as db:
+        db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(damaged), damaged["id"]))
+    assert client.get(base+"/reports/"+damaged["id"]+"/verify").status_code == 409
+    assert client.post(url+"/training-snapshot").status_code == 409
+    with api_main.store.connection() as db:
+        db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(feedback.json()), damaged["id"]))
+
     assert client.post(url+"/feedback", json=payload).status_code == 409
     snapshot = client.post(url+"/training-snapshot")
     assert snapshot.status_code == 200, snapshot.text
