@@ -14,7 +14,7 @@ type Dataset={id:string;name:string;row_count:number;source_kind:string;schema_s
 type Evidence={proposal_id?:string;id:string;method:string;source_kind:string;created_at:string;dataset_ids?:string[];report:Record<string,unknown>};
 type Verification={report_integrity:boolean;dataset_integrity:boolean;scientific_validity_verified:boolean};
 const modules=[['overview','科研概览','◫'],['projects','研究项目','▱'],['data','工业数据','▤'],['model','科学计算','∑'],['knowledge','科学知识','▥'],['discovery','科学发现','◇'],['autonomy','自主科研','◎'],['experiments','实验管理','⚗'],['monitor','运行监控','⌁'],['settings','系统设置','⚙']];
-const methods:Record<string,string>={profile:'数据质量',regression:'线性回归',multivariate:'多变量分析',hypotheses:'假设发现',experiment_design:'实验提案',experiment_review:'实验审查',experiment_feedback:'实验反馈',training_update:'训练数据更新',ai_suggestion:'AI 科研建议（非证据）'};
+const methods:Record<string,string>={profile:'数据质量',regression:'线性回归',multivariate:'多变量分析',hypotheses:'假设发现',experiment_design:'实验提案',experiment_review:'实验审查',experiment_feedback:'实验反馈',training_update:'训练数据更新',ai_suggestion:'AI 科研建议（非证据）',ai_review:'AI 计划审查',ai_execution:'AI 计划执行'};
 const sourceLabel=(s:string)=>s==='synthetic'?'合成数据':'用户提供';
 async function api<T>(path:string,body?:unknown):Promise<T>{
  const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -56,6 +56,6 @@ function App(){
  {(tab==='autonomy'||tab==='monitor')&&(selected?<ResearchTasks key={selected} datasets={datasets} path={path} busy={busy} run={run} api={api} monitor={tab==='monitor'}/>:<section>请选择研究项目</section>)}
  {tab==='knowledge'&&(selected?<Knowledge key={selected} path={path} busy={busy} run={run} api={api}/>:<section>请选择研究项目</section>)}
  {tab==='settings'&&<SettingsView api={api} run={run} busy={busy}/>}
- </div></main>{assistant&&<aside className="assistant"><div className="section-head"><h2>AI 科研助手</h2><button className="quiet" onClick={()=>setAssistant(false)}>关闭</button></div><h3>研究上下文</h3><p>{current?.title??'未选择项目'}</p><p>{current?.question}</p>{selected&&<Knowledge key={selected} path={path} busy={busy} run={run} api={api} searchOnly/>}{selected&&<AssistantView key={selected} api={api} run={run} busy={busy} path={path} datasets={datasets} question={current?.question??""} refresh={()=>refresh(selected)}/>}</aside>}</div>
+ </div></main>{assistant&&<aside className="assistant"><div className="section-head"><h2>AI 科研助手</h2><button className="quiet" onClick={()=>setAssistant(false)}>关闭</button></div><h3>研究上下文</h3><p>{current?.title??'未选择项目'}</p><p>{current?.question}</p>{selected&&<Knowledge key={selected} path={path} busy={busy} run={run} api={api} searchOnly/>}{selected&&<AssistantView key={selected} api={api} run={run} busy={busy} path={path} datasets={datasets} question={current?.question??""} reports={reports} refresh={()=>refresh(selected)}/>}</aside>}</div>
 }
 createRoot(document.getElementById('root')!).render(<App/>);

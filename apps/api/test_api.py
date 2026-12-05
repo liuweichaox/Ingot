@@ -203,3 +203,29 @@ def test_assistant_consent_and_scope(monkeypatch):
     assert not result.json()["report"]["authorization"]["execution_authorized"]
     monkeypatch.setattr(assistant,"model",lambda:ReplayModel('{"action":"discover","features":["y"],"rationale":"Invalid"}'))
     assert client.post(base+"/assistant/suggest",json=payload).status_code==502
+
+
+def test_approved_assistant_execution(monkeypatch):
+    from apps.api import assistant
+    from ingot_intelligence import ReplayModel
+    monkeypatch.setenv("INGOT_MODEL_ENDPOINT","https://example.invalid/v1/chat/completions")
+    monkeypatch.setenv("INGOT_MODEL_NAME","fixture")
+    monkeypatch.setenv("INGOT_MODEL_API_KEY","fixture")
+    monkeypatch.setattr(assistant,"model",lambda:ReplayModel('{"action":"discover","features":["x"],"rationale":"Test"}'))
+    client=TestClient(app)
+    key=client.post("/api/projects",json={"title":"AI workflow","question":"Association"}).json()["id"]
+    base=f"/api/projects/{key}"
+    def dataset(prefix):
+        return client.post(base+"/datasets",json={"name":prefix,"csv_text":"id,x,y\n"+"".join(f"{prefix}{i},{i},{2*i}\n" for i in range(1,9)),
+            "observation_id":"id","source_kind":"synthetic","variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}]}).json()["id"]
+    train,validation=dataset("a"),dataset("b")
+    suggestion=client.post(base+"/assistant/suggest",json={"dataset_id":train,"question":"Association","consent":True}).json()
+    url=base+"/assistant/"+suggestion["id"]
+    assert client.post(url+"/execute").status_code==409
+    review={"reviewer":"local","rationale":"Review scope","decision":"accepted","validation_id":validation}
+    assert client.post(url+"/review",json=review).status_code==200
+    assert client.post(url+"/review",json=review).status_code==409
+    execution=client.post(url+"/execute")
+    assert execution.status_code==200,execution.text
+    assert execution.json()["report"]["workflow"]["status"]=="completed"
+    assert client.post(url+"/execute").json()["id"]==execution.json()["id"]
