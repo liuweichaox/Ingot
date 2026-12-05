@@ -10,7 +10,7 @@ issues = []
 pages = sorted(root.rglob("*.html"))
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for width,height in [(1440,900),(1024,768),(390,844)]:
+    for width,height in [(1440,900),(1024,768),(390,844),(320,568),(844,390)]:
         ctx = browser.new_context(viewport={"width":width,"height":height}, reduced_motion="reduce", device_scale_factor=1)
         reference = None
         for file in pages:
@@ -22,6 +22,14 @@ with sync_playwright() as p:
             details = page.evaluate("""() => ({overflow:document.documentElement.scrollWidth>innerWidth+2,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})""")
             if details["overflow"] or details["broken"]:
                 issues.append({"page":name,"width":width,**details})
+            chapter_issues = page.evaluate("""() => [...document.querySelectorAll('.site-home main > section')].flatMap(s => {
+                const c=s.querySelector('.chapter-content');
+                if(!c)return ['missing chapter content'];
+                const a=s.getBoundingClientRect(),b=c.getBoundingClientRect();
+                return Math.abs(s.clientHeight-s.parentElement.clientHeight)>2 || b.top<a.top-2 || b.bottom>a.bottom+2 || b.left<a.left-2 || b.right>a.right+2 ? [s.className] : [];
+            })""")
+            if chapter_issues:
+                issues.append({"page":name,"width":width,"chapter_fit":chapter_issues})
             geometry = page.evaluate("""() => {
                 const article = document.querySelector('.docs > article');
                 const sidebar = document.querySelector('.docs > .sidebar');
@@ -38,7 +46,7 @@ with sync_playwright() as p:
             page.close()
         ctx.close()
     browser.close()
-(out/"report.json").write_text(json.dumps({"pages":len(pages),"viewports":3,"issues":issues},indent=2),encoding="utf-8")
+(out/"report.json").write_text(json.dumps({"pages":len(pages),"viewports":5,"issues":issues},indent=2),encoding="utf-8")
 print(json.dumps({"pages":len(pages),"viewports":2,"issues":issues},indent=2))
 
 if issues:

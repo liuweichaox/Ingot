@@ -41,3 +41,13 @@ body.site-home{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .site-home main>section .architecture-visual{min-height:0;flex-shrink:1}
 .site-home .architecture-visual img{max-height:38dvh;object-fit:contain}
 @media(max-width:480px){.site-home main>section{padding-block:18px;gap:12px}.site-home .section-heading h2{margin:4px 0 8px}.site-home .section-heading p{font-size:14px;line-height:1.6}.site-home .architecture-visual img{max-height:34dvh}}
+
+/* Fit chapter content as a whole, preserving all text and links. */
+.site-home main>section{position:relative;display:block;padding:0;overflow:hidden}
+.chapter-content{position:absolute;top:50%;left:50%;width:100%;padding:clamp(18px,4vw,64px) max(24px,calc((100% - 1200px)/2));display:flex;flex-direction:column;gap:clamp(12px,2vh,28px);transform:translate(-50%,-50%) scale(var(--chapter-scale,1));transform-origin:center}
+.ingot-hero .chapter-content,.roadmap-section .chapter-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:center;gap:32px}
+.manifesto-band .chapter-content,.principle-section .chapter-content{align-items:center;text-align:center}
+.chapter-content .architecture-visual{width:min(100%,1000px);flex:none}
+.chapter-content .architecture-visual img{max-height:40dvh}
+@media(max-width:850px){.chapter-content{padding:20px 24px}.ingot-hero .chapter-content,.roadmap-section .chapter-content{grid-template-columns:1fr;gap:16px}}
+@media(max-width:480px){.chapter-content{padding:16px 18px;gap:12px}.chapter-content .hero-field{max-height:24dvh}.chapter-content .architecture-visual img{max-height:34dvh}.chapter-content .hero-copy h1{margin:8px 0}.chapter-content .hero-lead{margin:8px 0}.chapter-content .hero-actions{margin-top:12px}.chapter-content .hero-status{margin:10px 0 0}.chapter-content .art-credit{margin:4px 0 0}.chapter-content .section-heading{gap:6px}.chapter-content .section-heading p{font-size:14px}.chapter-content .capability-grid{gap:8px}.chapter-content .capability,.chapter-content .capability:first-child,.chapter-content .layers-grid article{padding:10px}.chapter-content .workflow-grid article{padding:6px 0}}

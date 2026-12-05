@@ -24,12 +24,15 @@ mobile.addEventListener('change',sync);sync();
   if(!main)return;
   const pages=[...main.querySelectorAll(':scope > section')];
   if(!pages.length)return;
+  const contents=pages.map(page=>{const content=document.createElement('div');content.className='chapter-content';while(page.firstChild)content.append(page.firstChild);page.append(content);return content});
+  const fit=()=>{contents.forEach((content,i)=>{const page=pages[i];const scale=Math.min(1,page.clientHeight/Math.max(1,content.offsetHeight),page.clientWidth/Math.max(1,content.offsetWidth));content.style.setProperty('--chapter-scale',String(scale))})};
+  const observer=new ResizeObserver(fit);contents.forEach(content=>observer.observe(content));observer.observe(main);document.fonts.ready.then(fit);fit();
   let index=0, gesture=null, wheelTime=0, wheelLocked=false;
   const go=(i,smooth=true)=>{
     index=Math.max(0,Math.min(pages.length-1,i));
     main.scrollTo({top:index*main.clientHeight,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
   };
-  const canScroll=(p,dy)=>dy>0?p.scrollTop+p.clientHeight<p.scrollHeight-2:p.scrollTop>2;
+  const canScroll=()=>false;
   main.style.scrollSnapType='none';
   main.style.overflowY='hidden';
   main.addEventListener('touchstart',e=>{
