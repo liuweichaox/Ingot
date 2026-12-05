@@ -137,7 +137,7 @@ uv run --locked pytest
 
 Run the [synthetic industrial example](examples/industrial/README.md).
 
-Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md) and [Engineering rules](AGENTS.md).
+Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md) and [Engineering rules](docs/engineering.md).
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
@@ -162,7 +162,7 @@ Initial V0.1 and V0.2 slices and V0.3 runtime, model proposals and knowledge hav
 
 ## Contributing
 
-Contributions are welcome in scientific methods, reproducible computation, domain knowledge, validation and software architecture. Follow [AGENTS.md](AGENTS.md) and keep bilingual documentation consistent, distinguishing plans from implementation.
+Contributions are welcome in scientific methods, reproducible computation, domain knowledge, validation and software architecture. Follow [Engineering rules](docs/engineering.md) and keep bilingual documentation consistent, distinguishing plans from implementation.
 
 Discuss substantial changes in [Issues](https://github.com/liuweichaox/Ingot/issues) before creating a branch in your fork and submitting a [Pull Request](https://github.com/liuweichaox/Ingot/pulls). Include validation methods, data provenance and known limitations; do not commit confidential experimental data or secrets.
 
