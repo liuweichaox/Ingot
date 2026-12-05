@@ -6,3 +6,10 @@ html{scrollbar-gutter:stable}
 .docs>.sidebar{min-width:0}
 .docs article pre,.docs article table{width:100%;max-width:100%}
 @media(max-width:700px){.nav{flex-wrap:wrap;gap:10px 14px;padding-block:10px}.nav .spacer{min-width:0}.docs article{min-width:0}.sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Match homepage navigation and stable article geometry. */
+.nav{max-width:1320px;padding:12px 32px;min-height:68px;gap:22px;flex-wrap:wrap}
+.docs{max-width:1320px;gap:32px;padding-inline:32px;grid-template-columns:220px minmax(0,1fr)}
+@media(min-width:1280px){.docs{grid-template-columns:220px minmax(0,1fr) 180px}}
+@media(max-width:1000px){.docs{grid-template-columns:190px minmax(0,1fr);gap:24px;padding-inline:24px}}
+@media(max-width:700px){.docs{display:block;padding:24px 18px 48px}.nav{padding:10px 18px;gap:10px 14px}.nav .spacer{display:none}.nav .brand{flex-basis:100%}}

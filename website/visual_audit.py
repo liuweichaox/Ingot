@@ -10,7 +10,7 @@ issues = []
 pages = sorted(root.rglob("*.html"))
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for width,height in [(1440,900),(390,844)]:
+    for width,height in [(1440,900),(1024,768),(390,844)]:
         ctx = browser.new_context(viewport={"width":width,"height":height}, reduced_motion="reduce", device_scale_factor=1)
         reference = None
         for file in pages:
@@ -38,8 +38,8 @@ with sync_playwright() as p:
             page.close()
         ctx.close()
     browser.close()
-(out/"report.json").write_text(json.dumps({"pages":len(pages),"viewports":2,"issues":issues},indent=2),encoding="utf-8")
+(out/"report.json").write_text(json.dumps({"pages":len(pages),"viewports":3,"issues":issues},indent=2),encoding="utf-8")
 print(json.dumps({"pages":len(pages),"viewports":2,"issues":issues},indent=2))
 
-if any("layout" in issue for issue in issues):
-    raise SystemExit("Documentation layout geometry differs between pages")
+if issues:
+    raise SystemExit("Visual audit detected layout, overflow, image or script errors")

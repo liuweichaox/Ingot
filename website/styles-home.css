@@ -4,3 +4,22 @@
 
 /* Distinct chapter compositions, without adding decorative controls. */
 .art-credit{font-size:11px;color:var(--muted);text-align:right;margin:10px 0 0}.specimen-graphic{margin:0}.ingot-hero{background:linear-gradient(135deg,#fff 15%,#eef4f8)}.capabilities-section .capability-grid{grid-template-columns:1.4fr 1fr;gap:16px}.capabilities-section .capability{border:1px solid var(--line);border-radius:12px;background:#f7fafc;padding:24px}.capabilities-section .capability:first-child{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(140deg,#e5eff5,#f4f8fa);padding:clamp(24px,4vw,50px)}.capabilities-section .capability:first-child h3{font-size:clamp(30px,3vw,46px)}.workflow-grid{grid-template-columns:1fr;max-width:1050px;gap:0}.workflow-grid article{display:grid;grid-template-columns:115px minmax(120px,.65fr) minmax(0,1.5fr);gap:20px;align-items:center;border:0;border-top:1px solid #c9dae8;padding:14px 0}.workflow-grid article h3,.workflow-grid article p{margin:0}.layers-grid{gap:18px}.layers-grid article{border:1px solid var(--line);border-top:3px solid #94b7d7;border-radius:10px;padding:24px;background:#fafcfd}.architecture-section .section-heading{align-items:center}.architecture-visual img{max-height:52svh}.atlas-section{min-height:calc(75svh - 72px)}@media(max-width:850px){.capabilities-section .capability-grid{grid-template-columns:1fr 1fr}.capabilities-section .capability:first-child{grid-column:1/-1;grid-row:auto}.workflow-grid article{grid-template-columns:90px minmax(0,1fr);gap:8px 12px}.workflow-grid article p{grid-column:2}.architecture-visual img{max-height:none}}@media(max-width:480px){.capabilities-section .capability-grid{grid-template-columns:1fr}.workflow-grid article{grid-template-columns:72px minmax(0,1fr)}}
+
+/* Consistent document-style layout across viewport sizes. */
+html{scroll-snap-type:none;scrollbar-gutter:stable}
+.nav{height:auto;min-height:68px;max-width:1320px;padding:12px 32px;gap:22px;flex-wrap:wrap}
+main>section{min-height:0;scroll-snap-align:none;scroll-snap-stop:normal;padding:64px max(32px,calc((100% - 1200px)/2));gap:28px;justify-content:start}
+main>.ingot-hero{padding-block:80px;gap:48px;grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+.ingot-hero h1{font-size:clamp(34px,4vw,56px);line-height:1.25}
+.section-heading{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.section-heading h2,.roadmap-section h2{font-size:clamp(26px,3vw,38px);margin:8px 0 12px}
+.capabilities-section .capability-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.capabilities-section .capability:first-child{grid-row:auto;grid-column:auto;display:block;background:#f7fafc;padding:24px}
+.capabilities-section .capability:first-child h3,.capability h3,.workflow-grid h3,.layers-grid h3{font-size:21px}
+.capability p,.layers-grid p{margin-bottom:0}
+.architecture-visual{width:min(100%,1000px)}
+.architecture-visual img{max-height:none}
+.manifesto-band p,.principle-quote{font-size:clamp(24px,3vw,36px)}
+.atlas-index a{font-size:16px;padding:16px 0}
+@media(max-width:850px){main>section{padding:44px 24px}.nav{padding:12px 24px;gap:12px 18px}main>.ingot-hero{grid-template-columns:1fr;padding-block:44px;gap:24px}.section-heading,.roadmap-section{grid-template-columns:1fr;gap:12px}.capabilities-section .capability-grid,.layers-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main>section{padding:32px 18px;gap:20px}.nav{padding:10px 18px;gap:10px 14px}.nav .spacer{display:none}.nav .brand{flex-basis:100%}.capabilities-section .capability-grid,.layers-grid,.atlas-index{grid-template-columns:1fr}.workflow-grid article{grid-template-columns:1fr;gap:4px}.workflow-grid article p{grid-column:auto}.hero-actions{gap:10px}.hero-field{max-height:none}}
