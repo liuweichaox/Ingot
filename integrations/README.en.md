@@ -1,6 +1,6 @@
 # integrations — External adapters
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
 Adapt external sources and verified feedback; no automatic equipment control.
 

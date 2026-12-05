@@ -1,6 +1,6 @@
 # scientist — 自主科研与问题求解
 
-[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
+[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
 
 拥有研究问题、目标、策略、决策、实验提案和反馈；在约束下选择行动。
 

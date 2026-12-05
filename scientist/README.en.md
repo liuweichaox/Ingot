@@ -1,6 +1,6 @@
 # scientist — Autonomous research and problem solving
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
 Own research questions, objectives, strategy, decisions, experiment proposals and feedback; choose actions under constraints.
 

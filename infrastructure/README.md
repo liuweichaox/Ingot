@@ -1,6 +1,6 @@
 # infrastructure — 技术基础设施
 
-[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
+[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
 
 实现存储、身份、授权和可观测性接口。
 

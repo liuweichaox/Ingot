@@ -1,6 +1,6 @@
 # infrastructure — Technical adapters
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
 Implement storage, identity, authorization and telemetry ports.
 

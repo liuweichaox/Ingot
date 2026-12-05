@@ -1,6 +1,6 @@
 # tests — 软件与科学测试
 
-[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
+[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
 
 验证行为、边界及科学正确性。
 

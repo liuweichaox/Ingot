@@ -1,6 +1,6 @@
 # intelligence — 通用人工智能
 
-[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
+[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
 
 提供模型无关的推理与工具原语；无权决定科学有效性。
 
