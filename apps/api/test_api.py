@@ -48,3 +48,23 @@ def test_persistent_project(tmp_path, monkeypatch):
     assert client.get(f"/api/projects/{key}").json()["title"] == "Persistent"
     assert client.get(f"/api/projects/{key}/reports").json() == []
     assert client.get(f"/api/projects/{key}/reports/missing").status_code == 404
+
+
+def test_dataset_storage():
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Dataset","question":"Quality"}).json()["id"]
+    other = client.post("/api/projects", json={"title":"Other","question":"Isolation"}).json()["id"]
+    payload = {"name":"Fixture","csv_text":"id,x,y\na,1,2\nb,2,4\nc,3,6\nd,4,8\n",
+               "observation_id":"id","source_kind":"synthetic",
+               "variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}]}
+    url = f"/api/projects/{key}/datasets"
+    response = client.post(url, json=payload)
+    assert response.status_code == 201, response.text
+    dataset = response.json()
+    assert dataset["row_count"] == 4 and "csv_text" not in dataset
+    assert client.post(url, json=payload).json()["id"] == dataset["id"]
+    assert len(client.get(url).json()) == 1
+    detail = url + "/" + dataset["id"]
+    assert client.get(detail).json()["csv_text"] == payload["csv_text"]
+    assert client.get(f"/api/projects/{other}/datasets/{dataset['id']}").status_code == 404
+    assert client.post(detail + "/profile").status_code == 200

@@ -18,6 +18,7 @@ class Store:
             db.execute("PRAGMA foreign_keys=ON")
             db.execute("CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), body TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS datasets (id TEXT NOT NULL, project_id TEXT NOT NULL REFERENCES projects(id), body TEXT NOT NULL, PRIMARY KEY(project_id,id))")
             with db:
                 yield db
         finally:
@@ -60,4 +61,20 @@ class Store:
     def report(self, key, report_id):
         with self.connection() as db:
             row = db.execute("SELECT body FROM reports WHERE project_id=? AND id=?", (key, report_id)).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def save_dataset(self, key, body):
+        with self.connection() as db:
+            db.execute("INSERT OR IGNORE INTO datasets VALUES (?,?,?)", (body["id"], key, json.dumps(body, allow_nan=False)))
+            row = db.execute("SELECT body FROM datasets WHERE project_id=? AND id=?", (key, body["id"])).fetchone()
+            return json.loads(row[0])
+
+    def datasets(self, key):
+        with self.connection() as db:
+            return [{k:v for k,v in json.loads(row[0]).items() if k != "csv_text"}
+                    for row in db.execute("SELECT body FROM datasets WHERE project_id=? ORDER BY rowid DESC", (key,))]
+
+    def dataset(self, key, dataset_id):
+        with self.connection() as db:
+            row = db.execute("SELECT body FROM datasets WHERE project_id=? AND id=?", (key, dataset_id)).fetchone()
             return json.loads(row[0]) if row else None
