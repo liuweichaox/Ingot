@@ -73,20 +73,20 @@ Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、�
 
 | 核心模块 | 职责 |
 | --- | --- |
-| [`core/`](core/README.zh-CN.md) | 共享科学契约与能力接口 |
-| [`data/`](data/README.zh-CN.md) | 实验数据集、质量与溯源 |
-| [`compute/`](compute/README.zh-CN.md) | 数学、统计、机器学习、深度学习、强化学习、因果推断与优化 |
-| [`knowledge/`](knowledge/README.zh-CN.md) | 文献、经复核的知识声明与证据 |
-| [`intelligence/`](intelligence/README.zh-CN.md) | 模型无关的推理、智能体与工具 |
-| [`discovery/`](discovery/README.zh-CN.md) | 假设、证伪、验证与解决方案 |
-| [`scientist/`](scientist/README.zh-CN.md) | 研究策略、问题求解与反馈 |
-| [`runtime/`](runtime/README.zh-CN.md) | 执行、隔离、调度与资源管理 |
+| [`core/`](core/README.md) | 共享科学契约与能力接口 |
+| [`data/`](data/README.md) | 实验数据集、质量与溯源 |
+| [`compute/`](compute/README.md) | 数学、统计、机器学习、深度学习、强化学习、因果推断与优化 |
+| [`knowledge/`](knowledge/README.md) | 文献、经复核的知识声明与证据 |
+| [`intelligence/`](intelligence/README.md) | 模型无关的推理、智能体与工具 |
+| [`discovery/`](discovery/README.md) | 假设、证伪、验证与解决方案 |
+| [`scientist/`](scientist/README.md) | 研究策略、问题求解与反馈 |
+| [`runtime/`](runtime/README.md) | 执行、隔离、调度与资源管理 |
 
-领域扩展、外部适配、基础设施和应用入口分别位于 [domains/](domains/README.zh-CN.md), [integrations/](integrations/README.zh-CN.md), [infrastructure/](infrastructure/README.zh-CN.md), [apps/](apps/README.zh-CN.md)。
+领域扩展、外部适配、基础设施和应用入口分别位于 [domains/](domains/README.md), [integrations/](integrations/README.md), [infrastructure/](infrastructure/README.md), [apps/](apps/README.md)。
 
 扩展依赖版本化科学契约、能力注册、插件接口与独立验证。计算不依赖大模型或数据库；运行时不判断科学真伪。
 
-**[完整架构与目录设计](ARCHITECTURE.zh-CN.md)**
+**[完整架构与目录设计](ARCHITECTURE.md)**
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
@@ -137,7 +137,7 @@ uv run --locked pytest
 
 运行示例：[合成工业实验与证据报告](examples/industrial/README.md)。
 
-建议首先阅读 [架构](ARCHITECTURE.zh-CN.md), [文档索引](docs/README.zh-CN.md) 与 [工程规范](docs/engineering.zh-CN.md)。
+建议首先阅读 [架构](ARCHITECTURE.md), [文档索引](docs/README.md) 与 [工程规范](docs/engineering.md)。
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
@@ -154,7 +154,7 @@ uv run --locked pytest
 | V0.5 | 真实工业试点与独立验证 |
 | V1.0 | 独立科学评估、安全与部署验收 |
 
-V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎已通过测试；完整科研验收仍待完成。详见 [完整研发路线图](docs/roadmap.zh-CN.md)。
+V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎已通过测试；完整科研验收仍待完成。详见 [完整研发路线图](docs/roadmap.md)。
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
@@ -162,7 +162,7 @@ V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎�
 
 ## 参与贡献
 
-欢迎围绕科学方法、可复现计算、领域知识、验证方法及软件架构提出建议。贡献应遵循 [工程规范](docs/engineering.zh-CN.md)，保持双语文档一致，区分规划与实际实现。
+欢迎围绕科学方法、可复现计算、领域知识、验证方法及软件架构提出建议。贡献应遵循 [工程规范](docs/engineering.md)，保持双语文档一致，区分规划与实际实现。
 
 建议先在 [Issues](https://github.com/liuweichaox/Ingot/issues) 中讨论重大变更，再从自己的 fork 创建分支并提交 [Pull Request](https://github.com/liuweichaox/Ingot/pulls)。 请附验证方法、数据来源和已知限制；不要提交机密实验数据或密钥。
 

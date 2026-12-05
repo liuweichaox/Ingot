@@ -1,6 +1,6 @@
 # Ingot architecture
 
-[简体中文](ARCHITECTURE.zh-CN.md)
+[简体中文](ARCHITECTURE.en.md)
 
 Status: the first local research vertical slice is implemented and has passed CI. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root.
 

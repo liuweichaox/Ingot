@@ -73,20 +73,20 @@ Eight core subsystems live at repository root, organized by stable scientific re
 
 | Subsystem | Responsibility |
 | --- | --- |
-| [`core/`](core/README.md) | Shared scientific contracts and capability interfaces |
-| [`data/`](data/README.md) | Experimental datasets, quality and provenance |
-| [`compute/`](compute/README.md) | Mathematics, statistics, ML, DL, RL, causal inference and optimization |
-| [`knowledge/`](knowledge/README.md) | Literature, reviewed claims and evidence |
-| [`intelligence/`](intelligence/README.md) | Model-neutral reasoning, agents and tools |
-| [`discovery/`](discovery/README.md) | Hypotheses, falsification, validation and solutions |
-| [`scientist/`](scientist/README.md) | Research strategy, problem solving and feedback |
-| [`runtime/`](runtime/README.md) | Execution, isolation, scheduling and resources |
+| [`core/`](core/README.en.md) | Shared scientific contracts and capability interfaces |
+| [`data/`](data/README.en.md) | Experimental datasets, quality and provenance |
+| [`compute/`](compute/README.en.md) | Mathematics, statistics, ML, DL, RL, causal inference and optimization |
+| [`knowledge/`](knowledge/README.en.md) | Literature, reviewed claims and evidence |
+| [`intelligence/`](intelligence/README.en.md) | Model-neutral reasoning, agents and tools |
+| [`discovery/`](discovery/README.en.md) | Hypotheses, falsification, validation and solutions |
+| [`scientist/`](scientist/README.en.md) | Research strategy, problem solving and feedback |
+| [`runtime/`](runtime/README.en.md) | Execution, isolation, scheduling and resources |
 
-Domain extensions, external adapters, infrastructure and application entry points live in [domains/](domains/README.md), [integrations/](integrations/README.md), [infrastructure/](infrastructure/README.md), [apps/](apps/README.md).
+Domain extensions, external adapters, infrastructure and application entry points live in [domains/](domains/README.en.md), [integrations/](integrations/README.en.md), [infrastructure/](infrastructure/README.en.md), [apps/](apps/README.en.md).
 
 Extensibility relies on versioned scientific contracts, capability registration, plugin interfaces and independent validation. Compute is independent of LLMs and databases; runtime does not determine scientific truth.
 
-**[Full architecture and repository layout](ARCHITECTURE.md)**
+**[Full architecture and repository layout](ARCHITECTURE.en.md)**
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
@@ -137,7 +137,7 @@ uv run --locked pytest
 
 Run the [synthetic industrial example](examples/industrial/README.en.md).
 
-Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md) and [Engineering rules](docs/engineering.md).
+Start with [Architecture](ARCHITECTURE.en.md), [Documentation index](docs/README.en.md) and [Engineering rules](docs/engineering.en.md).
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
@@ -154,7 +154,7 @@ Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md
 | V0.5 | Real industrial pilot and independent validation |
 | V1.0 | Independent scientific, security and deployment acceptance |
 
-Initial V0.1 and V0.2 slices and V0.3 runtime, model proposals and knowledge have passed tests; full scientific acceptance remains pending. See the [research roadmap](docs/roadmap.md).
+Initial V0.1 and V0.2 slices and V0.3 runtime, model proposals and knowledge have passed tests; full scientific acceptance remains pending. See the [research roadmap](docs/roadmap.en.md).
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
@@ -162,7 +162,7 @@ Initial V0.1 and V0.2 slices and V0.3 runtime, model proposals and knowledge hav
 
 ## Contributing
 
-Contributions are welcome in scientific methods, reproducible computation, domain knowledge, validation and software architecture. Follow [Engineering rules](docs/engineering.md) and keep bilingual documentation consistent, distinguishing plans from implementation.
+Contributions are welcome in scientific methods, reproducible computation, domain knowledge, validation and software architecture. Follow [Engineering rules](docs/engineering.en.md) and keep bilingual documentation consistent, distinguishing plans from implementation.
 
 Discuss substantial changes in [Issues](https://github.com/liuweichaox/Ingot/issues) before creating a branch in your fork and submitting a [Pull Request](https://github.com/liuweichaox/Ingot/pulls). Include validation methods, data provenance and known limitations; do not commit confidential experimental data or secrets.
 
