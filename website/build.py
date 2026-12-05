@@ -1,14 +1,13 @@
 """Build static, bilingual Ingot project and documentation sites."""
 from pathlib import Path
 from html import escape
-from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import os
 import argparse
 import re
 import shutil
-import xml.etree.ElementTree as ET
 import markdown
+from validation import validate
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "website" / "dist"
@@ -224,25 +223,6 @@ def documentation(source,page):
     content=f'<main id="content" class="docs"><aside class="sidebar">{search}<nav aria-label="{"文档导航" if zh else "Documentation"}">{"".join(sidebar)}</nav></aside><article>{html}{atlas}</article></main>'
     write(page,shell(page,zh,source.split("/")[-1].replace(".md",""),content,True,alt))
 
-class Links(HTMLParser):
-    def __init__(self):
-        super().__init__(); self.urls=[]
-    def handle_starttag(self,tag,attrs):
-        self.urls.extend(v for k,v in attrs if k in ("href","src","srcset") and v)
-
-def validate():
-    for svg in OUT.rglob("*.svg"):
-        ET.parse(svg)
-    for page in OUT.rglob("*.html"):
-        parser=Links();parser.feed(page.read_text(encoding="utf-8"))
-        for value in parser.urls:
-            u=urlsplit(value)
-            if u.scheme or value.startswith(("#","//")) or not u.path: continue
-            dest=(page.parent/unquote(u.path)).resolve()
-            if not dest.is_relative_to(OUT) or not dest.exists():
-                raise ValueError(f"Broken local link: {page.relative_to(OUT)}: {value}")
-    print(f"Validated {len(list(OUT.rglob('*.html')))} HTML pages and {len(list(OUT.rglob('*.svg')))} SVG files.")
-
 def origin(value):
     u = urlsplit(value)
     if u.scheme != "https" or not u.hostname or u.username or u.password or u.query or u.fragment:
@@ -286,7 +266,7 @@ def main():
         lang = "en" if target.startswith("docs/en/") else "zh-CN"
         label = "Continue to documentation" if lang == "en" else "前往中文页面"
         write(alias, f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={href}"><title>Ingot</title></head><body><a href="{href}">{label}</a></body></html>')
-    validate()
+    validate(OUT)
     expected = {"home":2,"docs":len(PAGES),"combined":len(PAGES)+2}[TARGET] + len(aliases)
     actual = len(list(OUT.rglob("*.html")))
     if actual != expected:
