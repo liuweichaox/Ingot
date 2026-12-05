@@ -238,6 +238,41 @@ def analyze_datasets(key: str, request: StoredAnalysis):
                     method=request.method, features=request.features, threshold=request.threshold))
 
 
+def replay_baseline(record, datasets):
+    from apps.api import services
+    from ingot_core.artifacts import canonical_json
+    method = record["method"]
+    if method not in ("profile", "regression", "multivariate", "hypotheses"):
+        return None
+    tables = []
+    with TemporaryDirectory() as folder:
+        for index, dataset in enumerate(datasets):
+            schema = Schema(dataset["observation_id"], tuple(Variable(**v) for v in dataset["variables"]))
+            path = Path(folder) / f"{index}.csv"
+            path.write_bytes(dataset["csv_text"].encode("utf-8"))
+            tables.append(load_table(path, schema))
+    if method == "profile":
+        actual = services.profile(tables[0])
+        saved = record["report"]
+    else:
+        params = record["parameters"]
+        features = params["features"]
+        if method == "regression":
+            if len(features) != 1:
+                raise ValueError("Regression requires one feature")
+            actual = services.regress(*tables, features[0])["body"]
+        elif method == "multivariate":
+            actual = services.adjust(*tables, tuple(features))["body"]
+        else:
+            actual = services.hypotheses(*tables, tuple(features), params["threshold"])["body"]
+        saved = record["report"]["body"]
+    if canonical_json(actual["environment"]) != canonical_json(saved["environment"]):
+        return None
+    if canonical_json(actual) != canonical_json(saved):
+        raise ValueError("Scientific result does not reproduce")
+    return True
+
+
 @app.get("/api/projects/{key}/reports/{report_id}/verify")
 def verify_report(key: str, report_id: str):
     from ingot_core.artifacts import verify
@@ -293,10 +328,12 @@ def verify_report(key: str, report_id: str):
                         or dataset["schema_sha256"] != inputs["schema_sha256"]
                         or dataset["source_kind"] != record["source_kind"]):
                     raise ValueError("Analysis dataset lineage mismatch")
-    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        replay_verified = replay_baseline(record, datasets)
+    except (ValueError, KeyError, TypeError, AttributeError, ArithmeticError, csv.Error) as error:
         raise HTTPException(409, "Report integrity check failed") from error
     return {"report_id": report_id, "report_integrity": True,
             "artifact_integrity": artifact_integrity,
+            "replay_verified": replay_verified,
             "dataset_integrity": bool(ids), "dataset_ids": ids,
             "scientific_validity_verified": False}
 

@@ -380,7 +380,7 @@ def test_regression_report_integrity(damage):
     assert client.get(url).status_code == 409
 
 
-@pytest.mark.parametrize("damage", ["lineage", "method", "version", "contract"])
+@pytest.mark.parametrize("damage", ["lineage", "method", "version", "contract", "result", "environment"])
 @pytest.mark.parametrize("method", ["profile", "multivariate", "hypotheses", "regression"])
 def test_baseline_report_lineage(method, damage):
     import json
@@ -405,7 +405,18 @@ def test_baseline_report_lineage(method, damage):
     valid = client.get(url)
     assert valid.status_code == 200, valid.text
     assert valid.json()["report_integrity"]
-    if method == "profile":
+    assert valid.json()["replay_verified"] is True
+    if damage in ("result", "environment"):
+        body = record["report"] if method == "profile" else record["report"]["body"]
+        if damage == "environment":
+            body["environment"]["python"] = "different"
+        elif method == "profile":
+            body["summaries"] = {}
+        else:
+            body["result"] = {}
+        if method != "profile":
+            record["report"]["sha256"] = digest(body)
+    elif method == "profile":
         field = {"lineage":"snapshot_id", "method":"method",
                  "version":"report_schema", "contract":"schema_sha256"}[damage]
         record["report"][field] = "wrong"
@@ -424,4 +435,9 @@ def test_baseline_report_lineage(method, damage):
     record["sha256"] = api_main.store.digest(record)
     with api_main.store.connection() as db:
         db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(record), record["id"]))
-    assert client.get(url).status_code == 409
+    checked = client.get(url)
+    if damage == "environment":
+        assert checked.status_code == 200, checked.text
+        assert checked.json()["replay_verified"] is None
+    else:
+        assert checked.status_code == 409
