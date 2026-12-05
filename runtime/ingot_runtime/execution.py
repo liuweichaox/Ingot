@@ -53,6 +53,9 @@ class Runner:
         manifest=canonical_json({"plan":asdict(plan),"inputs":inputs}).decode()
         run_id=digest(json.loads(manifest))
         self.db.execute("INSERT OR IGNORE INTO runs VALUES(?,?)",(run_id,manifest))
+        stored=self.db.execute("SELECT manifest FROM runs WHERE id=?",(run_id,)).fetchone()
+        if stored is None or stored[0]!=manifest:
+            raise ValueError("Run manifest integrity mismatch")
         frozen=json.loads(manifest)["inputs"]
         entries={t.name:self.registry.resolve(t.capability,t.version,t.input_schema,t.output_schema) for t in plan.tasks}
         results={}

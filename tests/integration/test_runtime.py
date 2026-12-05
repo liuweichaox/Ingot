@@ -84,3 +84,29 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual(runner.db.execute("SELECT state FROM attempts").fetchall(),[("running",)])
             finally:
                 runner.close()
+
+    def test_corrupted_manifest_blocks_checkpoint_reuse(self):
+        calls=[]
+        def handler(i,d):
+            calls.append(1)
+            return envelope(CAP,i,{},{"ok":True},{})
+        r=Registry()
+        r.register(CAP,handler)
+        r.seal()
+        with TemporaryDirectory() as d:
+            path=Path(d)/"run.db"
+            p=Plan((task("a"),),2)
+            runner=Runner(path,r)
+            try:
+                result=runner.run(p,{"x":1})
+                self.assertEqual(result["status"],"completed")
+                runner.db.execute("UPDATE runs SET manifest=? WHERE id=?",("{}",result["run_id"]))
+            finally:
+                runner.close()
+            runner=Runner(path,r)
+            try:
+                with self.assertRaisesRegex(ValueError,"Run manifest integrity mismatch"):
+                    runner.run(p,{"x":1})
+                self.assertEqual(calls,[1])
+            finally:
+                runner.close()
