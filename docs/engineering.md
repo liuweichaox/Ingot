@@ -13,4 +13,4 @@
 
 ## Python 环境
 
-默认使用标准 Python、pip 与 pyproject.toml；uv 为可选工具，保留 uv.lock。运行时不得依赖特定环境管理器。开发依赖通过 pip 25.1 及以上版本的 `--group dev` 安装。
+默认使用标准 Python、pip 与 pyproject.toml。运行时不得依赖特定环境管理器。开发依赖通过 pip 25.1 及以上版本的 `--group dev` 安装。

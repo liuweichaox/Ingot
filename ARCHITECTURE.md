@@ -200,7 +200,7 @@ Core：标识、单位、约束、证据与产物引用。Data：数据集版本
 
 ## 技术与范围
 
-Python 为初始科学计算语言；React/TypeScript、FastAPI 为应用候选。NumPy/SciPy、Polars/Arrow、scikit-learn、PyTorch、PyMC、BoTorch、DoWhy/EconML、PySR 为按需候选。PostgreSQL、S3 兼容存储、pgvector、持久任务引擎及 MLflow 按需评估。多个包确有需要时采用 uv workspace。先 Docker Compose 后集群编排。引入依赖前验证许可证、兼容性及性能。核心方法保持可复用，围绕工业科研需求建设科学发现、建模、实验设计和优化能力。
+Python 为初始科学计算语言；React/TypeScript、FastAPI 为应用候选。NumPy/SciPy、Polars/Arrow、scikit-learn、PyTorch、PyMC、BoTorch、DoWhy/EconML、PySR 为按需候选。PostgreSQL、S3 兼容存储、pgvector、持久任务引擎及 MLflow 按需评估。先 Docker Compose 后集群编排。引入依赖前验证许可证、兼容性及性能。核心方法保持可复用，围绕工业科研需求建设科学发现、建模、实验设计和优化能力。
 
 ## 评估与交付
 

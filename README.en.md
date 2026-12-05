@@ -125,7 +125,7 @@ Dependencies will be introduced according to research needs, with license, compa
 
 ## Getting started
 
-Git and Python 3.11 or later are required; 3.12 is recommended. Standard Python and pip are the default; uv is optional. The local research example needs no external services.
+Git and Python 3.11 or later are required; 3.12 is recommended. Standard Python and pip are the default. The local research example needs no external services.
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git

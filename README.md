@@ -125,7 +125,7 @@ Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、�
 
 ## 开始使用
 
-需要 Git 和 Python 3.11 或以上版本，推荐 3.12。使用标准 Python 与 pip；uv 可选。首个本地科研案例无需外部服务。
+需要 Git 和 Python 3.11 或以上版本，推荐 3.12。使用标准 Python 与 pip。首个本地科研案例无需外部服务。
 
 ```bash
 git clone https://github.com/liuweichaox/Ingot.git

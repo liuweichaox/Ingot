@@ -13,4 +13,4 @@
 
 ## Python environments
 
-Use standard Python, pip and pyproject.toml by default. uv is optional; retain uv.lock. Runtime must not depend on a specific environment manager. Install development dependencies using pip 25.1 or later with `--group dev`.
+Use standard Python, pip and pyproject.toml by default. Runtime must not depend on a specific environment manager. Install development dependencies using pip 25.1 or later with `--group dev`.
