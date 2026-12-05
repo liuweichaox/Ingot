@@ -13,6 +13,7 @@ In another terminal:
 
 ```bash
 cd apps/web
+nvm use
 npm install
 npm run dev
 ```

@@ -13,6 +13,7 @@ uv run --with-requirements apps/api/requirements.txt uvicorn apps.api.main:app -
 
 ```bash
 cd apps/web
+nvm use
 npm install
 npm run dev
 ```

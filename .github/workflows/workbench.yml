@@ -15,7 +15,8 @@ jobs:
       - run: python -m pytest apps/api/test_api.py
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: apps/web/.nvmrc
+      - run: node --version && npm --version
       - run: npm install --no-audit --no-fund
         working-directory: apps/web
       - run: npm run build
