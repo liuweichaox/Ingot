@@ -19,6 +19,13 @@ Web source is organized by responsibility: `src/main.tsx` bootstraps only; `app/
 
 API source uses `main.py` for application assembly, `routers/` for HTTP endpoints, `schemas/` for request and response contracts, `services/` for research orchestration, and `repositories/` for persistence. Routers compose services and repositories; services must not depend on routers; repositories must not depend on HTTP or scientific orchestration. Keep scientific algorithms in the engine. Split routers by resource as responsibilities become independent; preserve endpoint contracts and test isolation. Do not add empty layers or compatibility wrappers.
 
+## Repository layout
+
+- Keep the eight root scientific subsystems and their namespaced Python packages (`<subsystem>/ingot_<subsystem>/`); keep industrial implementations under `domains/industrial/ingot_industrial/`. Package paths in pyproject.toml must match source.
+- Use snake_case for Python packages and modules, lowercase kebab-case for Web directories, PascalCase for React components, and consistent bilingual documentation names.
+- Separate application code, scientific code, external adapters, infrastructure, tests, benchmarks, examples, assets, website and deployment by ownership. Keep test files named test_*.py; distinguish unit, scientific, integration and boundary tests by actual scope. Do not duplicate fixtures or create empty subpackages.
+- Keep the repository tree in both architecture documents aligned with actual paths. Update imports, packaging, test discovery, workflows and documentation together when changing paths.
+
 ## Python tooling
 
 Use standard Python, pip and pyproject.toml as the default installation and execution interface. Do not require a specific environment manager at runtime.

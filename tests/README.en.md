@@ -2,14 +2,6 @@
 
 [简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-Verify behavior, boundaries and scientific correctness.
+Use pytest to verify numerical behavior, scientific contracts, subsystem dependencies and industrial research workflows. Name tests `test_*.py` and organize them by actual responsibility; application API tests live in `apps/api/test_api.py`.
 
-Status: design only, not implemented.
-
-## Planned capabilities
-
-- `unit/`
-- `integration/`
-- `contract/`
-- `scientific/`
-- `e2e/`
+Run `python -m pytest -q` from the repository root for engine tests. Synthetic evaluations live in `benchmarks/` and reproducible cases in `examples/`. Passing automated tests does not establish real industrial acceptance.

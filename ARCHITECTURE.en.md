@@ -1,6 +1,6 @@
 # Ingot architecture
 
-[简体中文](ARCHITECTURE.en.md)
+[简体中文](ARCHITECTURE.md)
 
 Status: the first local research vertical slice is implemented and has passed CI. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root.
 
@@ -31,142 +31,57 @@ Use AI, scientific computing, industrial data and domain knowledge to explore an
 | `docs` | Maintain bilingual design, decisions and implementation status. |
 | `scripts` | Repeatable developer operations. |
 
-## Target layout
+## Repository layout
 
 ```text
 Ingot/
+├── .github/workflows/
+├── apps/
+│   ├── api/
+│   │   ├── routers/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   └── main.py
+│   └── web/
+│       └── src/
+│           ├── app/
+│           ├── components/
+│           ├── features/
+│           ├── services/
+│           ├── styles/
+│           ├── types/
+│           └── main.tsx
 ├── assets/
 │   ├── branding/
 │   └── diagrams/
-├── core/
-│   ├── contracts/
-│   ├── interfaces/
-│   ├── registry/
-│   ├── plugins/
-│   └── events/
-├── data/
-│   ├── ingestion/
-│   ├── datasets/
-│   ├── metadata/
-│   ├── quality/
-│   ├── preprocessing/
-│   ├── lineage/
-│   └── versioning/
-├── compute/
-│   ├── mathematics/
-│   ├── statistics/
-│   ├── machine_learning/
-│   ├── deep_learning/
-│   ├── reinforcement_learning/
-│   ├── scientific_ml/
-│   ├── causal_inference/
-│   ├── symbolic_regression/
-│   ├── simulation/
-│   ├── optimization/
-│   ├── active_learning/
-│   ├── signal_processing/
-│   ├── uncertainty/
-│   ├── explainability/
-│   └── automl/
-├── knowledge/
-│   ├── literature/
-│   ├── retrieval/
-│   ├── graph/
-│   ├── ontology/
-│   ├── mechanisms/
-│   ├── evidence/
-│   └── review/
-├── intelligence/
-│   ├── models/
-│   ├── agents/
-│   ├── reasoning/
-│   ├── planning/
-│   ├── search/
-│   ├── tools/
-│   ├── memory/
-│   └── multi_agent/
-├── discovery/
-│   ├── exploration/
-│   ├── pattern/
-│   ├── anomaly/
-│   ├── hypothesis/
-│   ├── causality/
-│   ├── mechanism/
-│   ├── falsification/
-│   ├── validation/
-│   ├── experiment_design/
-│   └── solutions/
-├── scientist/
-│   ├── research/
-│   ├── problem/
-│   ├── strategy/
-│   ├── planning/
-│   ├── orchestration/
-│   ├── investigation/
-│   ├── decision/
-│   ├── feedback/
-│   ├── learning/
-│   └── reporting/
-├── runtime/
-│   ├── execution/
-│   ├── scheduler/
-│   ├── workers/
-│   ├── sandbox/
-│   ├── resources/
-│   ├── checkpoint/
-│   └── distributed/
-├── domains/
-│   └── industrial/
+├── core/ingot_core/
+├── data/ingot_data/
+├── compute/ingot_compute/
+├── knowledge/ingot_knowledge/
+├── intelligence/ingot_intelligence/
+├── discovery/ingot_discovery/
+├── scientist/ingot_scientist/
+├── runtime/ingot_runtime/
+├── domains/industrial/ingot_industrial/
 ├── integrations/
-│   ├── files/
-│   ├── databases/
-│   ├── tdengine/
-│   ├── instruments/
-│   ├── lims/
-│   └── eln/
 ├── infrastructure/
-│   ├── persistence/
-│   ├── storage/
-│   ├── security/
-│   └── observability/
-├── website/             # Project website and documentation build
-├── apps/
-│   ├── web/
-│   ├── api/
-│   ├── web/
-│   └── api/
 ├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── contract/
-│   ├── scientific/
-│   └── e2e/
 ├── benchmarks/
-│   ├── datasets/
-│   ├── baselines/
-│   ├── evaluations/
-│   └── replay/
-├── examples/
-│   └── industrial/
-├── deploy/
-│   ├── docker/
-│   └── kubernetes/
+├── examples/industrial/
+├── deploy/website/
 ├── docs/
-│   ├── architecture/
-│   ├── science/
-│   ├── guides/
-│   └── adr/
 ├── scripts/
-
-├── .github/
+├── website/
+├── pyproject.toml
 ├── README.md
-├── README.zh-CN.md
+├── README.en.md
 ├── ARCHITECTURE.md
-├── ARCHITECTURE.md
+├── ARCHITECTURE.en.md
 └── AGENTS.md
 ```
 
-Subdirectories are a capability map; create them only with actual implementation. Module READMEs primarily define boundaries; implementation status is established by code and tests.
+Root scientific subsystems use distinct Python packages. Organize modules by actual responsibility and introduce subpackages only when justified by scale. Applications use independent layers; the public website is separate from the workbench. Tests, benchmarks, examples and deployment are separate. Directories containing only boundary documentation do not imply implemented capabilities. Do not create empty capability directories.
 
 ## Logical dependencies
 

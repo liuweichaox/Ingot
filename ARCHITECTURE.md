@@ -1,6 +1,6 @@
 # Ingot 架构设计
 
-[English](ARCHITECTURE.md)
+[English](ARCHITECTURE.en.md)
 
 状态：八大核心子系统已有初始实现，工业合成实验闭环已实现；完整阶段验收和真实工业验证仍待完成。下文描述目标架构。八大核心子系统直接位于仓库根目录。
 
@@ -31,142 +31,57 @@
 | `docs` | 维护双语设计、决策与实施状态。 |
 | `scripts` | 可重复的开发操作。 |
 
-## 目标目录
+## 仓库目录
 
 ```text
 Ingot/
+├── .github/workflows/
+├── apps/
+│   ├── api/
+│   │   ├── routers/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   └── main.py
+│   └── web/
+│       └── src/
+│           ├── app/
+│           ├── components/
+│           ├── features/
+│           ├── services/
+│           ├── styles/
+│           ├── types/
+│           └── main.tsx
 ├── assets/
 │   ├── branding/
 │   └── diagrams/
-├── core/
-│   ├── contracts/
-│   ├── interfaces/
-│   ├── registry/
-│   ├── plugins/
-│   └── events/
-├── data/
-│   ├── ingestion/
-│   ├── datasets/
-│   ├── metadata/
-│   ├── quality/
-│   ├── preprocessing/
-│   ├── lineage/
-│   └── versioning/
-├── compute/
-│   ├── mathematics/
-│   ├── statistics/
-│   ├── machine_learning/
-│   ├── deep_learning/
-│   ├── reinforcement_learning/
-│   ├── scientific_ml/
-│   ├── causal_inference/
-│   ├── symbolic_regression/
-│   ├── simulation/
-│   ├── optimization/
-│   ├── active_learning/
-│   ├── signal_processing/
-│   ├── uncertainty/
-│   ├── explainability/
-│   └── automl/
-├── knowledge/
-│   ├── literature/
-│   ├── retrieval/
-│   ├── graph/
-│   ├── ontology/
-│   ├── mechanisms/
-│   ├── evidence/
-│   └── review/
-├── intelligence/
-│   ├── models/
-│   ├── agents/
-│   ├── reasoning/
-│   ├── planning/
-│   ├── search/
-│   ├── tools/
-│   ├── memory/
-│   └── multi_agent/
-├── discovery/
-│   ├── exploration/
-│   ├── pattern/
-│   ├── anomaly/
-│   ├── hypothesis/
-│   ├── causality/
-│   ├── mechanism/
-│   ├── falsification/
-│   ├── validation/
-│   ├── experiment_design/
-│   └── solutions/
-├── scientist/
-│   ├── research/
-│   ├── problem/
-│   ├── strategy/
-│   ├── planning/
-│   ├── orchestration/
-│   ├── investigation/
-│   ├── decision/
-│   ├── feedback/
-│   ├── learning/
-│   └── reporting/
-├── runtime/
-│   ├── execution/
-│   ├── scheduler/
-│   ├── workers/
-│   ├── sandbox/
-│   ├── resources/
-│   ├── checkpoint/
-│   └── distributed/
-├── domains/
-│   └── industrial/
+├── core/ingot_core/
+├── data/ingot_data/
+├── compute/ingot_compute/
+├── knowledge/ingot_knowledge/
+├── intelligence/ingot_intelligence/
+├── discovery/ingot_discovery/
+├── scientist/ingot_scientist/
+├── runtime/ingot_runtime/
+├── domains/industrial/ingot_industrial/
 ├── integrations/
-│   ├── files/
-│   ├── databases/
-│   ├── tdengine/
-│   ├── instruments/
-│   ├── lims/
-│   └── eln/
 ├── infrastructure/
-│   ├── persistence/
-│   ├── storage/
-│   ├── security/
-│   └── observability/
-├── website/             # Project website and documentation build
-├── apps/
-│   ├── web/
-│   ├── api/
-│   ├── web/
-│   └── api/
 ├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── contract/
-│   ├── scientific/
-│   └── e2e/
 ├── benchmarks/
-│   ├── datasets/
-│   ├── baselines/
-│   ├── evaluations/
-│   └── replay/
-├── examples/
-│   └── industrial/
-├── deploy/
-│   ├── docker/
-│   └── kubernetes/
+├── examples/industrial/
+├── deploy/website/
 ├── docs/
-│   ├── architecture/
-│   ├── science/
-│   ├── guides/
-│   └── adr/
 ├── scripts/
-
-├── .github/
+├── website/
+├── pyproject.toml
 ├── README.md
-├── README.zh-CN.md
+├── README.en.md
 ├── ARCHITECTURE.md
-├── ARCHITECTURE.md
+├── ARCHITECTURE.en.md
 └── AGENTS.md
 ```
 
-子目录为能力地图；仅在有实际实现时创建。模块 README 主要说明边界；实际实现以源码和测试为准。
+根级科研子系统使用独立命名的 Python 包；包内按实际职责组织模块，规模需要时再建立子包。应用采用独立分层，官网与工作台分离。测试、基准评估、示例和部署分别管理。仅含边界说明的目录不代表已实现能力。不创建空能力目录。
 
 ## 逻辑依赖
 
