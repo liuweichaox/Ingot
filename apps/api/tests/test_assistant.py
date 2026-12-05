@@ -1,6 +1,3 @@
-import pytest
-from apps.api.repositories.storage import Store
-from apps.api import state as api_main
 from fastapi.testclient import TestClient
 from apps.api.main import app
 
@@ -56,3 +53,45 @@ def test_approved_assistant_execution(monkeypatch):
     record_id=jobs[0]["result"]["execution_record_id"]
     assert client.post(url+"/execute").status_code==202
     assert client.get(base+"/research-jobs").json()[0]["result"]["execution_record_id"]==record_id
+
+
+def test_model_settings_and_explicit_probe(monkeypatch):
+    from apps.api.services import assistant
+    from ingot_intelligence import ReplayModel
+
+    client = TestClient(app)
+    for name in assistant.MODEL_SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    missing = client.get("/api/settings").json()
+    assert missing["status"] == "missing" and not any(missing["fields"].values())
+    assert client.post("/api/settings/model/test").status_code == 409
+
+    monkeypatch.setenv("INGOT_MODEL_NAME", "fixture")
+    monkeypatch.setenv("INGOT_MODEL_API_KEY", "secret-fixture")
+    monkeypatch.setenv("INGOT_MODEL_ENDPOINT", "http://example.invalid/private-endpoint")
+    invalid = client.get("/api/settings")
+    assert invalid.json()["status"] == "invalid"
+    assert "secret-fixture" not in invalid.text and "private-endpoint" not in invalid.text
+    assert client.post("/api/settings/model/test").status_code == 409
+
+    calls = []
+    class ProbeModel(ReplayModel):
+        def propose(self, request):
+            calls.append(request)
+            return super().propose(request)
+
+    monkeypatch.setenv("INGOT_MODEL_ENDPOINT", "https://example.invalid/private-endpoint")
+    monkeypatch.setattr(assistant, "model", lambda: ProbeModel(
+        '{"action":"stop","features":[],"rationale":"Synthetic test"}'
+    ))
+    assert client.get("/api/settings").json()["status"] == "configured"
+    assert calls == []
+    probe = client.post("/api/settings/model/test")
+    assert probe.json() == {"status": "reachable"}
+    assert len(calls) == 1 and calls[0].context == {}
+    assert calls[0].features == ("test_feature",)
+
+    monkeypatch.setattr(assistant, "model", lambda: ReplayModel("malformed response"))
+    failure = client.post("/api/settings/model/test")
+    assert failure.status_code == 502
+    assert "malformed response" not in failure.text

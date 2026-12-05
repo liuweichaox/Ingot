@@ -75,6 +75,7 @@ class TableSnapshot:
     ids: tuple[str, ...]
     rows: tuple[tuple[float | None, ...], ...]
     issues: tuple[Issue, ...]
+    identifiers: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
     @property
     def snapshot_id(self):
@@ -89,13 +90,16 @@ class TableSnapshot:
         return result
 
 def load_table(path: Path, schema: Schema) -> TableSnapshot:
-    raw = path.read_bytes()
+    return parse_table(path.read_bytes(), schema)
+
+def parse_table(raw: bytes, schema: Schema, *, identifier_columns: tuple[str, ...] = ()) -> TableSnapshot:
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"),newline=""),strict=True)
     header = next(reader,None)
     required = [schema.observation_id,*[v.name for v in schema.variables]]
     if not header or len(set(header)) != len(header) or any(not n.strip() for n in header) or not set(required).issubset(header):
         raise ValueError("CSV header does not satisfy schema")
     indices = [header.index(n) for n in required]
+    identifiers = {name: (header.index(name), []) for name in identifier_columns if name in header}
     ids, rows, issues, seen = [], [], [], set()
     for record,row in enumerate(reader,1):
         if len(row) != len(header):
@@ -105,6 +109,8 @@ def load_table(path: Path, schema: Schema) -> TableSnapshot:
             raise ValueError(f"Missing or duplicate observation ID in record {record}")
         seen.add(obs)
         ids.append(obs)
+        for index, values in identifiers.values():
+            values.append(row[index].strip())
         values = []
         for v,i in zip(schema.variables,indices[1:]):
             raw_value = row[i].strip()
@@ -126,4 +132,5 @@ def load_table(path: Path, schema: Schema) -> TableSnapshot:
                 value = None
             values.append(value)
         rows.append(tuple(values))
-    return TableSnapshot(DatasetRef(sha256(raw).hexdigest()),schema,tuple(ids),tuple(rows),tuple(issues))
+    return TableSnapshot(DatasetRef(sha256(raw).hexdigest()),schema,tuple(ids),tuple(rows),tuple(issues),
+                         tuple((name, tuple(values)) for name, (_, values) in identifiers.items()))

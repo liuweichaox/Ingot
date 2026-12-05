@@ -7,6 +7,8 @@ from ingot_core import DatasetRef
 
 from .dataset import IndustrialDataset
 
+PARTITION_COLUMNS = ("batch_id", "sample_id")
+
 
 @dataclass(frozen=True, slots=True)
 class BatchSplit:
@@ -24,11 +26,17 @@ def validate_split(dataset: IndustrialDataset, split: BatchSplit) -> None:
             or len(train) != len(split.train_ids) or len(test) != len(split.test_ids)
             or train | test != {r.experiment_id for r in dataset.records}):
         raise ValueError("Invalid partition membership")
-    for field in ("batch_id", "sample_id"):
+    for field in PARTITION_COLUMNS:
         left = {getattr(r, field) for r in dataset.records if r.experiment_id in train}
         right = {getattr(r, field) for r in dataset.records if r.experiment_id in test}
-        if left & right:
-            raise ValueError(f"Partition leakage: {field}")
+        validate_identifier_partition(field, left, right)
+
+
+def validate_identifier_partition(field: str, left: set[str], right: set[str]) -> None:
+    if not left or not right or "" in left or "" in right:
+        raise ValueError(f"Missing partition identifiers: {field}")
+    if left & right:
+        raise ValueError(f"Partition leakage: {field}")
 
 
 def split_batches(

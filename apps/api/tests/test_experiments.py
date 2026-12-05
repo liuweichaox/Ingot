@@ -55,6 +55,36 @@ def test_experiment_workflow():
     assert client.get(base+"/datasets/"+new_id).json()["row_count"] == 6
     assert client.get(base+"/datasets/"+dataset["id"]).json()["row_count"] == 2
     assert client.post(url+"/training-snapshot").json()["id"] == record["id"]
+    verify_url = base + "/reports/" + record["id"] + "/verify"
+    verified = client.get(verify_url)
+    assert verified.status_code == 200, verified.text
+    assert verified.json()["replay_verified"] is True
+    for field, value in (
+        ("added_observations", 1),
+        ("feedback_id", "missing"),
+        ("training_dataset_id", dataset["id"]),
+    ):
+        altered = {**record, "report": {**record["report"], field: value}}
+        altered["sha256"] = api_main.store.digest(altered)
+        with api_main.store.connection() as db:
+            db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(altered), record["id"]))
+        assert client.get(verify_url).status_code == 409
+        assert client.post(url+"/training-snapshot").status_code == 409
+    derived = client.get(base+"/datasets/"+new_id).json()
+    substitute = client.post(base+"/datasets", json={
+        **derived, "csv_text": derived["csv_text"].replace("a,0,0", "a,0,1"),
+    })
+    assert substitute.status_code == 201, substitute.text
+    substitute_id = substitute.json()["id"]
+    assert substitute_id != new_id
+    altered = {**record, "dataset_ids": [dataset["id"], substitute_id],
+               "report": {**record["report"], "training_dataset_id": substitute_id}}
+    altered["sha256"] = api_main.store.digest(altered)
+    with api_main.store.connection() as db:
+        db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(altered), record["id"]))
+    assert client.get(verify_url).status_code == 409
+    with api_main.store.connection() as db:
+        db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(record), record["id"]))
     with api_main.store.connection() as db:
         db.execute("UPDATE datasets SET body=? WHERE project_id=? AND id=?",
                    ("{", key, new_id))

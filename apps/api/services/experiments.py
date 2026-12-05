@@ -2,7 +2,7 @@
 from typing import Literal
 from pydantic import BaseModel, Field, FiniteFloat
 from ingot_compute.design import design, CAPABILITY
-from ingot_data.table import Schema, Variable
+from apps.api.services.tables import read_table, schema_for
 from ingot_scientist.experiments import propose_design
 from ingot_scientist.feedback import review, collect
 
@@ -36,9 +36,6 @@ class FeedbackRequest(BaseModel):
     source_kind: Literal["synthetic", "measured_attestation"]
     measurements: list[Measurement] = Field(min_length=1, max_length=5120)
 
-def schema_for(dataset):
-    return Schema(dataset["observation_id"], tuple(Variable(**v) for v in dataset["variables"]))
-
 def design_artifact(dataset, request):
     schema = schema_for(dataset)
     factors = [v.name for v in schema.variables if v.role == "feature"]
@@ -70,19 +67,12 @@ class ActiveRequest(BaseModel):
 
 def active_artifact(dataset, request):
     import numpy as np
-    from pathlib import Path
-    from tempfile import TemporaryDirectory
-    from ingot_data.table import load_table
     from ingot_compute.active import select, CAPABILITY as ACTIVE
     from ingot_scientist.active import propose
-    schema = schema_for(dataset)
+    table = read_table(dataset)
     spec = request.model_dump(exclude={"dataset_id"})
-    spec["features"] = [v.name for v in schema.variables if v.role == "feature"]
-    with TemporaryDirectory() as folder:
-        path = Path(folder) / "input.csv"
-        path.write_bytes(dataset["csv_text"].encode("utf-8"))
-        table = load_table(path, schema)
-        return propose(table, spec, select, ACTIVE, {"numpy": np.__version__})
+    spec["features"] = [v.name for v in table.schema.variables if v.role == "feature"]
+    return propose(table, spec, select, ACTIVE, {"numpy": np.__version__})
 
 
 class BayesianRequest(BaseModel):
@@ -100,15 +90,9 @@ class BayesianRequest(BaseModel):
 
 def bayesian_artifact(dataset,request):
     import numpy as np
-    from pathlib import Path
-    from tempfile import TemporaryDirectory
-    from ingot_data.table import load_table
     from ingot_compute.bayesian import recommend,CAPABILITY
     from ingot_scientist.bayesian import propose
-    schema=schema_for(dataset)
-    spec=request.model_dump(exclude={"dataset_id"})
-    spec["features"]=[v.name for v in schema.variables if v.role=="feature"]
-    with TemporaryDirectory() as folder:
-        path=Path(folder)/"input.csv"
-        path.write_bytes(dataset["csv_text"].encode("utf-8"))
-        return propose(load_table(path,schema),spec,recommend,CAPABILITY,{"numpy":np.__version__})
+    table = read_table(dataset)
+    spec = request.model_dump(exclude={"dataset_id"})
+    spec["features"] = [v.name for v in table.schema.variables if v.role == "feature"]
+    return propose(table, spec, recommend, CAPABILITY, {"numpy": np.__version__})

@@ -25,12 +25,14 @@ Use left navigation, a central research workspace, an optional right-side AI res
 
 ## Architecture
 
-- `apps/web/`: React, TypeScript and ECharts.
+- `apps/web/`: React, TypeScript, shadcn/ui (Base UI) and ECharts.
 - `apps/api/`: FastAPI, REST API and SSE for task progress when needed.
 - The eight core subsystems provide scientific capabilities; domain extensions provide industrial semantics and constraints; infrastructure provides storage and authorization.
 - `website/`: public website and documentation.
 
 Web services use scientific contracts and actual engine implementations. The API composes capabilities, validates inputs and invokes tasks without duplicating scientific rules. Introduce dependencies as needed.
+
+The workbench coordinates the current project and evidence reports. The URL determines the active page. Each workflow owns its form state for project creation, CSV import or analysis parameters.
 
 ## Development sequence and acceptance
 
@@ -42,5 +44,6 @@ Web services use scientific contracts and actual engine implementations. The API
 
 The first usable release must complete an end-to-end workflow from data to evidence report using the actual engine. Charts must use computed results and disclose sources, methods, limitations and failures. Label synthetic data. Do not present simulated functionality as implemented. Proposals do not authorize equipment execution; model output is not scientific evidence. Implement identity, authorization and data isolation before multi-user deployment.
 
-This document specifies the target product and development plan; implementation status is determined by code and tests. Follow the [roadmap](roadmap.en.md) for scientific acceptance and [architecture](../ARCHITECTURE.en.md) for module boundaries.
+Training and validation CSVs can carry `batch_id` and `sample_id` columns. Any identifier column supplied on either side must be present on both sides, contain no blanks and have disjoint values across partitions. New analysis reports record the checked columns, and verification repeats the checks against the original CSVs. Without those columns, the workbench checks only observation IDs and file digests. Disjoint identifiers alone do not establish statistical independence. Analysis inputs, the report and project status are published in a single SQLite transaction.
 
+This document specifies the target product and development plan; implementation status is determined by code and tests. Follow the [roadmap](roadmap.en.md) for scientific acceptance and [architecture](../ARCHITECTURE.en.md) for module boundaries.

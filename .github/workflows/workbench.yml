@@ -17,7 +17,7 @@ jobs:
         with:
           node-version-file: apps/web/.nvmrc
       - run: node --version && npm --version
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
         working-directory: apps/web
       - run: npm run build
         working-directory: apps/web

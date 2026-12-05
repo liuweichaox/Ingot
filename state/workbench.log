@@ -1,0 +1,7 @@
+INFO:     Started server process [25249]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50198 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50199 - "GET /assets/index-YD18RefZ.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50200 - "GET /api/settings HTTP/1.1" 200 OK

@@ -19,10 +19,17 @@ def summarize(values):
         raise ValueError("Finite values required")
     if not vals:
         return Summary(0,None,None,None,None,None)
+    median = statistics.median(vals)
+    if not math.isfinite(median):
+        # For an overflowing middle-pair sum, halve both values before adding.
+        # Keep the standard result whenever it is finite for report replay.
+        ordered = sorted(vals)
+        middle = len(ordered) // 2
+        median = ordered[middle - 1] / 2 + ordered[middle] / 2
     sd = statistics.stdev(vals) if len(vals)>1 else None
     if sd is not None and not math.isfinite(sd):
         sd = None
-    return Summary(len(vals),min(vals),max(vals),statistics.mean(vals),statistics.median(vals),sd)
+    return Summary(len(vals),min(vals),max(vals),statistics.mean(vals),median,sd)
 
 def associations(rows, names):
     """Pairwise complete observations; report each denominator."""

@@ -19,5 +19,7 @@ Record actual tests, scientific validation, limitations and failed gates for eac
 
 - Independent prospective batch validation, authenticated measurement provenance and human approvals, and calibrated uncertainty.
 - Evidence checks must cover content digests, protocol consistency, batch isolation, budgets, state continuity and raw CSV reconstruction. Digests do not establish authenticity; disjoint identifiers do not establish statistical independence.
+- Baseline statistics must cover finite readings near the floating-point limit. Synthetic CSV regression tests check the median for even sample sizes, report persistence and replay from the source data.
+- Post-experiment training snapshots are reconstructed from the parent CSV and reviewed experiment feedback. Verification compares the full CSV, dataset references and appended observation count. Regression tests cover altered metadata and substitution of an intact dataset with different lineage.
 - Replay requires a compatible numerical environment. Fingerprints are not complete dependency locks or hardware attestations. Exclusive publication does not guarantee multi-file transactions, power-loss durability or rollback protection. Raw data requires access and retention controls.
 - Tests cover single- and multivariate research, evidence integrity, raw sources, concurrent publication and static dependency boundaries. Static checks do not prove all runtime boundaries. Use CI results for the exact revision.

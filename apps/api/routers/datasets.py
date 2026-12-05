@@ -1,10 +1,8 @@
 """datasets resource routes."""
 import csv
 from hashlib import sha256
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from apps.api.schemas.research import DatasetRequest
-from ingot_data.table import Schema, Variable, load_table
+from apps.api.services.tables import read_table
 from .projects import get_project
 from fastapi import APIRouter, HTTPException
 from apps.api import state
@@ -29,14 +27,7 @@ def save_checked_dataset(key, body):
 def create_dataset(key: str, request: DatasetRequest):
     get_project(key)
     try:
-        schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "input.csv"
-            path.write_bytes(request.csv_text.encode("utf-8"))
-            table = load_table(path, schema)
-            if not 1 <= len(table.rows) <= 10000:
-                raise ValueError("Expected 1 to 10000 observations")
-            body = dataset_body(request, table)
+        body = dataset_body(request, read_table(request.model_dump()))
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
     return {k:v for k,v in save_checked_dataset(key, body).items() if k != "csv_text"}
@@ -65,13 +56,9 @@ def get_dataset(key: str, dataset_id: str):
 def checked_dataset(dataset_id, body):
     try:
         request = DatasetRequest(**body)
-        schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "input.csv"
-            path.write_bytes(request.csv_text.encode("utf-8"))
-            table = load_table(path, schema)
+        table = read_table(request.model_dump())
         expected = dataset_body(request, table)
-        if not 1 <= len(table.rows) <= 10000 or type(body["row_count"]) is not int:
+        if type(body["row_count"]) is not int:
             raise ValueError("Invalid stored observation count")
         if expected["id"] != dataset_id or any(body[k] != expected[k] for k in
                 ("id", "snapshot_id", "raw_sha256", "schema_sha256", "row_count")):

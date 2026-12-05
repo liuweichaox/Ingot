@@ -1,6 +1,6 @@
 """reports resource routes."""
 import csv
-from apps.api.services.evidence import replay_baseline, replay_experiment
+from apps.api.services.evidence import replay_baseline, replay_experiment, replay_training_update
 from .projects import get_report
 from .datasets import get_dataset
 from fastapi import APIRouter, HTTPException
@@ -66,6 +66,9 @@ def verify_report(key: str, report_id: str):
         replay_verified = replay_baseline(record, datasets)
         if method in ("experiment_design", "experiment_review", "experiment_feedback"):
             replay_verified = replay_experiment(key, record, datasets, get_report=get_report,
+                verify_report=verify_report, list_reports=state.store.reports)
+        elif method == "training_update":
+            replay_verified = replay_training_update(key, record, datasets,
                 verify_report=verify_report, list_reports=state.store.reports)
     except (ValueError, KeyError, TypeError, AttributeError, ArithmeticError, csv.Error) as error:
         raise HTTPException(409, "Report integrity check failed") from error

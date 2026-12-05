@@ -1,5 +1,4 @@
 import pytest
-from apps.api.repositories.storage import Store
 from apps.api import state as api_main
 from fastapi.testclient import TestClient
 from apps.api.main import app
@@ -21,6 +20,15 @@ def test_analysis_validation():
     verified = client.get(f"/api/projects/{key}/reports/{record['id']}/verify").json()
     assert verified["report_integrity"] and verified["dataset_integrity"]
     assert not verified["scientific_validity_verified"]
+    # Reports recorded before partition metadata was introduced still replay.
+    import json
+    del record["partition_columns_checked"]
+    record["sha256"] = api_main.store.digest(record)
+    with api_main.store.connection() as db:
+        db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(record), record["id"]))
+    legacy = client.get(f"/api/projects/{key}/reports/{record['id']}/verify")
+    assert legacy.status_code == 200, legacy.text
+    assert legacy.json()["replay_verified"] is True
     original = payload["validation_csv"]
     payload["validation_csv"] = original.replace("e,5,10", "a,5,10")
     assert client.post(f"/api/projects/{key}/analysis", json=payload).status_code == 422
@@ -127,3 +135,73 @@ def test_baseline_report_lineage(method, damage):
         assert checked.json()["replay_verified"] is None
     else:
         assert checked.status_code == 409
+
+
+def partition_payload(batch="held-out", sample_prefix="validation", include_batch=True):
+    def rows(prefix, batch_id, start, sample):
+        header = "id,batch_id,sample_id,x,y\n" if batch_id is not None else "id,sample_id,x,y\n"
+        return header + "".join(
+            f"{prefix}{i}," + (f"{batch_id}," if batch_id is not None else "") + f"{sample}{i-start},{i},{2*i}\n"
+            for i in range(start, start + 4)
+        )
+    return {
+        "csv_text": rows("a", "train", 1, "sample"),
+        "validation_csv": rows("b", batch if include_batch else None, 5, sample_prefix),
+        "observation_id": "id",
+        "source_kind": "synthetic",
+        "variables": [{"name": "x", "unit": "1"}, {"name": "y", "unit": "1", "role": "response"}],
+        "method": "regression",
+        "features": ["x"],
+    }
+
+
+@pytest.mark.parametrize(("payload", "error"), [
+    (partition_payload(batch="train"), "batch_id"),
+    (partition_payload(sample_prefix="sample"), "sample_id"),
+    (partition_payload(batch=""), "Missing partition identifiers"),
+    (partition_payload(include_batch=False), "same partition identifier columns"),
+    (partition_payload(), None),
+])
+def test_workbench_partition_checks(payload, error):
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title": "Partition", "question": "Held-out batches"}).json()["id"]
+    base = f"/api/projects/{key}"
+    response = client.post(base + "/analysis", json=payload)
+    if error:
+        assert response.status_code == 422, response.text
+        assert error in response.json()["detail"]
+        assert client.get(base + "/datasets").json() == []
+    else:
+        assert response.status_code == 200, response.text
+        record = response.json()
+        assert record["partition_columns_checked"] == ["batch_id", "sample_id"]
+        assert record["independence_verified"] is False
+        verified = client.get(f"{base}/reports/{record['id']}/verify")
+        assert verified.status_code == 200, verified.text
+        assert verified.json()["replay_verified"] is True
+
+    train = client.post(base + "/datasets", json={**payload, "name": "Training"}).json()
+    validation = client.post(base + "/datasets", json={
+        **payload, "name": "Validation", "csv_text": payload["validation_csv"],
+    }).json()
+    task = client.post(base + "/research-tasks", json={
+        "training_id": train["id"], "validation_id": validation["id"], "features": ["x"],
+    })
+    assert task.status_code == (422 if error else 200), task.text
+
+
+def test_analysis_rolls_back_when_second_dataset_is_corrupt():
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title": "Atomic input", "question": "Retry"}).json()["id"]
+    base = f"/api/projects/{key}"
+    payload = partition_payload()
+    validation = client.post(base + "/datasets", json={
+        **payload, "name": "Validation", "csv_text": payload["validation_csv"],
+    }).json()
+    with api_main.store.connection() as db:
+        db.execute("UPDATE datasets SET body='{}' WHERE id=?", (validation["id"],))
+
+    assert client.post(base + "/analysis", json=payload).status_code == 409
+    assert [item[0] for item in api_main.store.dataset_records(key)] == [validation["id"]]
+    assert client.get(base + "/reports").json() == []
+    assert client.get(base).json()["status"] == "created"

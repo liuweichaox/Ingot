@@ -1,9 +1,8 @@
 """Replay stored scientific evidence using explicit report access callbacks."""
-from pathlib import Path
-from tempfile import TemporaryDirectory
-from ingot_data.table import Schema, Variable, load_table
+from apps.api.services.tables import check_partitions, read_table, schema_for
 from apps.api.services.experiments import (DesignRequest, ActiveRequest, BayesianRequest,
     design_artifact, active_artifact, bayesian_artifact)
+from apps.api.services.training import augmented_csv
 
 def replay_baseline(record, datasets):
     from apps.api.services import computation as services
@@ -11,13 +10,10 @@ def replay_baseline(record, datasets):
     method = record["method"]
     if method not in ("profile", "regression", "multivariate", "hypotheses"):
         return None
-    tables = []
-    with TemporaryDirectory() as folder:
-        for index, dataset in enumerate(datasets):
-            schema = Schema(dataset["observation_id"], tuple(Variable(**v) for v in dataset["variables"]))
-            path = Path(folder) / f"{index}.csv"
-            path.write_bytes(dataset["csv_text"].encode("utf-8"))
-            tables.append(load_table(path, schema))
+    tables = [read_table(dataset) for dataset in datasets]
+    if "partition_columns_checked" in record:
+        if record["partition_columns_checked"] != check_partitions(*tables):
+            raise ValueError("Partition evidence mismatch")
     if method == "profile":
         actual = services.profile(tables[0])
         saved = record["report"]
@@ -42,7 +38,6 @@ def replay_baseline(record, datasets):
 
 def replay_experiment(key, record, datasets, *, get_report, verify_report, list_reports):
     from ingot_core.artifacts import canonical_json, verify
-    from apps.api.services.experiments import schema_for
     from ingot_scientist.feedback import review, collect
     method = record["method"]
     if method not in ("experiment_design", "experiment_review", "experiment_feedback"):
@@ -52,6 +47,7 @@ def replay_experiment(key, record, datasets, *, get_report, verify_report, list_
     dataset = datasets[0]
     artifact = record["report"]
     body = artifact["body"]
+    upstream_replayed = True
     if method == "experiment_design":
         inputs = body["inputs"]
         if (inputs["schema_sha256"] != dataset["schema_sha256"]
@@ -73,7 +69,7 @@ def replay_experiment(key, record, datasets, *, get_report, verify_report, list_
                 or proposal["dataset_ids"] != record["dataset_ids"]
                 or proposal["id"] != record["proposal_id"]):
             raise ValueError("Experiment proposal mismatch")
-        verify_report(key, proposal["id"])
+        upstream_replayed = verify_report(key, proposal["id"])["replay_verified"] is True
         result = body["result"]
         if method == "experiment_review":
             if record["source_kind"] != proposal["source_kind"]:
@@ -85,7 +81,8 @@ def replay_experiment(key, record, datasets, *, get_report, verify_report, list_
             if len(approvals) != 1:
                 raise ValueError("Unique experiment review required")
             approval = approvals[0]
-            verify_report(key, approval["id"])
+            approval_replayed = verify_report(key, approval["id"])["replay_verified"] is True
+            upstream_replayed = upstream_replayed and approval_replayed
             if (not verify(approval["report"]) or record["source_kind"] != result["source_kind"]
                     or (dataset["source_kind"] == "synthetic" and result["source_kind"] != "synthetic")):
                 raise ValueError("Feedback source mismatch")
@@ -96,4 +93,38 @@ def replay_experiment(key, record, datasets, *, get_report, verify_report, list_
         return None
     if canonical_json(actual) != canonical_json(artifact):
         raise ValueError("Experiment evidence does not reproduce")
-    return True
+    return True if upstream_replayed else None
+
+
+def replay_training_update(key, record, datasets, *, verify_report, list_reports):
+    if len(datasets) != 2:
+        raise ValueError("Training update requires parent and derived datasets")
+    parent, derived = datasets
+    update = record["report"]
+    if (record["source_kind"] != parent["source_kind"]
+            or derived["source_kind"] != parent["source_kind"]
+            or derived["schema_sha256"] != parent["schema_sha256"]
+            or update["parent_dataset_id"] != parent["id"]
+            or update["training_dataset_id"] != derived["id"]):
+        raise ValueError("Training dataset lineage mismatch")
+
+    feedback_records = [
+        report for report in list_reports(key)
+        if report["method"] == "experiment_feedback" and report.get("proposal_id") == record["proposal_id"]
+    ]
+    if len(feedback_records) != 1:
+        raise ValueError("Unique experiment feedback required")
+    feedback = feedback_records[0]
+    if feedback["id"] != update["feedback_id"] or feedback["dataset_ids"] != [parent["id"]]:
+        raise ValueError("Training feedback lineage mismatch")
+    verification = verify_report(key, feedback["id"])
+    result = feedback["report"]["body"]["result"]
+    if (result["budget_exceeded"]
+            or (result["source_kind"] == "synthetic") != (parent["source_kind"] == "synthetic")):
+        raise ValueError("Feedback is ineligible for training")
+    csv_text, added = augmented_csv(parent, result["records"])
+    if (csv_text != derived["csv_text"]
+            or type(update["added_observations"]) is not int
+            or update["added_observations"] != added):
+        raise ValueError("Training snapshot does not reproduce")
+    return verification["replay_verified"]

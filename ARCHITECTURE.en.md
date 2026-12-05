@@ -2,7 +2,7 @@
 
 [简体中文](ARCHITECTURE.md)
 
-Status: the first local research vertical slice is implemented and has passed CI. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root.
+Status: initial implementations exist for all eight core subsystems, and the synthetic industrial experiment loop is implemented. Full stage acceptance and validation with real industrial data remain pending. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root.
 
 ## Mission
 

@@ -1,33 +1,35 @@
 """analysis resource routes."""
 import csv
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from apps.api.schemas.research import ProfileRequest, AnalysisRequest, DatasetRequest, StoredAnalysis
-from ingot_data.table import Schema, Variable, load_table
+from apps.api.services.tables import check_partitions, read_table
 from apps.api.services.computation import profile as profile_service
-from .datasets import get_dataset, save_checked_dataset, dataset_body
+from .datasets import get_dataset, checked_dataset, dataset_body
 from fastapi import APIRouter, HTTPException
 from apps.api import state
 
 router = APIRouter()
+
+def publish(key, status, report, datasets):
+    try:
+        return state.store.record(
+            key, status, {**report, "dataset_ids": [body["id"] for body in datasets]},
+            datasets=datasets, validate_dataset=checked_dataset,
+        )
+    except ValueError as error:
+        raise HTTPException(409, "Dataset integrity check failed") from error
+
 
 @router.post("/api/projects/{key}/profile")
 def profile(key: str, request: ProfileRequest):
     if state.store.project(key) is None:
         raise HTTPException(404, "Project not found")
     try:
-        schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "input.csv"
-            path.write_bytes(request.csv_text.encode("utf-8"))
-            table = load_table(path, schema)
-            if not table.rows or len(table.rows) > 10000:
-                raise ValueError("Expected 1 to 10000 observations")
-            report = profile_service(table)
-            dataset = save_checked_dataset(key, dataset_body(DatasetRequest(**request.model_dump(), name='Profile input'), table))
+        table = read_table(request.model_dump())
+        report = profile_service(table)
+        dataset = dataset_body(DatasetRequest(**request.model_dump(), name="Profile input"), table)
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
-    return state.store.record(key, "profiled", {"method": "profile", "source_kind": request.source_kind, "dataset_ids": [dataset["id"]], "report": report})
+    return publish(key, "profiled", {"method": "profile", "source_kind": request.source_kind, "report": report}, [dataset])
 
 
 
@@ -37,40 +39,32 @@ def analysis(key: str, request: AnalysisRequest):
     if state.store.project(key) is None:
         raise HTTPException(404, "Project not found")
     try:
-        schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
+        data = request.model_dump()
         allowed = {v.name for v in request.variables if v.role == "feature"}
         if len(set(request.features)) != len(request.features) or not set(request.features) <= allowed:
             raise ValueError("Select distinct schema features")
         if request.method == "regression" and len(request.features) != 1:
             raise ValueError("Regression requires one feature")
-        with TemporaryDirectory() as folder:
-            tables = []
-            for name, content in (("train", request.csv_text), ("validation", request.validation_csv)):
-                path = Path(folder) / (name + ".csv")
-                path.write_bytes(content.encode("utf-8"))
-                table = load_table(path, schema)
-                if not 1 <= len(table.rows) <= 10000:
-                    raise ValueError("Expected 1 to 10000 observations per dataset")
-                tables.append(table)
-            train, validate = tables
-            if train.ref.sha256 == validate.ref.sha256 or set(train.ids) & set(validate.ids):
-                raise ValueError('Training and validation observations must not overlap')
-            if request.method == "regression":
-                report = services.regress(train, validate, request.features[0])
-            elif request.method == "multivariate":
-                report = services.adjust(train, validate, tuple(request.features))
-            else:
-                report = services.hypotheses(train, validate, tuple(request.features), request.threshold)
+        train = read_table(data)
+        validate = read_table({**data, "csv_text": request.validation_csv})
+        partition_columns = check_partitions(train, validate)
+        if request.method == "regression":
+            report = services.regress(train, validate, request.features[0])
+        elif request.method == "multivariate":
+            report = services.adjust(train, validate, tuple(request.features))
+        else:
+            report = services.hypotheses(train, validate, tuple(request.features), request.threshold)
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
     inputs = []
     for label, content, table in (("Training", request.csv_text, train), ("Validation", request.validation_csv, validate)):
         data = DatasetRequest(name=label, csv_text=content, observation_id=request.observation_id,
                               variables=request.variables, source_kind=request.source_kind)
-        inputs.append(save_checked_dataset(key, dataset_body(data, table))["id"])
-    return state.store.record(key, "analyzed", {"method": request.method, "source_kind": request.source_kind,
+        inputs.append(dataset_body(data, table))
+    return publish(key, "analyzed", {"method": request.method, "source_kind": request.source_kind,
             "independence_verified": False, "observation_overlap_checked": True,
-            "dataset_ids": inputs, "parameters": {"features": request.features, "threshold": request.threshold}, "report": report})
+            "partition_columns_checked": partition_columns,
+            "parameters": {"features": request.features, "threshold": request.threshold}, "report": report}, inputs)
 
 @router.post("/api/projects/{key}/datasets/{dataset_id}/profile")
 def profile_dataset(key: str, dataset_id: str):

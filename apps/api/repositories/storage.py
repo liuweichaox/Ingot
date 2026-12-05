@@ -46,7 +46,7 @@ class Store:
         body = {k:v for k,v in record.items() if k != "sha256"}
         return sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
-    def record(self, key, status, result):
+    def record(self, key, status, result, *, datasets=(), validate_dataset=None):
         record = {**result, "id": uuid4().hex, "project_id": key,
                   "created_at": datetime.now(timezone.utc).isoformat()}
         record["sha256"] = self.digest(record)
@@ -56,6 +56,9 @@ class Store:
             if row is None:
                 raise KeyError(key)
             project = json.loads(row[0])
+            for dataset in datasets:
+                stored = self._save_dataset(db, key, dataset)
+                validate_dataset(dataset["id"], stored)
             project["status"] = status
             db.execute("INSERT INTO reports VALUES (?,?,?)", (record["id"], key, json.dumps(record, allow_nan=False)))
             db.execute("UPDATE projects SET body=? WHERE id=?", (json.dumps(project), key))
@@ -72,9 +75,13 @@ class Store:
 
     def save_dataset(self, key, body):
         with self.connection() as db:
-            db.execute("INSERT OR IGNORE INTO datasets VALUES (?,?,?)", (body["id"], key, json.dumps(body, allow_nan=False)))
-            row = db.execute("SELECT body FROM datasets WHERE project_id=? AND id=?", (key, body["id"])).fetchone()
-            return json.loads(row[0])
+            return self._save_dataset(db, key, body)
+
+    @staticmethod
+    def _save_dataset(db, key, body):
+        db.execute("INSERT OR IGNORE INTO datasets VALUES (?,?,?)", (body["id"], key, json.dumps(body, allow_nan=False)))
+        row = db.execute("SELECT body FROM datasets WHERE project_id=? AND id=?", (key, body["id"])).fetchone()
+        return json.loads(row[0])
 
     def dataset_records(self, key):
         with self.connection() as db:

@@ -21,6 +21,27 @@ def test_project_profile():
     assert client.post(f"/api/projects/{key}/profile",json=request).status_code == 422
 
 
+@pytest.mark.parametrize("sign", [1, -1])
+def test_profile_replays_with_large_finite_readings(sign):
+    client = TestClient(app)
+    project = client.post("/api/projects", json={"title": "Finite readings", "question": "Profile sensor data"})
+    base = f"/api/projects/{project.json()['id']}"
+    payload = {
+        "csv_text": f"id,x,y\na,1,{sign * 1.5e308}\nb,2,{sign * 1.7e308}\n",
+        "observation_id": "id",
+        "source_kind": "synthetic",
+        "variables": [{"name": "x", "unit": "1"}, {"name": "y", "unit": "Pa", "role": "response"}],
+    }
+
+    response = client.post(base + "/profile", json=payload)
+    assert response.status_code == 200, response.text
+    record = response.json()
+    assert record["report"]["summaries"]["y"]["median"] == sign * 1.6e308
+    verification = client.get(f"{base}/reports/{record['id']}/verify")
+    assert verification.status_code == 200, verification.text
+    assert verification.json()["replay_verified"] is True
+
+
 def test_persistent_project(tmp_path, monkeypatch):
     client = TestClient(app)
     key = client.post("/api/projects", json={"title":"Persistent","question":"Test"}).json()["id"]

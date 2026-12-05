@@ -13,6 +13,16 @@ router = APIRouter()
 def system_settings():
     return ai.settings()
 
+@router.post("/api/settings/model/test")
+def test_model_connection():
+    if not ai.settings()["configured"]:
+        raise HTTPException(409, "Model configuration is missing or invalid")
+    try:
+        return ai.test_connection()
+    except Exception as error:
+        raise HTTPException(502, "Model connection or response validation failed") from error
+
+
 @router.post("/api/projects/{key}/assistant/suggest")
 def assistant_suggest(key: str, request: ai.Suggestion):
     dataset=get_dataset(key,request.dataset_id)

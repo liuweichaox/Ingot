@@ -1,9 +1,7 @@
 """experiments resource routes."""
 import csv
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from apps.api.schemas.research import DatasetRequest
-from ingot_data.table import Schema, Variable, load_table
+from apps.api.services.tables import read_table
 from .datasets import get_dataset, dataset_body, checked_dataset
 from .projects import get_report
 from .reports import verify_report
@@ -85,18 +83,13 @@ def experiment_training_snapshot(key: str, proposal_id: str):
     try:
         content, added = augmented_csv(parent, result["records"])
         request = DatasetRequest(**{**parent, "csv_text": content, "name": ("Training update " + parent["name"])[:200]})
-        schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "training.csv"
-            path.write_bytes(content.encode("utf-8"))
-            table = load_table(path, schema)
-            if len(table.rows) > 10000:
-                raise ValueError("Training snapshot exceeds observation limit")
-            dataset = dataset_body(request, table)
-        return state.store.publish_training(key, proposal_id, dataset, parent["id"], feedback["id"], added,
-                                      checked_dataset)
+        dataset = dataset_body(request, read_table(request.model_dump()))
+        update = state.store.publish_training(key, proposal_id, dataset, parent["id"], feedback["id"], added,
+                                              checked_dataset)
     except (ValueError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
+    verify_report(key, update["id"])
+    return update
 
 
 @router.post("/api/projects/{key}/experiments/active", status_code=201)

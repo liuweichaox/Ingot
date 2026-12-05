@@ -1,17 +1,20 @@
 """Render every generated page at desktop and mobile sizes; collect visual QA artifacts."""
 from pathlib import Path
 import json
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 import sys
 root = Path(sys.argv[1]).resolve()
 out = Path("visual-audit")
 out.mkdir(exist_ok=True)
 issues = []
-pages = sorted(root.rglob("*.html"))
+pages = sorted(file for file in root.rglob("*.html")
+               if 'http-equiv="refresh"' not in file.read_text(encoding="utf-8"))
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for width,height in [(1440,900),(1024,768),(390,844),(320,568),(844,390)]:
-        ctx = browser.new_context(viewport={"width":width,"height":height}, reduced_motion="reduce", device_scale_factor=1)
+        touch = width <= 480
+        ctx = browser.new_context(viewport={"width":width,"height":height}, reduced_motion="reduce",
+                                  device_scale_factor=1, has_touch=touch)
         reference = None
         for file in pages:
             name = file.relative_to(root).as_posix()
@@ -22,14 +25,28 @@ with sync_playwright() as p:
             details = page.evaluate("""() => ({overflow:document.documentElement.scrollWidth>innerWidth+2,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})""")
             if details["overflow"] or details["broken"]:
                 issues.append({"page":name,"width":width,**details})
-            chapter_issues = page.evaluate("""() => [...document.querySelectorAll('.site-home main > section')].flatMap(s => {
-                const c=s.querySelector('.chapter-content');
-                if(!c)return ['missing chapter content'];
-                const a=s.getBoundingClientRect(),b=c.getBoundingClientRect();
-                return Math.abs(s.clientHeight-s.parentElement.clientHeight)>2 || b.top<a.top-2 || b.bottom>a.bottom+2 || b.left<a.left-2 || b.right>a.right+2 ? [s.className] : [];
-            })""")
-            if chapter_issues:
-                issues.append({"page":name,"width":width,"chapter_fit":chapter_issues})
+            if page.locator("body.site-home").count():
+                # Reach content through the browser's normal input paths.
+                if touch:
+                    session = ctx.new_cdp_session(page)
+                    for kind, y in [("touchStart", .78), ("touchMove", .60), ("touchMove", .42), ("touchEnd", 0)]:
+                        points = [{"x": width // 2, "y": int(height * y)}] if y else []
+                        session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+                    session.detach()
+                else:
+                    page.mouse.move(width // 2, height // 2)
+                    page.mouse.wheel(0, height // 2)
+                try:
+                    page.wait_for_function("window.scrollY > 0", timeout=1500)
+                    page.keyboard.press("End")
+                    page.wait_for_function(
+                        "Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight - 2",
+                        timeout=1500,
+                    )
+                except PlaywrightTimeout:
+                    issues.append({"page": name, "width": width, "error": "Homepage scroll did not reach content"})
+                finally:
+                    page.evaluate("window.scrollTo(0, 0)")
             geometry = page.evaluate("""() => {
                 const article = document.querySelector('.docs > article');
                 const sidebar = document.querySelector('.docs > .sidebar');
@@ -47,7 +64,7 @@ with sync_playwright() as p:
         ctx.close()
     browser.close()
 (out/"report.json").write_text(json.dumps({"pages":len(pages),"viewports":5,"issues":issues},indent=2),encoding="utf-8")
-print(json.dumps({"pages":len(pages),"viewports":2,"issues":issues},indent=2))
+print(json.dumps({"pages":len(pages),"viewports":5,"issues":issues},indent=2))
 
 if issues:
     raise SystemExit("Visual audit detected layout, overflow, image or script errors")
