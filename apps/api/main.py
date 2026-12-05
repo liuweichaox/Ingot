@@ -224,3 +224,54 @@ def verify_report(key: str, report_id: str):
     return {"report_id": report_id, "report_integrity": digest is not None and digest == store.digest(record),
             "dataset_integrity": bool(ids), "dataset_ids": ids,
             "scientific_validity_verified": False}
+
+
+from apps.api.experiments import DesignRequest, ReviewRequest, FeedbackRequest, design_artifact, review_artifact, feedback_artifact
+
+@app.post("/api/projects/{key}/experiments", status_code=201)
+def create_experiment(key: str, request: DesignRequest):
+    dataset = get_dataset(key, request.dataset_id)
+    try:
+        artifact = design_artifact(dataset, request)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return store.record(key, "experiment_designed", {"method": "experiment_design",
+        "source_kind": dataset["source_kind"], "dataset_ids": [dataset["id"]], "report": artifact})
+
+def experiment_record(key, proposal_id):
+    proposal = get_report(key, proposal_id)
+    if proposal["method"] != "experiment_design" or store.digest(proposal) != proposal.get("sha256"):
+        raise HTTPException(409, "Invalid experiment proposal")
+    return proposal
+
+@app.post("/api/projects/{key}/experiments/{proposal_id}/review")
+def review_experiment(key: str, proposal_id: str, request: ReviewRequest):
+    proposal = experiment_record(key, proposal_id)
+    try:
+        artifact = review_artifact(proposal["report"], request)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    try:
+        return store.experiment_transition(key, proposal_id, [], {"method": "experiment_review",
+            "source_kind": proposal["source_kind"], "dataset_ids": proposal["dataset_ids"], "report": artifact})
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+@app.post("/api/projects/{key}/experiments/{proposal_id}/feedback")
+def submit_experiment_feedback(key: str, proposal_id: str, request: FeedbackRequest):
+    proposal = experiment_record(key, proposal_id)
+    review = get_report(key, request.review_id)
+    if review.get("proposal_id") != proposal_id or review["method"] != "experiment_review" or store.digest(review) != review.get("sha256"):
+        raise HTTPException(409, "Review does not match proposal")
+    dataset = get_dataset(key, proposal["dataset_ids"][0])
+    if dataset["source_kind"] == "synthetic" and request.source_kind != "synthetic":
+        raise HTTPException(422, "Synthetic proposal requires synthetic feedback")
+    try:
+        artifact = feedback_artifact(dataset, proposal["report"], review["report"], request)
+    except (ValueError, ArithmeticError) as error:
+        raise HTTPException(422, str(error)) from error
+    try:
+        return store.experiment_transition(key, proposal_id, ["experiment_review"], {"method": "experiment_feedback",
+            "source_kind": request.source_kind, "dataset_ids": proposal["dataset_ids"], "report": artifact})
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error

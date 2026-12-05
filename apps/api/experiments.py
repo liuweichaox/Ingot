@@ -1,0 +1,56 @@
+"""Compose existing factorial design and manual feedback capabilities."""
+from typing import Literal
+from pydantic import BaseModel, Field, FiniteFloat
+from ingot_compute.design import design, CAPABILITY
+from ingot_data.table import Schema, Variable
+from ingot_scientist.experiments import propose_design
+from ingot_scientist.feedback import review, collect
+
+class DesignRequest(BaseModel):
+    dataset_id: str
+    question: str = Field(min_length=1, max_length=2000)
+    protocol: str = Field(min_length=1, max_length=2000)
+    levels: dict[str, tuple[FiniteFloat, FiniteFloat]]
+    replicates: int = Field(ge=2, le=20)
+    seed: int = Field(ge=0, lt=2**32)
+    cost_per_run: FiniteFloat = Field(ge=0)
+    budget: FiniteFloat = Field(ge=0)
+
+class ReviewRequest(BaseModel):
+    reviewer: str = Field(min_length=1, max_length=2000)
+    decision: Literal["accepted_for_manual_reviewed_work", "rejected"]
+    rationale: str = Field(min_length=1, max_length=2000)
+
+class Measurement(BaseModel):
+    run_id: str
+    point: dict[str, FiniteFloat]
+    status: Literal["completed", "failed"]
+    response: FiniteFloat | None
+    actual_cost: FiniteFloat = Field(ge=0)
+    note: str = Field(min_length=1, max_length=2000)
+
+class FeedbackRequest(BaseModel):
+    review_id: str
+    reviewer: str = Field(min_length=1, max_length=2000)
+    source: str = Field(min_length=1, max_length=2000)
+    source_kind: Literal["synthetic", "measured_attestation"]
+    measurements: list[Measurement] = Field(min_length=1, max_length=5120)
+
+def schema_for(dataset):
+    return Schema(dataset["observation_id"], tuple(Variable(**v) for v in dataset["variables"]))
+
+def design_artifact(dataset, request):
+    schema = schema_for(dataset)
+    factors = [v.name for v in schema.variables if v.role == "feature"]
+    if set(factors) != set(request.levels):
+        raise ValueError("Specify two levels for every schema feature")
+    spec = request.model_dump(exclude={"dataset_id"})
+    spec["factors"] = factors
+    return propose_design(schema, spec, design, CAPABILITY)
+
+def review_artifact(proposal, request):
+    return review(proposal, request.reviewer, request.decision, request.rationale)
+
+def feedback_artifact(dataset, proposal, approval, request):
+    return collect(proposal, approval, [m.model_dump() for m in request.measurements],
+                   schema_for(dataset), request.reviewer, request.source, request.source_kind)

@@ -85,3 +85,17 @@ class Store:
         with self.connection() as db:
             row = db.execute("SELECT body FROM datasets WHERE project_id=? AND id=?", (key, dataset_id)).fetchone()
             return json.loads(row[0]) if row else None
+
+    def experiment_transition(self, key, proposal_id, expected, record):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            existing = [json.loads(row[0]) for row in db.execute(
+                "SELECT body FROM reports WHERE project_id=? ORDER BY rowid", (key,))]
+            transitions = [r for r in existing if r.get("proposal_id") == proposal_id]
+            if [r["method"] for r in transitions] != expected:
+                raise ValueError("Experiment state has changed")
+            record = {**record, "proposal_id": proposal_id, "project_id": key,
+                      "id": uuid4().hex, "created_at": datetime.now(timezone.utc).isoformat()}
+            record["sha256"] = self.digest(record)
+            db.execute("INSERT INTO reports VALUES (?,?,?)", (record["id"], key, json.dumps(record, allow_nan=False)))
+            return record

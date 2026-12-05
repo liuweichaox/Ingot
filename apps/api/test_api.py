@@ -77,3 +77,31 @@ def test_dataset_storage():
     assert client.get(detail).json()["csv_text"] == payload["csv_text"]
     assert client.get(f"/api/projects/{other}/datasets/{dataset['id']}").status_code == 404
     assert client.post(detail + "/profile").status_code == 200
+
+
+def test_experiment_workflow():
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Experiment","question":"Response"}).json()["id"]
+    base = f"/api/projects/{key}"
+    dataset = client.post(base+"/datasets", json={"name":"Fixture","csv_text":"id,x,y\\na,0,0\\nb,1,2\\n".replace("\\n","\n"),
+        "observation_id":"id","source_kind":"synthetic","variables":[{"name":"x","unit":"1","minimum":0,"maximum":1},{"name":"y","unit":"1","role":"response"}]}).json()
+    spec = {"dataset_id":dataset["id"],"question":"Response","protocol":"fixture/1","levels":{"x":[0,1]},
+            "replicates":2,"seed":42,"cost_per_run":1,"budget":4}
+    response = client.post(base+"/experiments", json=spec)
+    assert response.status_code == 201, response.text
+    proposal = response.json()
+    result = proposal["report"]["body"]["result"]
+    assert result["required_runs"] == 4 and not result["execution_authorized"]
+    url = base+"/experiments/"+proposal["id"]
+    review = {"reviewer":"fixture","decision":"accepted_for_manual_reviewed_work","rationale":"Synthetic test"}
+    approval = client.post(url+"/review", json=review)
+    assert approval.status_code == 200, approval.text
+    assert client.post(url+"/review", json=review).status_code == 409
+    measurements = [{"run_id":r["run_id"],"point":{"x":r["levels"][0]},"status":"completed",
+                     "response":2*r["levels"][0],"actual_cost":1,"note":"fixture"} for r in result["runs"]]
+    payload = {"review_id":approval.json()["id"],"reviewer":"fixture","source":"fixture",
+               "source_kind":"synthetic","measurements":measurements}
+    feedback = client.post(url+"/feedback", json=payload)
+    assert feedback.status_code == 200, feedback.text
+    assert feedback.json()["report"]["body"]["result"]["actual_cost"] == 4
+    assert client.post(url+"/feedback", json=payload).status_code == 409
