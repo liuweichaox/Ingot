@@ -80,7 +80,7 @@ def shell(page,zh,title,content,docs=False,alternate=None):
         origin = DOCS_URL if docs else HOME_URL
         canonical = f'<link rel="canonical" href="{escape(origin+public_path(physical(page)),quote=True)}">'
     return f'''<!doctype html>
-<html lang="{"zh-CN" if zh else "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ingot — evidence-driven scientific discovery and problem solving"><title>{escape(title)} · Ingot</title>{canonical}<link rel="icon" href="{rel(page,"assets/branding/ingot-mark.svg")}" type="image/svg+xml"><link rel="stylesheet" href="{rel(page,"styles.css")}"></head>
+<html lang="{"zh-CN" if zh else "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ingot — evidence-driven industrial scientific discovery and problem solving"><title>{escape(title)} · Ingot</title>{canonical}<link rel="icon" href="{rel(page,"assets/branding/ingot-mark.svg")}" type="image/svg+xml"><link rel="stylesheet" href="{rel(page,"styles.css")}"></head>
 <body class="site-{"docs" if docs else "home"}"><a class="skip" href="#content">{"跳至正文" if zh else "Skip to content"}</a><header><nav class="nav" aria-label="{"主导航" if zh else "Primary"}">{nav}</nav></header>{content}<footer><div class="wrap">Ingot · {"科学优先 · AI 原生 · 证据驱动" if zh else "Science First · AI Native · Evidence Driven"} · <a href="{REPO}">GitHub</a></div></footer><script defer src="{rel(page,"scene.js")}"></script></body></html>'''
 
 def write(page,html):
@@ -91,9 +91,9 @@ def write(page,html):
 def landing(zh):
     page = "index.html" if zh else "en/index.html"
     docs = "docs/" if zh else "docs/en/"
-    eyebrow = "开放科学智能" if zh else "OPEN SCIENTIFIC INTELLIGENCE"
+    eyebrow = "工业科学智能" if zh else "INDUSTRIAL SCIENTIFIC INTELLIGENCE"
     headline = "让未知，<em>变得可探索。</em>" if zh else "Make the unknown<br><em>explorable.</em>"
-    lead = ("Ingot 是一个面向科学发现的开源系统。它把实验数据、科学计算、领域知识与 AI 研究流程连接起来，让问题能够被拆解、假设能够被检验、结论能够追溯。" if zh else "Ingot is an open system for scientific discovery. It connects experimental data, scientific computation, domain knowledge and AI research workflows — so questions can be decomposed, hypotheses tested and conclusions traced.")
+    lead = ("Ingot 是一个面向工业科研与科学发现的开源系统。它把实验数据、科学计算、领域知识与 AI 研究流程连接起来，让问题能够被拆解、假设能够被检验、结论能够追溯。" if zh else "Ingot is an open system for industrial R&D and scientific discovery. It connects experimental data, scientific computation, domain knowledge and AI research workflows — so questions can be decomposed, hypotheses tested and conclusions traced.")
     status = ("研究系统的开放架构 · 当前处于早期建设阶段" if zh else "OPEN RESEARCH ARCHITECTURE · EARLY DEVELOPMENT")
     cards = [
       ("01 / OBSERVE", "观察数据" if zh else "Observe", "让实验记录成为可检查、可追溯的科学数据。" if zh else "Make experimental records inspectable, structured and traceable."),
@@ -130,7 +130,7 @@ def landing(zh):
   <div class="architecture-visual">{picture(page, "architecture", zh, "architecture-plate")}</div>
   <div class="architecture-link">{link(page, docs+"architecture/index.html", "查看系统架构 ↗" if zh else "EXPLORE THE ARCHITECTURE ↗", "text-link")}</div>
 </section>
-<section class="atlas-section" id="architecture-atlas"><div class="section-heading"><div><span class="section-no">{"技术设计" if zh else "TECHNICAL DESIGN"}</span><h2>{"理解系统，而不只是浏览图形。" if zh else "Understand the system."}</h2></div><p>{"当前为目标架构，尚未实现。详细模块职责、科学对象和研究流程见技术文档。" if zh else "This is a target architecture, not an implemented system. See the documentation for subsystem responsibilities, scientific objects and research lifecycle."}</p></div><div class="atlas-index">{link(page,docs+"architecture/index.html","系统架构与科研流程 ↗" if zh else "Architecture and research lifecycle ↗")}{link(page,docs+"modules/compute/index.html","科学计算能力 ↗" if zh else "Scientific computing capabilities ↗")}{link(page,docs+"roadmap/index.html","研发路线 ↗" if zh else "Development roadmap ↗")}</div></section>
+<section class="atlas-section" id="architecture-atlas"><div class="section-heading"><div><span class="section-no">{"技术设计" if zh else "TECHNICAL DESIGN"}</span><h2>{"理解系统，而不只是浏览图形。" if zh else "Understand the system."}</h2></div><p>{"当前展示目标架构，已有初始实现，真实工业验证仍待完成。详细模块职责、科学对象和研究流程见技术文档。" if zh else "This is the target architecture; initial implementations exist, but real industrial validation remains pending. See the documentation for subsystem responsibilities, scientific objects and research lifecycle."}</p></div><div class="atlas-index">{link(page,docs+"architecture/index.html","系统架构与科研流程 ↗" if zh else "Architecture and research lifecycle ↗")}{link(page,docs+"modules/compute/index.html","科学计算能力 ↗" if zh else "Scientific computing capabilities ↗")}{link(page,docs+"roadmap/index.html","研发路线 ↗" if zh else "Development roadmap ↗")}</div></section>
 <section class="principle-section">
   <span class="section-no">03 — THE STANDARD</span>
   <div class="principle-quote">{"科学结论，必须经得起证据的追问。" if zh else "A scientific claim must survive the scrutiny of evidence."}</div>
@@ -141,7 +141,7 @@ def landing(zh):
   <div class="roadmap-copy"><p>{"当前优先建立统一科学对象、数据治理、可复现计算与证据追踪。自主研究和实验闭环将随着真实能力与验证逐步推进。" if zh else "The immediate priority is a sound scientific object model, data governance, reproducible computation and evidence traceability. Autonomous research and experimental loops will follow only as capabilities are implemented and validated."}</p>{link(page, docs+"roadmap/index.html", "阅读研发路线 ↗" if zh else "READ THE ROADMAP ↗", "text-link")}</div>
 </section>
 </main>"""
-    write(page, shell(page, zh, "科学发现引擎" if zh else "Scientific Discovery Engine", body))
+    write(page, shell(page, zh, "工业科学发现引擎" if zh else "Industrial Scientific Discovery Engine", body))
 
 def rewrite(html,source,page):
     # Canonical Markdown is trusted repository content; rewrite relative asset and page links.
