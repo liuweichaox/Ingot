@@ -6,8 +6,7 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from ingot_data.table import Schema, Variable, load_table
-from ingot_compute.profile import summarize, associations
-from ingot_scientist.profile import profile_table
+from apps.api.services import profile as profile_service
 
 app = FastAPI(title="Ingot Research API", version="0.1")
 projects: dict[str, dict] = {}
@@ -58,7 +57,7 @@ def profile(key: str, request: ProfileRequest):
             table = load_table(path, schema)
             if not table.rows or len(table.rows) > 10000:
                 raise ValueError("Expected 1 to 10000 observations")
-            report = profile_table(table, summarize, associations)
+            report = profile_service(table)
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
     projects[key]["status"] = "profiled"
