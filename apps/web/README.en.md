@@ -1,6 +1,6 @@
 # Research workbench
 
-Local development slice: project creation, CSV upload, explicit variables and units, actual engine quality analysis, charts and report export. Projects are in memory and lost on restart. Not for public or multi-user deployment.
+Local development slice: project creation, CSV upload, explicit variables and units, actual engine quality analysis, charts and report export. Projects, datasets and reports are persisted in a local SQLite database. Not for public or multi-user deployment.
 
 From repository root run:
 
