@@ -1,14 +1,11 @@
 import json
-import math
 import tempfile
 import unittest
 from pathlib import Path
-from ingot_core import DatasetRef
 from ingot_data import load_csv
 from ingot_compute import pearson, METHOD
 from ingot_discovery import assess
 from ingot_scientist import Question, investigate
-from ingot_cli import main
 
 class ResearchTests(unittest.TestCase):
     def setUp(self):
@@ -77,16 +74,12 @@ class ResearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             investigate(a,b,q,pearson,assess,METHOD)
 
-    def test_cli_and_exclusive_output(self):
-        a,b=self.sample("a.csv"),self.sample("b.csv",100)
-        output=self.root/"report.json"
-        args=["--explore",str(a),"--validate",str(b),"--x","x","--y","y",
-              "--question","test","--direction","positive","--minimum-effect",".5","--output",str(output)]
-        self.assertEqual(main(args),0)
-        self.assertEqual(json.loads(output.read_text())["outcome"],"supported_association")
-        with self.assertRaises(SystemExit) as e:
-            main(args)
-        self.assertEqual(e.exception.code,2)
+    def test_report_serialization(self):
+        a=load_csv(self.sample("a.csv"),"x","y")
+        b=load_csv(self.sample("b.csv",100),"x","y")
+        result=investigate(a,b,Question("test","positive",.5),pearson,assess,METHOD)
+        payload=json.dumps(result,ensure_ascii=False,allow_nan=False)
+        self.assertEqual(json.loads(payload)["outcome"],"supported_association")
 
 if __name__=="__main__":
     unittest.main()

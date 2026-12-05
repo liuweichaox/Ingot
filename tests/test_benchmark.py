@@ -1,5 +1,5 @@
 import unittest
-from ingot_cli.benchmark import benchmark
+from benchmarks.synthetic import benchmark
 from ingot_core.artifacts import verify
 
 class BenchmarkTests(unittest.TestCase):
