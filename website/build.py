@@ -30,8 +30,8 @@ for zh in (False, True):
     prefix = "docs/" if zh else "docs/en/"
     for src, slug in [(f"docs/README{suffix}.md",""),(f"ARCHITECTURE{suffix}.md","architecture/"),(f"docs/roadmap{suffix}.md","roadmap/"),(("README.md" if zh else "README.en.md"),"overview/")]+[(f"{m}/README{suffix}.md",f"modules/{m}/") for m in MODULES]:
         PAGES[src] = prefix + slug + "index.html"
-PAGES["examples/industrial/README.md"]="docs/en/examples/industrial/index.html"
-PAGES["examples/industrial/README.zh-CN.md"]="docs/examples/industrial/index.html"
+PAGES["examples/industrial/README.en.md"]="docs/en/examples/industrial/index.html"
+PAGES["examples/industrial/README.md"]="docs/examples/industrial/index.html"
 PAGES["docs/benchmark.md"]="docs/en/benchmark/index.html"
 PAGES["docs/benchmark.zh-CN.md"]="docs/benchmark/index.html"
 PAGES["docs/engineering.md"]="docs/en/engineering/index.html"
@@ -180,7 +180,7 @@ def rewrite(html,source,page):
     return re.sub(r'\b(href|src|srcset)="([^"]+)"',attr,html)
 
 def documentation(source,page):
-    zh="zh-CN" in source or source == "README.md"
+    zh="zh-CN" in source or source in ("README.md", "examples/industrial/README.md")
     prefix="docs/" if zh else "docs/en/"
     suffix=".zh-CN" if zh else ""
     sidebar=[]
@@ -190,7 +190,7 @@ def documentation(source,page):
         return f'<a href="{rel(page,target)}"{active}>{escape(label)}</a>'
     for src,label in [(f"docs/README{suffix}.md","文档首页" if zh else "Documentation"),(("README.md" if zh else "README.en.md"),"项目概览" if zh else "Overview"),(f"ARCHITECTURE{suffix}.md","系统架构" if zh else "Architecture"),(f"docs/roadmap{suffix}.md","研发路线" if zh else "Roadmap"),(f"docs/engineering{suffix}.md","工程规范" if zh else "Engineering rules"),(("docs/adr/0001-root-monorepo.zh-CN.md" if zh else "docs/adr/0001-root-monorepo.en.md"),"架构决策" if zh else "Architecture decision")]:
         sidebar.append(item(src,label))
-    sidebar.append(item(f"examples/industrial/README{suffix}.md","工业实验示例" if zh else "Industrial example"))
+    sidebar.append(item("examples/industrial/README.md" if zh else "examples/industrial/README.en.md","工业实验示例" if zh else "Industrial example"))
     sidebar.append(item(f"docs/benchmark{suffix}.md","基准测试" if zh else "Benchmarks"))
     sidebar.append(f'<h3>{"模块" if zh else "Subsystems"}</h3>')
     for m in MODULES:
@@ -209,6 +209,8 @@ def documentation(source,page):
         counterpart = "README.en.md" if zh else "README.md"
     if source.startswith("docs/adr/0001-root-monorepo."):
         counterpart = "docs/adr/0001-root-monorepo.en.md" if zh else "docs/adr/0001-root-monorepo.zh-CN.md"
+    if source in ("examples/industrial/README.md", "examples/industrial/README.en.md"):
+        counterpart = "examples/industrial/README.en.md" if zh else "examples/industrial/README.md"
     alt=PAGES.get(counterpart,"docs/index.html" if not zh else "docs/en/index.html")
     atlas = ""
     if source in ("compute/README.md", "compute/README.zh-CN.md"):
@@ -276,7 +278,7 @@ def main():
         aliases["zh-CN/index.html"] = "index.html"
     if TARGET != "home":
         for source, page in PAGES.items():
-            if ".zh-CN.md" in source or source == "README.md":
+            if ".zh-CN.md" in source or source in ("README.md", "examples/industrial/README.md"):
                 aliases["docs/zh-CN/" + page.removeprefix("docs/")] = page
     for alias, target in aliases.items():
         href = escape(rel(alias, target), quote=True)
