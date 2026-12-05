@@ -1,5 +1,7 @@
 """Local, single-user research workbench composition root."""
 import csv
+import os
+from apps.api.storage import Store
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -9,7 +11,7 @@ from ingot_data.table import Schema, Variable, load_table
 from apps.api.services import profile as profile_service
 
 app = FastAPI(title="Ingot Research API", version="0.1")
-projects: dict[str, dict] = {}
+store = Store(os.environ.get('INGOT_DB_PATH', str(Path.home() / '.ingot' / 'research.sqlite3')))
 
 class Project(BaseModel):
     title: str = Field(min_length=1, max_length=200)
@@ -32,22 +34,23 @@ def health():
 
 @app.get("/api/projects")
 def list_projects():
-    return list(projects.values())
+    return store.list_projects()
 
 @app.post("/api/projects", status_code=201)
 def create_project(request: Project):
     if not request.title.strip() or not request.question.strip():
         raise HTTPException(422, "Title and question must not be blank")
-    if len(projects) >= 100:
-        raise HTTPException(409, "Local project limit reached")
     key = uuid4().hex
     project = {"id": key, **request.model_dump(), "status": "created"}
-    projects[key] = project
+    try:
+        store.create(project)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
     return project
 
 @app.post("/api/projects/{key}/profile")
 def profile(key: str, request: ProfileRequest):
-    if key not in projects:
+    if store.project(key) is None:
         raise HTTPException(404, "Project not found")
     try:
         schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
@@ -60,8 +63,7 @@ def profile(key: str, request: ProfileRequest):
             report = profile_service(table)
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
-    projects[key]["status"] = "profiled"
-    return {"source_kind": request.source_kind, "report": report}
+    return store.record(key, "profiled", {"method": "profile", "source_kind": request.source_kind, "report": report})
 
 
 class AnalysisRequest(ProfileRequest):
@@ -73,7 +75,7 @@ class AnalysisRequest(ProfileRequest):
 @app.post("/api/projects/{key}/analysis")
 def analysis(key: str, request: AnalysisRequest):
     from apps.api import services
-    if key not in projects:
+    if store.project(key) is None:
         raise HTTPException(404, "Project not found")
     try:
         schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
@@ -100,6 +102,26 @@ def analysis(key: str, request: AnalysisRequest):
                 report = services.hypotheses(train, validate, tuple(request.features), request.threshold)
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
-    projects[key]["status"] = "analyzed"
-    return {"method": request.method, "source_kind": request.source_kind,
-            "independence_verified": False, "report": report}
+    return store.record(key, "analyzed", {"method": request.method, "source_kind": request.source_kind,
+            "independence_verified": False, "report": report})
+
+
+@app.get("/api/projects/{key}")
+def get_project(key: str):
+    project = store.project(key)
+    if project is None:
+        raise HTTPException(404, "Project not found")
+    return project
+
+@app.get("/api/projects/{key}/reports")
+def list_reports(key: str):
+    get_project(key)
+    return store.reports(key)
+
+@app.get("/api/projects/{key}/reports/{report_id}")
+def get_report(key: str, report_id: str):
+    get_project(key)
+    report = store.report(key, report_id)
+    if report is None:
+        raise HTTPException(404, "Report not found")
+    return report

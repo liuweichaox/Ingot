@@ -1,3 +1,6 @@
+import pytest
+from apps.api.storage import Store
+import apps.api.main as api_main
 from fastapi.testclient import TestClient
 from apps.api.main import app
 
@@ -32,3 +35,16 @@ def test_analysis_validation():
     assert response.json()["independence_verified"] is False
     payload["features"] = ["y"]
     assert client.post(f"/api/projects/{key}/analysis", json=payload).status_code == 422
+
+
+@pytest.fixture(autouse=True)
+def isolated_store(tmp_path, monkeypatch):
+    monkeypatch.setattr(api_main, "store", Store(tmp_path / "research.sqlite3"))
+
+def test_persistent_project(tmp_path, monkeypatch):
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Persistent","question":"Test"}).json()["id"]
+    monkeypatch.setattr(api_main, "store", Store(tmp_path / "research.sqlite3"))
+    assert client.get(f"/api/projects/{key}").json()["title"] == "Persistent"
+    assert client.get(f"/api/projects/{key}/reports").json() == []
+    assert client.get(f"/api/projects/{key}/reports/missing").status_code == 404

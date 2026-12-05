@@ -1,0 +1,63 @@
+"""Local research project and evidence storage."""
+import json
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+from datetime import datetime, timezone
+from uuid import uuid4
+
+class Store:
+    def __init__(self, path):
+        self.path = Path(path)
+
+    @contextmanager
+    def connection(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(self.path, timeout=10)
+        try:
+            db.execute("PRAGMA foreign_keys=ON")
+            db.execute("CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), body TEXT NOT NULL)")
+            with db:
+                yield db
+        finally:
+            db.close()
+
+    def list_projects(self):
+        with self.connection() as db:
+            return [json.loads(row[0]) for row in db.execute("SELECT body FROM projects ORDER BY rowid")]
+
+    def project(self, key):
+        with self.connection() as db:
+            row = db.execute("SELECT body FROM projects WHERE id=?", (key,)).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def create(self, body):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT COUNT(*) FROM projects").fetchone()[0] >= 100:
+                raise ValueError("Local project limit reached")
+            db.execute("INSERT INTO projects VALUES (?,?)", (body["id"], json.dumps(body)))
+
+    def record(self, key, status, result):
+        record = {**result, "id": uuid4().hex, "project_id": key,
+                  "created_at": datetime.now(timezone.utc).isoformat()}
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT body FROM projects WHERE id=?", (key,)).fetchone()
+            if row is None:
+                raise KeyError(key)
+            project = json.loads(row[0])
+            project["status"] = status
+            db.execute("INSERT INTO reports VALUES (?,?,?)", (record["id"], key, json.dumps(record, allow_nan=False)))
+            db.execute("UPDATE projects SET body=? WHERE id=?", (json.dumps(project), key))
+        return record
+
+    def reports(self, key):
+        with self.connection() as db:
+            return [json.loads(row[0]) for row in db.execute("SELECT body FROM reports WHERE project_id=? ORDER BY rowid DESC", (key,))]
+
+    def report(self, key, report_id):
+        with self.connection() as db:
+            row = db.execute("SELECT body FROM reports WHERE project_id=? AND id=?", (key, report_id)).fetchone()
+            return json.loads(row[0]) if row else None
