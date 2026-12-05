@@ -151,9 +151,12 @@ def test_research_task_checkpoints():
     first = client.post(base+"/research-tasks", json=payload)
     assert first.status_code == 200, first.text
     assert first.json()["status"] == "completed", first.text
+    decision=first.json()["results"]["decision"]["body"]["result"]
+    assert decision["stop"] and not decision["causal_claim"] and not decision["experiment_authorized"]
+    assert decision["evidence_sha256"]==first.json()["results"]["discovery"]["body"]["result"]["sha256"]
     assert client.post(base+"/research-tasks", json=payload).json() == first.json()
     tasks = client.get(base+"/research-tasks").json()
-    assert len(tasks) == 1 and len(tasks[0]["attempts"]) == 3
+    assert len(tasks) == 1 and len(tasks[0]["attempts"]) == 4
     other = client.post("/api/projects", json={"title":"Other","question":"Isolation"}).json()["id"]
     assert client.get(f"/api/projects/{other}/research-tasks").json() == []
 

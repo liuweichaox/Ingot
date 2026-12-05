@@ -8,8 +8,11 @@ from ingot_runtime.execution import Runner, Task, Plan
 from ingot_data.table import load_table
 from apps.api.experiments import schema_for
 from apps.api import services
+from ingot_scientist.policy import decide
+from ingot_core.artifacts import verify
 
 PROFILE = Capability("ingot.workbench.profile", "1", "dataset/1", "profile/1", ())
+DECISION = Capability("ingot.workbench.research_decision", "1", "discovery/1", "decision/1", ())
 DISCOVER = Capability("ingot.workbench.discovery", "1", "paired-datasets/1", "discovery/1", ())
 
 class ResearchTask(BaseModel):
@@ -17,7 +20,7 @@ class ResearchTask(BaseModel):
     validation_id: str
     features: list[str] = Field(min_length=1, max_length=29)
     threshold: float = Field(gt=0, lt=1, default=0.3)
-    max_attempts: int = Field(ge=3, le=10, default=4)
+    max_attempts: int = Field(ge=4, le=10, default=5)
 
 def workflow(project_id, request, train, validation, db_path):
     schema = schema_for(train)
@@ -44,6 +47,14 @@ def workflow(project_id, request, train, validation, db_path):
         def discover(inputs, dependencies):
             return envelope(DISCOVER, inputs, {"profiles": {k:v["sha256"] for k,v in dependencies.items()}},
                             services.hypotheses(a, b, tuple(inputs["features"]), inputs["threshold"]), {})
+        def decision(inputs, dependencies):
+            discovery = dependencies['discovery']
+            if not verify(discovery):
+                raise ValueError('Invalid discovery checkpoint')
+            evidence = discovery['body']['result']
+            result = decide(evidence, inputs['features'])
+            return envelope(DECISION, {'discovery': discovery['sha256'], 'evidence': evidence['sha256']}, {}, result, {})
+        registry.register(DECISION, decision)
         registry.register(PROFILE, profile)
         registry.register(VALIDATION, validation_profile)
         registry.register(DISCOVER, discover)
@@ -51,7 +62,8 @@ def workflow(project_id, request, train, validation, db_path):
         def task(name, cap, dependencies=()):
             return Task(name, cap.identifier, cap.version, cap.input_schema, cap.output_schema, dependencies)
         plan = Plan((task("training_profile", PROFILE), task("validation_profile", VALIDATION),
-                     task("discovery", DISCOVER, ("training_profile", "validation_profile"))), request.max_attempts)
+                     task("discovery", DISCOVER, ("training_profile", "validation_profile")),
+                     task("decision", DECISION, ("discovery",))), request.max_attempts)
         inputs = {"project_id": project_id, **request.model_dump()}
         runner = Runner(db_path, registry)
         try:
