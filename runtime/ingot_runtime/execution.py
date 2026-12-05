@@ -43,6 +43,10 @@ class Runner:
           run_id TEXT NOT NULL REFERENCES runs(id), task TEXT NOT NULL,
           number INTEGER NOT NULL, state TEXT NOT NULL, artifact TEXT,
           PRIMARY KEY(run_id,number));
+        CREATE TABLE IF NOT EXISTS checkpoint_bindings(
+          run_id TEXT NOT NULL, number INTEGER NOT NULL, binding TEXT NOT NULL,
+          PRIMARY KEY(run_id,number),
+          FOREIGN KEY(run_id,number) REFERENCES attempts(run_id,number));
         """)
 
     def close(self):
@@ -62,11 +66,16 @@ class Runner:
         for t in plan.tasks:
             self.db.execute("BEGIN IMMEDIATE")
             try:
-                saved=self.db.execute("SELECT artifact FROM attempts WHERE run_id=? AND task=? AND state='completed' ORDER BY number DESC LIMIT 1",(run_id,t.name)).fetchone()
+                dependencies={k:results[k]["sha256"] for k in t.dependencies}
+                saved=self.db.execute("SELECT number,artifact FROM attempts WHERE run_id=? AND task=? AND state='completed' ORDER BY number DESC LIMIT 1",(run_id,t.name)).fetchone()
                 if saved:
-                    artifact=json.loads(saved[0])
+                    artifact=json.loads(saved[1])
                     if not verify(artifact) or artifact["body"]["capability"]!=json.loads(canonical_json(asdict(entries[t.name].capability))):
                         raise ValueError("Checkpoint integrity or capability mismatch")
+                    binding=self.db.execute("SELECT binding FROM checkpoint_bindings WHERE run_id=? AND number=?",(run_id,saved[0])).fetchone()
+                    expected=digest({"run_id":run_id,"task":t.name,"attempt":saved[0],"dependencies":dependencies,"artifact":artifact["sha256"]})
+                    if binding is None or binding[0]!=expected:
+                        raise ValueError("Checkpoint task binding mismatch")
                     results[t.name]=artifact
                     self.db.execute("COMMIT")
                     continue
@@ -94,7 +103,18 @@ class Runner:
                     if not verify(artifact) or artifact["body"]["capability"]!=json.loads(canonical_json(asdict(entries[t.name].capability))):
                         raise ValueError("Handler returned incompatible artifact")
                 encoded=canonical_json(artifact).decode()
-                self.db.execute("UPDATE attempts SET state='completed',artifact=? WHERE run_id=? AND number=? AND state='running'",(encoded,run_id,number))
+                binding=digest({"run_id":run_id,"task":t.name,"attempt":number,"dependencies":dependencies,"artifact":artifact["sha256"]})
+                self.db.execute("BEGIN IMMEDIATE")
+                try:
+                    updated=self.db.execute("UPDATE attempts SET state='completed',artifact=? WHERE run_id=? AND number=? AND state='running'",(encoded,run_id,number))
+                    if updated.rowcount!=1:
+                        raise ValueError("Attempt state changed before completion")
+                    self.db.execute("INSERT INTO checkpoint_bindings VALUES(?,?,?)",(run_id,number,binding))
+                    self.db.execute("COMMIT")
+                except BaseException:
+                    if self.db.in_transaction:
+                        self.db.execute("ROLLBACK")
+                    raise
                 results[t.name]=json.loads(encoded)
             except Exception:
                 self.db.execute("UPDATE attempts SET state='failed' WHERE run_id=? AND number=? AND state='running'",(run_id,number))

@@ -110,3 +110,22 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual(calls,[1])
             finally:
                 runner.close()
+
+    def test_valid_artifact_from_another_task_is_rejected(self):
+        import json
+        def handler(i,d):
+            return envelope(CAP,i,{},{"dependencies":len(d)},{})
+        r=Registry()
+        r.register(CAP,handler)
+        r.seal()
+        with TemporaryDirectory() as d:
+            runner=Runner(Path(d)/"run.db",r)
+            try:
+                p=Plan((task("a"),task("b",("a",))),2)
+                result=runner.run(p,{})
+                self.assertEqual(result["status"],"completed")
+                runner.db.execute("UPDATE attempts SET artifact=? WHERE run_id=? AND task='b'",(json.dumps(result["results"]["a"]),result["run_id"]))
+                with self.assertRaisesRegex(ValueError,"Checkpoint task binding mismatch"):
+                    runner.run(p,{})
+            finally:
+                runner.close()

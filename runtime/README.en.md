@@ -15,3 +15,5 @@ Status: design only, not implemented.
 - `resources/`
 - `checkpoint/`
 - `distributed/`
+
+Runtime checkpoints bind the run ID, task, attempt number, upstream artifact digests and current artifact digest, committed atomically with completion. Completed checkpoints in older databases without bindings are rejected; retain the original database and rerun using a new database. Digests do not authenticate against malicious tampering.
