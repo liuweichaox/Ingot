@@ -135,7 +135,7 @@ uv sync --locked
 uv run --locked pytest
 ```
 
-Run the [synthetic industrial example](examples/industrial/README.md).
+Run the [synthetic industrial example](examples/industrial/README.en.md).
 
 Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md) and [Engineering rules](docs/engineering.md).
 
