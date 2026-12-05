@@ -1,29 +1,16 @@
-import React,{useEffect,useState} from 'react';
+import React from 'react';
+import {useWorkbench} from './useWorkbench';
 import {Results} from '../features/evidence/Results';
 import {Experiments} from '../features/experiments/Experiments';
 import {ResearchTasks} from '../features/autonomy/ResearchTasks';
 import {Knowledge} from '../features/knowledge/Knowledge';
 import {AssistantView,SettingsView} from '../features/assistant/Assistant';
-import type {Project,Variable,Dataset,Evidence,Verification} from '../types/research';
+import type {Project,Dataset,Evidence,Verification} from '../types/research';
 import {modules,methods,sourceLabel} from './navigation';
 import {api} from '../services/api';
 import {QualityChart} from '../components/charts/QualityChart';
 export function App(){
- const [projects,setProjects]=useState<Project[]>([]),[selected,setSelected]=useState(''),[tab,setTab]=useState('overview');
- const [datasets,setDatasets]=useState<Dataset[]>([]),[reports,setReports]=useState<Evidence[]>([]),[active,setActive]=useState<Evidence|null>(null),[verified,setVerified]=useState<Verification|null>(null);
- const [title,setTitle]=useState(''),[question,setQuestion]=useState(''),[name,setName]=useState(''),[csv,setCsv]=useState(''),[obs,setObs]=useState('id'),[source,setSource]=useState('user_supplied');
- const [variables,setVariables]=useState<Variable[]>([{name:'',unit:'1',role:'feature'},{name:'',unit:'1',role:'response'}]);
- const [training,setTraining]=useState(''),[validation,setValidation]=useState(''),[method,setMethod]=useState('regression'),[features,setFeatures]=useState<string[]>([]),[threshold,setThreshold]=useState(.3);
- const [preview,setPreview]=useState<Dataset|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[assistant,setAssistant]=useState(false),[importOpen,setImportOpen]=useState(false);
- const current=projects.find(p=>p.id===selected),train=datasets.find(d=>d.id===training);
- const path='projects/'+selected;
- async function run(fn:()=>Promise<void>){setBusy(true);setError('');try{await fn()}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
- async function refresh(key:string){const [p,d,r]=await Promise.all([api<Project[]>('projects'),api<Dataset[]>('projects/'+key+'/datasets'),api<Evidence[]>('projects/'+key+'/reports')]);setProjects(p);setDatasets(d);setReports(r)}
- useEffect(()=>{void run(async()=>{const p=await api<Project[]>('projects');setProjects(p);if(p.length){setSelected(p[0].id);await refresh(p[0].id)}})},[]);
- function choose(key:string){setSelected(key);setDatasets([]);setReports([]);setActive(null);setVerified(null);setPreview(null);setTraining('');setValidation('');setFeatures([]);setCsv('');setName('');setImportOpen(false);if(key)void run(()=>refresh(key))}
- function navigate(key:string){setTab(key);setActive(null);setVerified(null);if(key==='discovery')setMethod('hypotheses');if(key==='model')setMethod('regression')}
- function openReport(r:Evidence){setActive(r);setVerified(null);setTab('reports')}
- function exportReport(r:Evidence){const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ingot-'+r.id+'.json';a.click();URL.revokeObjectURL(url)}
+ const {projects,selected,setSelected,tab,setTab,datasets,reports,active,setActive,verified,setVerified,title,setTitle,question,setQuestion,name,setName,csv,setCsv,obs,setObs,source,setSource,variables,setVariables,training,setTraining,validation,setValidation,method,setMethod,features,setFeatures,threshold,setThreshold,preview,setPreview,busy,error,assistant,setAssistant,importOpen,setImportOpen,current,train,path,run,refresh,choose,navigate,openReport,exportReport}=useWorkbench();
  const reportTable=<div className="table-wrap"><table><thead><tr><th>科研方法</th><th>来源</th><th>生成时间</th><th></th></tr></thead><tbody>{reports.map(r=><tr key={r.id}><td>{methods[r.method]??r.method}</td><td>{sourceLabel(r.source_kind)}</td><td>{new Date(r.created_at).toLocaleString()}</td><td><button className="quiet" onClick={()=>openReport(r)}>查看证据</button></td></tr>)}</tbody></table>{!reports.length&&<p className="empty">暂无科研报告</p>}</div>;
  return <div className={'shell'+(assistant?' with-assistant':'')}><aside className="sidebar"><div className="brand"><img className="brand-mark" src={new URL("../../../../assets/branding/ingot-mark-dark.svg", import.meta.url).href} alt="" /><div>Ingot<small>工业科学发现引擎</small></div></div><nav>{modules.map(([key,label,icon])=><button key={key} disabled={busy} aria-current={tab===key?'page':undefined} onClick={()=>navigate(key)}><span>{icon}</span>{label}</button>)}<button disabled={busy} aria-current={tab==='reports'?'page':undefined} onClick={()=>navigate('reports')}><span>▧</span>科研证据</button></nav><footer>本地科研工作台</footer></aside>
  <main><header className="topbar"><div className="context"><small>研究项目</small><select aria-label="当前研究项目" disabled={busy} value={selected} onChange={e=>choose(e.target.value)}><option value="">选择项目</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></div><button className="secondary" onClick={()=>setAssistant(!assistant)} aria-expanded={assistant}>✧ AI 科研助手</button></header>
