@@ -2,7 +2,7 @@
 
 [简体中文](ARCHITECTURE.zh-CN.md)
 
-Status: the first local research vertical slice is implemented and has passed CI. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root; no root src/ingot layout or legacy Ingot inheritance.
+Status: the first local research vertical slice is implemented and has passed CI. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root.
 
 ## Mission
 
@@ -200,7 +200,7 @@ Authorize dataset and tool access per research scope; enforce tenant isolation b
 
 ## Technology and scope
 
-Python is the initial scientific language; React/TypeScript and FastAPI are application candidates. NumPy/SciPy, Polars/Arrow, scikit-learn, PyTorch, PyMC, BoTorch, DoWhy/EconML and PySR are optional candidates. PostgreSQL and S3-compatible storage, pgvector, durable task engines and MLflow are considered when required. Use uv workspace only when multiple packages justify it. Docker Compose before orchestration clusters. Validate licenses, compatibility and performance before adopting dependencies. No industrial database, MES, SCADA, LIMS replacement, foundation-model training or general-purpose agent platform. Industrial R&D is the sole product scope; optimization is one scientific capability. Keep core methods reusable without building standalone basic-science research platforms.
+Python is the initial scientific language; React/TypeScript and FastAPI are application candidates. NumPy/SciPy, Polars/Arrow, scikit-learn, PyTorch, PyMC, BoTorch, DoWhy/EconML and PySR are optional candidates. PostgreSQL and S3-compatible storage, pgvector, durable task engines and MLflow are considered when required. Use uv workspace only when multiple packages justify it. Docker Compose before orchestration clusters. Validate licenses, compatibility and performance before adopting dependencies. Build reusable scientific discovery, modeling, experimental design and optimization capabilities around industrial research needs.
 
 ## Evaluation and delivery
 
