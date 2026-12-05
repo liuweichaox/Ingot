@@ -47,10 +47,36 @@ class Runner:
           run_id TEXT NOT NULL, number INTEGER NOT NULL, binding TEXT NOT NULL,
           PRIMARY KEY(run_id,number),
           FOREIGN KEY(run_id,number) REFERENCES attempts(run_id,number));
+        CREATE TABLE IF NOT EXISTS recovery_decisions(
+          run_id TEXT NOT NULL, number INTEGER NOT NULL, operator TEXT NOT NULL,
+          reason TEXT NOT NULL, recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY(run_id,number),
+          FOREIGN KEY(run_id,number) REFERENCES attempts(run_id,number));
         """)
 
     def close(self):
         self.db.close()
+
+    def authorize_retry(self,run_id,number,*,operator,reason,confirmed_stopped=False):
+        """Trusted local operator attests that the old execution has stopped.
+
+        This does not authenticate the operator or detect worker liveness.
+        """
+        if confirmed_stopped is not True or type(number) is not int or number<1:
+            raise ValueError("Explicit stopped-worker confirmation and attempt number required")
+        if not isinstance(operator,str) or not operator.strip() or not isinstance(reason,str) or not reason.strip():
+            raise ValueError("Operator and recovery reason required")
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            updated=self.db.execute("UPDATE attempts SET state='failed' WHERE run_id=? AND number=? AND state='running' AND artifact IS NULL",(run_id,number))
+            if updated.rowcount!=1:
+                raise ValueError("No unresolved attempt to recover")
+            self.db.execute("INSERT INTO recovery_decisions(run_id,number,operator,reason) VALUES(?,?,?,?)",(run_id,number,operator.strip(),reason.strip()))
+            self.db.execute("COMMIT")
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.execute("ROLLBACK")
+            raise
 
     def run(self,plan,inputs):
         # Freeze a canonical copy; callers cannot mutate the persisted run identity.

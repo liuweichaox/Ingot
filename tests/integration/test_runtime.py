@@ -200,3 +200,34 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual(runner.db.execute("SELECT COUNT(*) FROM checkpoint_bindings").fetchone()[0],1)
             finally:
                 runner.close()
+
+    def test_operator_recovery_is_explicit_audited_and_budgeted(self):
+        calls=[]
+        def handler(i,d):
+            calls.append(1)
+            if len(calls) in (1,3):
+                raise KeyboardInterrupt()
+            return envelope(CAP,i,{},{"ok":True},{})
+        r=Registry()
+        r.register(CAP,handler)
+        r.seal()
+        with TemporaryDirectory() as d:
+            runner=Runner(Path(d)/"run.db",r)
+            try:
+                for budget in (2,1):
+                    p=Plan((task("a"),),budget)
+                    with self.assertRaises(KeyboardInterrupt):
+                        runner.run(p,{})
+                    blocked=runner.run(p,{})
+                    run_id=blocked["run_id"]
+                    self.assertEqual(blocked["status"],"interrupted_or_active")
+                    with self.assertRaises(ValueError):
+                        runner.authorize_retry(run_id,1,operator="operator",reason="checked")
+                    runner.authorize_retry(run_id,1,operator="operator",reason="checked",confirmed_stopped=True)
+                    with self.assertRaises(ValueError):
+                        runner.authorize_retry(run_id,1,operator="operator",reason="checked",confirmed_stopped=True)
+                    self.assertEqual(runner.db.execute("SELECT operator,reason FROM recovery_decisions WHERE run_id=?",(run_id,)).fetchone(),("operator","checked"))
+                    self.assertEqual(runner.run(p,{})["status"],"completed" if budget==2 else "budget_exhausted")
+                self.assertEqual(calls,[1,1,1])
+            finally:
+                runner.close()
