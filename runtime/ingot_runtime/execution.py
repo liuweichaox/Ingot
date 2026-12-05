@@ -67,15 +67,15 @@ class Runner:
                     results[t.name]=artifact
                     self.db.execute("COMMIT")
                     continue
-                number=self.db.execute("SELECT COUNT(*) FROM attempts WHERE run_id=?",(run_id,)).fetchone()[0]+1
-                if number>plan.max_attempts:
-                    self.db.execute("COMMIT")
-                    return {"run_id":run_id,"status":"budget_exhausted","results":results}
                 # Do not automatically retry a possibly active or interrupted attempt.
                 active=self.db.execute("SELECT 1 FROM attempts WHERE run_id=? AND task=? AND state='running'",(run_id,t.name)).fetchone()
                 if active:
                     self.db.execute("COMMIT")
                     return {"run_id":run_id,"status":"interrupted_or_active","results":results}
+                number=self.db.execute("SELECT COUNT(*) FROM attempts WHERE run_id=?",(run_id,)).fetchone()[0]+1
+                if number>plan.max_attempts:
+                    self.db.execute("COMMIT")
+                    return {"run_id":run_id,"status":"budget_exhausted","results":results}
                 self.db.execute("INSERT INTO attempts VALUES(?,?,?,'running',NULL)",(run_id,t.name,number))
                 self.db.execute("COMMIT")
             except BaseException:

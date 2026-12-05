@@ -61,3 +61,26 @@ class RuntimeTests(unittest.TestCase):
                 runner.run(p,{})
             self.assertEqual(runner.run(p,{})["status"],"interrupted_or_active")
             runner.close()
+
+    def test_interruption_takes_precedence_over_exhausted_budget(self):
+        calls=[]
+        def interrupt(i,d):
+            calls.append(1)
+            raise KeyboardInterrupt()
+        r=Registry()
+        r.register(CAP,interrupt)
+        r.seal()
+        with TemporaryDirectory() as d:
+            path=Path(d)/"run.db"
+            p=Plan((task("a"),),1)
+            runner=Runner(path,r)
+            with self.assertRaises(KeyboardInterrupt):
+                runner.run(p,{})
+            runner.close()
+            runner=Runner(path,r)
+            try:
+                self.assertEqual(runner.run(p,{})["status"],"interrupted_or_active")
+                self.assertEqual(calls,[1])
+                self.assertEqual(runner.db.execute("SELECT state FROM attempts").fetchall(),[("running",)])
+            finally:
+                runner.close()
