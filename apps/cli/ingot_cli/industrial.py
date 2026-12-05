@@ -58,8 +58,8 @@ def _write(path, value):
     publish(path, canonical_json(value) + b"\n")
 
 
-def main(argv):
-    parser = argparse.ArgumentParser(prog="ingot industrial")
+def main(argv, *, prog="ingot industrial", actions=None):
+    parser = argparse.ArgumentParser(prog=prog)
     sub = parser.add_subparsers(dest="action", required=True)
 
     def command(name, paths):
@@ -116,6 +116,11 @@ def main(argv):
     p.add_argument("--manifest", required=True)
     p = command("verify-source", ("evidence-dir",))
     p.add_argument("--manifest", required=True)
+    if actions is not None:
+        # Restrict the public command group without changing existing handlers.
+        for name in tuple(sub.choices):
+            if name not in actions:
+                del sub.choices[name]
     args = parser.parse_args(argv)
     try:
         if args.action == "verify-source":
@@ -197,4 +202,4 @@ def main(argv):
                     save(updated, args.output)
         return 0
     except (ValueError, OSError, KeyError, TypeError, AttributeError, ArithmeticError, csv.Error) as exc:
-        parser.exit(2, f"ingot industrial: {type(exc).__name__}; operation failed\n")
+        parser.exit(2, f"{prog}: {type(exc).__name__}; operation failed\n")
