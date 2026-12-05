@@ -2,11 +2,11 @@
 
 [English](ARCHITECTURE.md)
 
-状态：首个本地科研纵向切片已实现并通过 CI；下文描述完整目标架构，其余能力尚待实现。八大核心子系统直接位于仓库根目录；不采用根级 src/ingot，不继承旧 Ingot。
+状态：八大核心子系统已有初始实现，工业合成实验闭环已实现；完整阶段验收和真实工业验证仍待完成。下文描述目标架构。八大核心子系统直接位于仓库根目录；不采用根级 src/ingot，不继承旧 Ingot。
 
 ## 使命
 
-利用人工智能、科学计算、实验数据与领域知识自主探索、求解复杂科学问题并推动可验证的科学发现。科学优先，原生 AI，证据驱动。
+利用人工智能、科学计算、工业数据与领域知识自主探索、求解复杂工业科研问题并推动可验证的科学发现。科学优先，原生 AI，证据驱动。
 
 ## 模块职责
 
@@ -116,12 +116,7 @@ Ingot/
 │   ├── checkpoint/
 │   └── distributed/
 ├── domains/
-│   ├── industrial/
-│   ├── biology/
-│   ├── biomanufacturing/
-│   ├── chemistry/
-│   ├── materials/
-│   └── physics/
+│   └── industrial/
 ├── integrations/
 │   ├── files/
 │   ├── databases/
@@ -151,9 +146,7 @@ Ingot/
 │   ├── evaluations/
 │   └── replay/
 ├── examples/
-│   ├── industrial/
-│   ├── biology/
-│   └── materials/
+│   └── industrial/
 ├── deploy/
 │   ├── docker/
 │   └── kubernetes/
@@ -207,7 +200,7 @@ Core：标识、单位、约束、证据与产物引用。Data：数据集版本
 
 ## 技术与范围
 
-Python 为初始科学计算语言；React/TypeScript、FastAPI 为应用候选。NumPy/SciPy、Polars/Arrow、scikit-learn、PyTorch、PyMC、BoTorch、DoWhy/EconML、PySR 为按需候选。PostgreSQL、S3 兼容存储、pgvector、持久任务引擎及 MLflow 按需评估。多个包确有需要时采用 uv workspace。先 Docker Compose 后集群编排。引入依赖前验证许可证、兼容性及性能。不替代工业数据库、MES、SCADA、LIMS，不训练基础大模型，不建设通用智能体平台。工业研发是首个领域，优化仅为一种科学能力。
+Python 为初始科学计算语言；React/TypeScript、FastAPI 为应用候选。NumPy/SciPy、Polars/Arrow、scikit-learn、PyTorch、PyMC、BoTorch、DoWhy/EconML、PySR 为按需候选。PostgreSQL、S3 兼容存储、pgvector、持久任务引擎及 MLflow 按需评估。多个包确有需要时采用 uv workspace。先 Docker Compose 后集群编排。引入依赖前验证许可证、兼容性及性能。不替代工业数据库、MES、SCADA、LIMS，不训练基础大模型，不建设通用智能体平台。工业研发是唯一产品范围，优化仅为一种科学能力。核心方法保持可复用，不建设独立基础学科研究平台。
 
 ## 评估与交付
 
