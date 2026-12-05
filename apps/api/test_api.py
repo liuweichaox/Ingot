@@ -16,3 +16,19 @@ def test_project_profile():
     assert client.post("/api/projects/missing/profile",json=request).status_code == 404
     request["csv_text"] = "id,x,y\na,1,2\na,2,4\n"
     assert client.post(f"/api/projects/{key}/profile",json=request).status_code == 422
+
+
+def test_analysis_validation():
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Model test","question":"Held-out response"}).json()["id"]
+    payload = {"csv_text":"id,x,y\na,1,2\nb,2,4\nc,3,6\nd,4,8\n",
+               "validation_csv":"id,x,y\ne,5,10\nf,6,12\ng,7,14\nh,8,16\n",
+               "observation_id":"id","source_kind":"synthetic",
+               "variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}],
+               "method":"regression","features":["x"]}
+    response = client.post(f"/api/projects/{key}/analysis", json=payload)
+    assert response.status_code == 200, response.text
+    assert response.json()["source_kind"] == "synthetic"
+    assert response.json()["independence_verified"] is False
+    payload["features"] = ["y"]
+    assert client.post(f"/api/projects/{key}/analysis", json=payload).status_code == 422
