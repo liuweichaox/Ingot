@@ -263,6 +263,7 @@ def verify_report(key: str, report_id: str):
                 raise ValueError("Profile requires one dataset")
             dataset = datasets[0]
             if (report["report_schema"] != "profile/1"
+                    or report["method"] != "descriptive-pairwise-pearson/1"
                     or report["snapshot_id"] != dataset["snapshot_id"]
                     or report["dataset"]["sha256"] != dataset["raw_sha256"]
                     or report["schema_sha256"] != dataset["schema_sha256"]
@@ -270,6 +271,14 @@ def verify_report(key: str, report_id: str):
                     or record["source_kind"] != dataset["source_kind"]):
                 raise ValueError("Profile dataset lineage mismatch")
         elif method in ("regression", "multivariate", "hypotheses"):
+            from dataclasses import asdict
+            from ingot_compute import regression, multivariate, inference
+            from ingot_core.artifacts import canonical_json
+            capability = {"regression": regression.CAPABILITY,
+                          "multivariate": multivariate.CAPABILITY,
+                          "hypotheses": inference.CAPABILITY}[method]
+            if canonical_json(report["body"]["capability"]) != canonical_json(asdict(capability)):
+                raise ValueError("Analysis capability mismatch")
             inputs = report["body"]["inputs"]
             if len(datasets) != 2:
                 raise ValueError("Analysis requires two datasets")

@@ -380,8 +380,9 @@ def test_regression_report_integrity(damage):
     assert client.get(url).status_code == 409
 
 
-@pytest.mark.parametrize("method", ["profile", "multivariate", "hypotheses"])
-def test_baseline_report_lineage(method):
+@pytest.mark.parametrize("damage", ["lineage", "method", "version", "contract"])
+@pytest.mark.parametrize("method", ["profile", "multivariate", "hypotheses", "regression"])
+def test_baseline_report_lineage(method, damage):
     import json
     from ingot_core.artifacts import digest
     client = TestClient(app)
@@ -397,7 +398,7 @@ def test_baseline_report_lineage(method):
         response = client.post(base+"/profile", json=payload)
     else:
         response = client.post(base+"/analysis", json={**payload,
-            "validation_csv":rows("b"), "method":method, "features":["x","z"]})
+            "validation_csv":rows("b"), "method":method, "features":["x"] if method == "regression" else ["x","z"]})
     assert response.status_code == 200, response.text
     record = response.json()
     url = base+"/reports/"+record["id"]+"/verify"
@@ -405,14 +406,20 @@ def test_baseline_report_lineage(method):
     assert valid.status_code == 200, valid.text
     assert valid.json()["report_integrity"]
     if method == "profile":
-        record["report"]["snapshot_id"] = "wrong"
+        field = {"lineage":"snapshot_id", "method":"method",
+                 "version":"report_schema", "contract":"schema_sha256"}[damage]
+        record["report"][field] = "wrong"
     else:
         artifact = record["report"]
         inputs = artifact["body"]["inputs"]
-        if method == "multivariate":
-            inputs["train_snapshot"] = "wrong"
+        if damage == "lineage":
+            if method == "multivariate":
+                inputs["train_snapshot"] = "wrong"
+            else:
+                inputs["training" if method == "regression" else "exploration"]["snapshot"] = "wrong"
         else:
-            inputs["exploration"]["snapshot"] = "wrong"
+            field = {"method":"identifier", "version":"version", "contract":"output_schema"}[damage]
+            artifact["body"]["capability"][field] = "wrong"
         artifact["sha256"] = digest(artifact["body"])
     record["sha256"] = api_main.store.digest(record)
     with api_main.store.connection() as db:
