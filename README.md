@@ -135,9 +135,9 @@ uv sync --locked
 uv run --locked pytest
 ```
 
-运行示例：[合成工业实验与证据报告](examples/industrial/README.md)。
+运行示例：[合成工业实验与证据报告](examples/industrial/README.zh-CN.md)。
 
-建议首先阅读 [架构](ARCHITECTURE.zh-CN.md), [文档索引](docs/README.zh-CN.md) 与 [工程规范](AGENTS.md)。
+建议首先阅读 [架构](ARCHITECTURE.zh-CN.md), [文档索引](docs/README.zh-CN.md) 与 [工程规范](docs/engineering.zh-CN.md)。
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
@@ -162,7 +162,7 @@ V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎�
 
 ## 参与贡献
 
-欢迎围绕科学方法、可复现计算、领域知识、验证方法及软件架构提出建议。贡献应遵循 [AGENTS.md](AGENTS.md)，保持双语文档一致，区分规划与实际实现。
+欢迎围绕科学方法、可复现计算、领域知识、验证方法及软件架构提出建议。贡献应遵循 [工程规范](docs/engineering.zh-CN.md)，保持双语文档一致，区分规划与实际实现。
 
 建议先在 [Issues](https://github.com/liuweichaox/Ingot/issues) 中讨论重大变更，再从自己的 fork 创建分支并提交 [Pull Request](https://github.com/liuweichaox/Ingot/pulls)。 请附验证方法、数据来源和已知限制；不要提交机密实验数据或密钥。
 
