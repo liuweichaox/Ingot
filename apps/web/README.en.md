@@ -22,3 +22,7 @@ npm run dev
 ```
 
 Open http://127.0.0.1:5173. See the [workbench design](../../docs/workbench.en.md).
+
+## Model service
+
+Set `INGOT_MODEL_ENDPOINT` (HTTPS Chat Completions endpoint), `INGOT_MODEL_NAME` and `INGOT_MODEL_API_KEY` before starting the API. With explicit consent, the assistant sends the question, variable definitions and optional reviewed knowledge, not raw CSV. Suggestions require human review and are not automatically executed.

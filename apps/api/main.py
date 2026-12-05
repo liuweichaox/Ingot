@@ -381,3 +381,26 @@ def search_knowledge(key: str, request: kb.Search):
             return kb.retrieve(kb.current(db,key),request.query)
     except ValueError as error:
         raise HTTPException(422,str(error)) from error
+
+
+from apps.api import assistant as ai
+
+@app.get("/api/settings")
+def system_settings():
+    return ai.settings()
+
+@app.post("/api/projects/{key}/assistant/suggest")
+def assistant_suggest(key: str, request: ai.Suggestion):
+    dataset=get_dataset(key,request.dataset_id)
+    if not request.consent:
+        raise HTTPException(422,"Explicit consent to send context to configured model required")
+    if not ai.settings()["configured"]:
+        raise HTTPException(503,"Model service is not configured")
+    with store.connection() as db:
+        snapshot=kb.current(db,key)
+    try:
+        result=ai.suggest(request,dataset,snapshot)
+    except Exception as error:
+        raise HTTPException(502,"Model request failed or returned an invalid proposal") from error
+    return store.record(key,get_project(key)["status"],{"method":"ai_suggestion","source_kind":dataset["source_kind"],
+        "dataset_ids":[dataset["id"]],"scientific_evidence":False,"report":result})

@@ -22,3 +22,7 @@ npm run dev
 ```
 
 打开 http://127.0.0.1:5173 。设计见[科研工作台](../../docs/workbench.md)。
+
+## 模型服务
+
+在启动 API 前设置 `INGOT_MODEL_ENDPOINT`（HTTPS Chat Completions 地址）、`INGOT_MODEL_NAME`、`INGOT_MODEL_API_KEY`。科研助手经明确同意后发送问题、变量定义及可选已审查知识，不发送原始 CSV。模型建议须人工审查，不自动执行。
