@@ -1,0 +1,20 @@
+# 科研工作台
+
+本地开发切片：创建研究项目、上传 CSV、显式变量与单位配置、真实引擎质量分析、图表和报告导出。项目暂存内存，重启丢失；不支持多用户或公网部署。
+
+在仓库根目录运行：
+
+```bash
+uv sync --locked
+uv run --with-requirements apps/api/requirements.txt uvicorn apps.api.main:app --host 127.0.0.1 --port 8000
+```
+
+另开终端：
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+打开 http://127.0.0.1:5173 。设计见[科研工作台](../../docs/workbench.md)。
