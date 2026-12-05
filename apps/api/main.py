@@ -257,16 +257,33 @@ def verify_report(key: str, report_id: str):
                 raise ValueError("Invalid computation artifact")
             artifact_integrity = True
         datasets = [get_dataset(key, dataset_id) for dataset_id in ids]
-        if record["method"] == "regression":
+        method = record["method"]
+        if method == "profile":
+            if len(datasets) != 1:
+                raise ValueError("Profile requires one dataset")
+            dataset = datasets[0]
+            if (report["report_schema"] != "profile/1"
+                    or report["snapshot_id"] != dataset["snapshot_id"]
+                    or report["dataset"]["sha256"] != dataset["raw_sha256"]
+                    or report["schema_sha256"] != dataset["schema_sha256"]
+                    or report["row_count"] != dataset["row_count"]
+                    or record["source_kind"] != dataset["source_kind"]):
+                raise ValueError("Profile dataset lineage mismatch")
+        elif method in ("regression", "multivariate", "hypotheses"):
             inputs = report["body"]["inputs"]
-            if len(datasets) != 2 or inputs["schema_sha256"] != datasets[0]["schema_sha256"]:
-                raise ValueError("Regression input mismatch")
-            for role, dataset in zip(("training", "validation"), datasets):
-                if (inputs[role]["snapshot"] != dataset["snapshot_id"]
-                        or inputs[role]["raw_sha256"] != dataset["raw_sha256"]
+            if len(datasets) != 2:
+                raise ValueError("Analysis requires two datasets")
+            if method == "multivariate":
+                references = [(inputs[role + "_snapshot"], inputs[role + "_raw_sha256"])
+                              for role in ("train", "validation")]
+            else:
+                roles = ("training" if method == "regression" else "exploration", "validation")
+                references = [(inputs[role]["snapshot"], inputs[role]["raw_sha256"]) for role in roles]
+            for (snapshot, raw), dataset in zip(references, datasets):
+                if (snapshot != dataset["snapshot_id"] or raw != dataset["raw_sha256"]
                         or dataset["schema_sha256"] != inputs["schema_sha256"]
                         or dataset["source_kind"] != record["source_kind"]):
-                    raise ValueError("Regression dataset lineage mismatch")
+                    raise ValueError("Analysis dataset lineage mismatch")
     except (ValueError, KeyError, TypeError, AttributeError) as error:
         raise HTTPException(409, "Report integrity check failed") from error
     return {"report_id": report_id, "report_integrity": True,

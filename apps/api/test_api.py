@@ -378,3 +378,43 @@ def test_regression_report_integrity(damage):
     with api_main.store.connection() as db:
         db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(record), report_id))
     assert client.get(url).status_code == 409
+
+
+@pytest.mark.parametrize("method", ["profile", "multivariate", "hypotheses"])
+def test_baseline_report_lineage(method):
+    import json
+    from ingot_core.artifacts import digest
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Lineage","question":"Test"}).json()["id"]
+    base = f"/api/projects/{key}"
+    def rows(prefix):
+        return "id,x,z,y\n" + "".join(
+            f"{prefix}{i},{i},{i%3},{2*i+3*(i%3)}\n" for i in range(1,13))
+    payload = {"csv_text":rows("a"), "observation_id":"id", "source_kind":"synthetic",
+               "variables":[{"name":"x","unit":"1"},{"name":"z","unit":"1"},
+                            {"name":"y","unit":"1","role":"response"}]}
+    if method == "profile":
+        response = client.post(base+"/profile", json=payload)
+    else:
+        response = client.post(base+"/analysis", json={**payload,
+            "validation_csv":rows("b"), "method":method, "features":["x","z"]})
+    assert response.status_code == 200, response.text
+    record = response.json()
+    url = base+"/reports/"+record["id"]+"/verify"
+    valid = client.get(url)
+    assert valid.status_code == 200, valid.text
+    assert valid.json()["report_integrity"]
+    if method == "profile":
+        record["report"]["snapshot_id"] = "wrong"
+    else:
+        artifact = record["report"]
+        inputs = artifact["body"]["inputs"]
+        if method == "multivariate":
+            inputs["train_snapshot"] = "wrong"
+        else:
+            inputs["exploration"]["snapshot"] = "wrong"
+        artifact["sha256"] = digest(artifact["body"])
+    record["sha256"] = api_main.store.digest(record)
+    with api_main.store.connection() as db:
+        db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(record), record["id"]))
+    assert client.get(url).status_code == 409
