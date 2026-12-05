@@ -30,7 +30,7 @@ def test_append_preserves_holdout(tmp_path):
     schema = Schema("id", (Variable("x", "1"), Variable("y", "1", "response")))
     proposal = propose(report, schema, 1, "protocol")
     approval = review(proposal, "r", "accepted_for_manual_reviewed_work", "test")
-    state = start(data, split, 10, 3, "synthetic")
+    state = start(data, split, 10, 2, "synthetic")
     measurement = {"run_id": "run-0001", "point": {"x": 3.}, "status": "completed",
                    "response": 5., "actual_cost": 3., "note": "synthetic"}
     def update(s, m, batch="c"):
@@ -150,9 +150,9 @@ def test_append_preserves_holdout(tmp_path):
     assert final.spent == 6
     assert len(final.rounds) == 2
     assert final.retired_holdouts == resumed.retired_holdouts
-    assert final.status == "requires_fresh_holdout"
+    assert final.status == "round_limit"
 
-    for status in ("ready", "round_limit", "budget_exhausted", "measurement_failed"):
+    for status in ("ready", "requires_fresh_holdout", "budget_exhausted", "measurement_failed"):
         with pytest.raises(ValueError):
             save(replace(final, status=status), tmp_path / f"{status}.json")
     checkpoint = tmp_path / "checkpoint.json"

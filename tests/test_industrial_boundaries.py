@@ -19,14 +19,14 @@ def test_core_does_not_depend_on_domain_or_application():
     for subsystem in CORE:
         for path in (ROOT / subsystem).rglob("*.py"):
             for name in imports(path):
-                assert name not in {"ingot_industrial", "ingot_cli"}, str(path)
+                assert name not in {"ingot_industrial", "apps"}, str(path)
                 if subsystem == "core":
                     assert not name.startswith("ingot_") or name == "ingot_core", str(path)
 
 
-def test_industrial_does_not_import_cli():
+def test_industrial_does_not_import_application():
     for path in (ROOT / "domains" / "industrial").rglob("*.py"):
-        assert "ingot_cli" not in set(imports(path)), str(path)
+        assert "apps" not in set(imports(path)), str(path)
 
 
 def test_core_subsystem_import_graph_is_acyclic():

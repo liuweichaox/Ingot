@@ -57,7 +57,7 @@ def test_reviewed_multivariate_run(tmp_path, monkeypatch):
 
     protocol = MultivariateProtocol(constraints, report.targets, report.axes, schema.digest,
                                     "synthetic protocol")
-    state = freeze_protocol(start(data, split, 10., 3, "synthetic"), protocol)
+    state = freeze_protocol(start(data, split, 10., 2, "synthetic"), protocol)
     assert screen_frozen(state, protocol).sha256 == report.sha256
     root = tmp_path / "evidence"
     from ingot_industrial.sources import archive_csv
@@ -86,6 +86,10 @@ def test_reviewed_multivariate_run(tmp_path, monkeypatch):
     approval2 = review(proposal2, "reviewer", "accepted_for_manual_reviewed_work", "test")
     final = incorporate(renewed, second, schema, idx, protocol.procedure, approval2,
                         [measurement], "reviewer", "fixture", "e", "es0", evidence_root=root)
+    assert final.status == "round_limit"
+    assert final.spent == 4
+    assert len(final.retired_holdouts) == 1
+    assert final.source_kind == "synthetic"
     history = discover_history(root, final)
     assert len(history) == 3
     assert replay_round(root, history[0])["environment_matched"]

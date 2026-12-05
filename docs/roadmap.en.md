@@ -1,6 +1,6 @@
 # Industrial R&D roadmap
 
-Industrial R&D is the sole product scope. Preserve the original stage sequence. Existing synthetic vertical slices do not constitute formal stage acceptance. The package remains a development version without real industrial acceptance.
+Industrial R&D is the sole product scope. Existing synthetic vertical slices do not constitute formal stage acceptance. The package remains a development version without real industrial acceptance.
 
 | Version | Delivery and acceptance |
 | --- | --- |
@@ -13,4 +13,11 @@ Industrial R&D is the sole product scope. Preserve the original stage sequence. 
 
 Initially focus on small-sample, expensive, multivariate industrial experiments. Expand industries and methods only when justified by concrete needs. No standalone basic-science platforms, replacement of industrial databases, MES, SCADA or LIMS, or autonomous equipment control.
 
-Record actual tests, scientific validation, limitations and failed gates for each stage. Close original acceptance gaps before expanding scope; archival features and synthetic tests do not replace scientific acceptance.
+Record actual tests, scientific validation, limitations and failed gates for each stage.
+
+## Industrial research acceptance requirements
+
+- Independent prospective batch validation, authenticated measurement provenance and human approvals, and calibrated uncertainty.
+- Evidence checks must cover content digests, protocol consistency, batch isolation, budgets, state continuity and raw CSV reconstruction. Digests do not establish authenticity; disjoint identifiers do not establish statistical independence.
+- Replay requires a compatible numerical environment. Fingerprints are not complete dependency locks or hardware attestations. Exclusive publication does not guarantee multi-file transactions, power-loss durability or rollback protection. Raw data requires access and retention controls.
+- Tests cover single- and multivariate research, evidence integrity, raw sources, concurrent publication and static dependency boundaries. Static checks do not prove all runtime boundaries. Use CI results for the exact revision.
