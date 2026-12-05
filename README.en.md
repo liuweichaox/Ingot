@@ -180,3 +180,7 @@ Project discussion and contact: [GitHub Issues](https://github.com/liuweichaox/I
 
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+
+### Industrial research commands
+
+Use `ingot research --help`, `ingot discover --help`, `ingot experiment --help` and `ingot evidence --help`. The legacy `ingot industrial` entry point remains compatible for now.
