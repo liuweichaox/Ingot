@@ -166,7 +166,6 @@ def rewrite(html,source,page):
         if name == "docs/adr/0001-root-monorepo.md":
             name = "docs/adr/0001-root-monorepo.en.md" if page.startswith("docs/en/") else "docs/adr/0001-root-monorepo.md"
         if name in PAGES:
-            # Language-switch links are explicit; ordinary document references stay local.
             result=rel(page,PAGES[name])
         elif name.startswith("assets/") and target.is_file():
             result=rel(page,name)
