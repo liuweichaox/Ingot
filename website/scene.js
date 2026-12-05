@@ -8,11 +8,13 @@ const trigger=document.createElement('button');trigger.type='button';trigger.cla
 const drawer=document.createElement('dialog');drawer.id='doc-drawer';drawer.className='doc-drawer';drawer.setAttribute('aria-label',zh?'文档导航':'Documentation navigation');
 const head=document.createElement('div');head.className='doc-drawer-head';const title=document.createElement('strong');title.textContent=zh?'文档导航':'Documentation';const close=document.createElement('button');close.type='button';close.className='doc-drawer-close';close.textContent=zh?'关闭':'Close';head.append(title,close);drawer.append(head);document.body.append(drawer);nav.prepend(trigger);
 const anchor=document.createComment('desktop navigation');sidebar.before(anchor);
+let closing=false;let closeTimer;const dismiss=()=>{if(!drawer.open||closing)return;closing=true;drawer.classList.remove('drawer-visible');const finish=()=>{clearTimeout(closeTimer);if(drawer.open)drawer.close();closing=false};if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else closeTimer=setTimeout(finish,260)};
 const sync=()=>{if(mobile.matches){drawer.append(sidebar)}else{if(drawer.open)drawer.close();anchor.after(sidebar)}};
-trigger.addEventListener('click',()=>{if(!drawer.open){drawer.showModal();trigger.setAttribute('aria-expanded','true');close.focus()}});
-close.addEventListener('click',()=>drawer.close());
-drawer.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');if(mobile.matches)trigger.focus()});
-drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX>r.right||e.clientX<r.left||e.clientY>r.bottom||e.clientY<r.top)drawer.close()}});
+trigger.addEventListener('click',()=>{if(!drawer.open){drawer.showModal();drawer.getBoundingClientRect();drawer.classList.add('drawer-visible');trigger.setAttribute('aria-expanded','true');close.focus()}});
+close.addEventListener('click',dismiss);
+drawer.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+drawer.addEventListener('close',()=>{clearTimeout(closeTimer);closing=false;drawer.classList.remove('drawer-visible');trigger.setAttribute('aria-expanded','false');if(mobile.matches)trigger.focus()});
+drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX>r.right||e.clientX<r.left||e.clientY>r.bottom||e.clientY<r.top)dismiss()}});
 sidebar.addEventListener('click',e=>{if(drawer.open&&e.target.closest('nav a'))drawer.close()});
 mobile.addEventListener('change',sync);sync();
 })();
