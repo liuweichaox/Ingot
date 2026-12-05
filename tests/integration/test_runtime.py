@@ -157,3 +157,46 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual(calls,[1])
             finally:
                 runner.close()
+
+    def test_concurrent_runners_do_not_duplicate_active_task(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        entered=Event()
+        release=Event()
+        calls=[]
+        def handler(i,d):
+            calls.append(1)
+            entered.set()
+            if not release.wait(10):
+                raise RuntimeError("test synchronization timeout")
+            return envelope(CAP,i,{},{"ok":True},{})
+        r=Registry()
+        r.register(CAP,handler)
+        r.seal()
+        with TemporaryDirectory() as d:
+            path=Path(d)/"run.db"
+            p=Plan((task("a"),),2)
+            def run():
+                runner=Runner(path,r)
+                try:
+                    return runner.run(p,{})
+                finally:
+                    runner.close()
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first=pool.submit(run)
+                try:
+                    self.assertTrue(entered.wait(10))
+                    second=pool.submit(run).result(timeout=15)
+                    self.assertEqual(second["status"],"interrupted_or_active")
+                    self.assertEqual(calls,[1])
+                finally:
+                    release.set()
+                self.assertEqual(first.result(timeout=15)["status"],"completed")
+            self.assertEqual(run()["status"],"completed")
+            self.assertEqual(calls,[1])
+            runner=Runner(path,r)
+            try:
+                self.assertEqual(runner.db.execute("SELECT number,state FROM attempts").fetchall(),[(1,"completed")])
+                self.assertEqual(runner.db.execute("SELECT COUNT(*) FROM checkpoint_bindings").fetchone()[0],1)
+            finally:
+                runner.close()
