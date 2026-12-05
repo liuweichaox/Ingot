@@ -1,6 +1,6 @@
 import pytest
 from apps.api.repositories.storage import Store
-import apps.api.routers.workbench as api_main
+from apps.api import state as api_main
 from fastapi.testclient import TestClient
 from apps.api.main import app
 
