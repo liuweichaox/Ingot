@@ -83,3 +83,32 @@ def active_artifact(dataset, request):
         path.write_bytes(dataset["csv_text"].encode("utf-8"))
         table = load_table(path, schema)
         return propose(table, spec, select, ACTIVE, {"numpy": np.__version__})
+
+
+class BayesianRequest(BaseModel):
+    dataset_id: str
+    question: str = Field(min_length=1,max_length=2000)
+    protocol: str = Field(min_length=1,max_length=2000)
+    candidates: list[Candidate] = Field(min_length=1,max_length=10000)
+    budget: FiniteFloat = Field(ge=0)
+    direction: Literal["maximize","minimize"] = "maximize"
+    acquisition: Literal["ei","ucb"] = "ei"
+    length_scale: FiniteFloat = Field(default=1,ge=.05,le=10)
+    noise: FiniteFloat = Field(default=.05,ge=.0001,le=2)
+    beta: FiniteFloat = Field(default=2,ge=0,le=20)
+    xi: FiniteFloat = Field(default=0,ge=0,le=2)
+
+def bayesian_artifact(dataset,request):
+    import numpy as np
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from ingot_data.table import load_table
+    from ingot_compute.bayesian import recommend,CAPABILITY
+    from ingot_scientist.bayesian import propose
+    schema=schema_for(dataset)
+    spec=request.model_dump(exclude={"dataset_id"})
+    spec["features"]=[v.name for v in schema.variables if v.role=="feature"]
+    with TemporaryDirectory() as folder:
+        path=Path(folder)/"input.csv"
+        path.write_bytes(dataset["csv_text"].encode("utf-8"))
+        return propose(load_table(path,schema),spec,recommend,CAPABILITY,{"numpy":np.__version__})

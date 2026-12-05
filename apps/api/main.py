@@ -554,3 +554,16 @@ def enqueue_suggestion(key: str,suggestion_id: str,background: BackgroundTasks):
         raise HTTPException(409,str(error)) from error
     background.add_task(drain_jobs)
     return {"job_id":identity}
+
+
+from apps.api.experiments import BayesianRequest,bayesian_artifact
+
+@app.post("/api/projects/{key}/experiments/bayesian",status_code=201)
+def create_bayesian_experiment(key: str,request: BayesianRequest):
+    dataset=get_dataset(key,request.dataset_id)
+    try:
+        artifact=bayesian_artifact(dataset,request)
+    except (ValueError,ArithmeticError,csv.Error) as error:
+        raise HTTPException(422,str(error)) from error
+    return store.record(key,"experiment_designed",{"method":"experiment_design","source_kind":dataset["source_kind"],
+        "dataset_ids":[dataset["id"]],"report":artifact})

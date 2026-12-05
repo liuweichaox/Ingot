@@ -275,3 +275,22 @@ def test_abandoned_queue_claim(tmp_path):
     assert list_jobs(queue,"a")[0]["state"]=="interrupted"
     assert list_jobs(queue,"b")[0]["id"]==second
     assert list_jobs(queue,"b")[0]["state"]=="completed"
+
+
+def test_bayesian_experiment_api():
+    client=TestClient(app)
+    key=client.post("/api/projects",json={"title":"GP","question":"Response target"}).json()["id"]
+    base=f"/api/projects/{key}"
+    dataset=client.post(base+"/datasets",json={"name":"Synthetic GP","csv_text":"id,x,y\n"+"".join(f"{i},{x},{-(x-.4)**2}\n" for i,x in enumerate((-1.,-.6,-.2,0.,.8,1.))),
+        "observation_id":"id","source_kind":"synthetic","variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}]}).json()
+    payload={"dataset_id":dataset["id"],"question":"Response target","protocol":"Manual review",
+        "candidates":[{"point":{"x":.4},"cost":1}],"budget":1}
+    proposal=client.post(base+"/experiments/bayesian",json=payload)
+    assert proposal.status_code==201,proposal.text
+    result=proposal.json()["report"]["body"]["result"]
+    assert result["status"]=="requires_review" and not result["execution_authorized"]
+    assert result["selected"]["cost"]<=1
+    payload["budget"]=0
+    assert client.post(base+"/experiments/bayesian",json=payload).json()["report"]["body"]["result"]["status"]=="blocked"
+    payload["candidates"][0]["point"]["x"]=99
+    assert client.post(base+"/experiments/bayesian",json=payload).status_code==422
