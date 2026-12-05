@@ -44,4 +44,3 @@ The first usable release must complete an end-to-end workflow from data to evide
 
 This document specifies the target product and development plan; implementation status is determined by code and tests. Follow the [roadmap](roadmap.en.md) for scientific acceptance and [architecture](../ARCHITECTURE.en.md) for module boundaries.
 
-Web is the unified user interface. Python APIs support programmatic research and integration. Remove command-line workflows after service migration and verification.
