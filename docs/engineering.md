@@ -14,3 +14,7 @@
 ## Python 环境
 
 默认使用标准 Python、pip 与 pyproject.toml。运行时不得依赖特定环境管理器。开发依赖通过 pip 25.1 及以上版本的 `--group dev` 安装。
+
+## 架构回归检查
+
+Python 子系统导入边界由 `tests/architecture/` 检查；API 回归使用 `python -m pytest apps/api/tests`。在 `apps/web` 执行 `npm run check:architecture` 检查静态模块依赖及循环，`npm run build` 同时执行该检查、类型检查和生产构建。官网分别构建 combined、home、docs 并检查部署链接。架构检查不能替代科学阶段验收，也不保证覆盖运行时动态依赖。
