@@ -65,7 +65,7 @@ def profile(key: str, request: ProfileRequest):
             if not table.rows or len(table.rows) > 10000:
                 raise ValueError("Expected 1 to 10000 observations")
             report = profile_service(table)
-            dataset = store.save_dataset(key, dataset_body(DatasetRequest(**request.model_dump(), name='Profile input'), table))
+            dataset = save_checked_dataset(key, dataset_body(DatasetRequest(**request.model_dump(), name='Profile input'), table))
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
     return store.record(key, "profiled", {"method": "profile", "source_kind": request.source_kind, "dataset_ids": [dataset["id"]], "report": report})
@@ -113,7 +113,7 @@ def analysis(key: str, request: AnalysisRequest):
     for label, content, table in (("Training", request.csv_text, train), ("Validation", request.validation_csv, validate)):
         data = DatasetRequest(name=label, csv_text=content, observation_id=request.observation_id,
                               variables=request.variables, source_kind=request.source_kind)
-        inputs.append(store.save_dataset(key, dataset_body(data, table))["id"])
+        inputs.append(save_checked_dataset(key, dataset_body(data, table))["id"])
     return store.record(key, "analyzed", {"method": request.method, "source_kind": request.source_kind,
             "independence_verified": False, "observation_overlap_checked": True,
             "dataset_ids": inputs, "parameters": {"features": request.features, "threshold": request.threshold}, "report": report})
@@ -150,6 +150,10 @@ def dataset_body(request, table):
             "raw_sha256": table.ref.sha256, "schema_sha256": table.schema.digest,
             "row_count": len(table.rows)}
 
+def save_checked_dataset(key, body):
+    stored = store.save_dataset(key, body)
+    return checked_dataset(body["id"], stored)
+
 @app.post("/api/projects/{key}/datasets", status_code=201)
 def create_dataset(key: str, request: DatasetRequest):
     get_project(key)
@@ -164,12 +168,13 @@ def create_dataset(key: str, request: DatasetRequest):
             body = dataset_body(request, table)
     except (ValueError, ArithmeticError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
-    return {k:v for k,v in store.save_dataset(key, body).items() if k != "csv_text"}
+    return {k:v for k,v in save_checked_dataset(key, body).items() if k != "csv_text"}
 
 @app.get("/api/projects/{key}/datasets")
 def list_datasets(key: str):
     get_project(key)
-    return store.datasets(key)
+    return [{k: v for k, v in checked_dataset(dataset_id, body).items() if k != "csv_text"}
+            for dataset_id, body in store.dataset_records(key)]
 
 @app.get("/api/projects/{key}/datasets/{dataset_id}")
 def get_dataset(key: str, dataset_id: str):
@@ -177,6 +182,9 @@ def get_dataset(key: str, dataset_id: str):
     body = store.dataset(key, dataset_id)
     if body is None:
         raise HTTPException(404, "Dataset not found")
+    return checked_dataset(dataset_id, body)
+
+def checked_dataset(dataset_id, body):
     try:
         request = DatasetRequest(**body)
         schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))

@@ -76,6 +76,11 @@ class Store:
             row = db.execute("SELECT body FROM datasets WHERE project_id=? AND id=?", (key, body["id"])).fetchone()
             return json.loads(row[0])
 
+    def dataset_records(self, key):
+        with self.connection() as db:
+            return [(row[0], json.loads(row[1])) for row in db.execute(
+                "SELECT id,body FROM datasets WHERE project_id=? ORDER BY rowid DESC", (key,))]
+
     def datasets(self, key):
         with self.connection() as db:
             return [{k:v for k,v in json.loads(row[0]).items() if k != "csv_text"}

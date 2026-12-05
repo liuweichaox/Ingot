@@ -326,6 +326,11 @@ def test_corrupt_dataset_rejected(field, value):
         db.execute("UPDATE datasets SET body=? WHERE project_id=? AND id=?",
                    (json.dumps(body), key, dataset_id))
     assert client.get(url).status_code == 409
+    assert client.get(base+"/datasets").status_code == 409
+    assert client.post(base+"/datasets", json={
+        "name":"Fixture", "csv_text":"id,x,y\na,1,2\nb,2,4\nc,3,6\n",
+        "observation_id":"id", "source_kind":"synthetic",
+        "variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}]}).status_code == 409
     assert client.post(url+"/profile").status_code == 409
     assert client.get(verify_url).status_code == 409
     assert len(client.get(base+"/reports").json()) == 1
