@@ -6,8 +6,8 @@ from ingot_core.artifacts import Capability, envelope, digest
 from ingot_core.registry import Registry
 from ingot_runtime.execution import Runner, Task, Plan
 from ingot_data.table import load_table
-from apps.api.experiments import schema_for
-from apps.api import services
+from apps.api.services.experiments import schema_for
+from apps.api.services import computation as services
 from ingot_scientist.policy import decide
 from ingot_core.artifacts import verify
 

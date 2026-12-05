@@ -1,6 +1,6 @@
 import pytest
-from apps.api.storage import Store
-import apps.api.main as api_main
+from apps.api.repositories.storage import Store
+import apps.api.routers.workbench as api_main
 from fastapi.testclient import TestClient
 from apps.api.main import app
 
@@ -209,7 +209,7 @@ def test_project_knowledge():
 
 
 def test_assistant_consent_and_scope(monkeypatch):
-    from apps.api import assistant
+    from apps.api.services import assistant
     from ingot_intelligence import ReplayModel
     monkeypatch.setenv("INGOT_MODEL_ENDPOINT","https://example.invalid/v1/chat/completions")
     monkeypatch.setenv("INGOT_MODEL_NAME","fixture")
@@ -233,7 +233,7 @@ def test_assistant_consent_and_scope(monkeypatch):
 
 
 def test_approved_assistant_execution(monkeypatch):
-    from apps.api import assistant
+    from apps.api.services import assistant
     from ingot_intelligence import ReplayModel
     monkeypatch.setenv("INGOT_MODEL_ENDPOINT","https://example.invalid/v1/chat/completions")
     monkeypatch.setenv("INGOT_MODEL_NAME","fixture")
@@ -263,8 +263,8 @@ def test_approved_assistant_execution(monkeypatch):
 
 
 def test_durable_queue(tmp_path):
-    from apps.api.jobs import enqueue,list_jobs,cancel,work_one
-    from apps.api.storage import Store
+    from apps.api.repositories.jobs import enqueue,list_jobs,cancel,work_one
+    from apps.api.repositories.storage import Store
     queue=Store(tmp_path/"queue.sqlite3")
     queue.create({"id":"a"})
     queue.create({"id":"b"})
@@ -282,8 +282,8 @@ def test_durable_queue(tmp_path):
 
 
 def test_abandoned_queue_claim(tmp_path):
-    from apps.api.jobs import enqueue,list_jobs,interrupt,work_one
-    from apps.api.storage import Store
+    from apps.api.repositories.jobs import enqueue,list_jobs,interrupt,work_one
+    from apps.api.repositories.storage import Store
     queue=Store(tmp_path/"recovery.sqlite3")
     queue.create({"id":"a"})
     queue.create({"id":"b"})

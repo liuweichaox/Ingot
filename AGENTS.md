@@ -17,6 +17,8 @@ Follow `docs/workbench.md` for Web and API product design and acceptance. Connec
 
 Web source is organized by responsibility: `src/main.tsx` bootstraps only; `app/` composes the application; `features/` owns research workflows; `components/` holds reusable presentation; `services/` owns API transport; `types/` holds shared contracts; `styles/` holds shared styling. Extract pages, layouts and hooks when they have actual independent responsibilities. Keep dependencies inward: app/pages/layouts compose features; features depend on shared layers; shared layers never import app or features. Use lowercase kebab-case directories and PascalCase React components. Do not create empty folders, redundant wrappers or duplicate scientific algorithms in Web. Verify TypeScript and production build after changes.
 
+API source uses `main.py` for application assembly, `routers/` for HTTP endpoints, `schemas/` for request and response contracts, `services/` for research orchestration, and `repositories/` for persistence. Routers compose services and repositories; services must not depend on routers; repositories must not depend on HTTP or scientific orchestration. Keep scientific algorithms in the engine. Split routers by resource as responsibilities become independent; preserve endpoint contracts and test isolation. Do not add empty layers or compatibility wrappers.
+
 ## Python tooling
 
 Use standard Python, pip and pyproject.toml as the default installation and execution interface. Do not require a specific environment manager at runtime.
