@@ -125,6 +125,8 @@ Dependencies will be introduced according to research needs, with license, compa
 
 ## Getting started
 
+The Web research workbench is the unified user interface. See [workbench setup](apps/web/README.en.md). Python APIs support programmatic research and integration.
+
 Git and Python 3.11 or later are required; 3.12 is recommended. Standard Python and pip are the default. The local research example needs no external services.
 
 ```bash
@@ -182,3 +184,7 @@ Project discussion and contact: [GitHub Issues](https://github.com/liuweichaox/I
 
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
+
+## Application entry point
+
+The Web workbench is the unified user interface. API services invoke the research engine directly; Python APIs support programmatic research and integration. Remove CLI code after service migration and verification; do not add CLI product features.

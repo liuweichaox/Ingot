@@ -1,13 +1,7 @@
-# apps — Application entry points
+# Applications
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+The Web workbench (`apps/web/`) is the unified user interface. `apps/api/` composes the research engine directly. Python APIs support programmatic research and integration.
 
-Compose implementations and expose user workflows; no scientific policy duplication.
+Existing CLI code is retained only until service migration and verification are complete, not as a product interface.
 
-Status: design only, not implemented.
-
-## Planned capabilities
-
-- `web/`
-- `api/`
-- `cli/`
+[Workbench design](../docs/workbench.en.md) · [Setup](web/README.en.md)

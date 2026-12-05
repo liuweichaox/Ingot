@@ -1,13 +1,7 @@
-# apps — 应用入口
+# 应用层
 
-[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
+Web 科研工作台（`apps/web/`）是统一用户入口；`apps/api/` 提供科研服务，直接组合核心引擎。Python API 支持程序化研究和系统集成。
 
-组装实现并提供用户工作流；不重复科学规则。
+现有命令行实现仅用于能力迁移和测试，完成服务迁移与验证后删除，不作为产品入口。
 
-状态：仅设计，尚未实现。
-
-## 计划能力
-
-- `web/`
-- `api/`
-- `cli/`
+[工作台设计](../docs/workbench.md) · [启动说明](web/README.md)

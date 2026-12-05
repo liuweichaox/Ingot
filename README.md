@@ -9,12 +9,12 @@
   <h1>Ingot</h1>
   <p><strong>开源工业科学发现引擎</strong></p>
   <p>从工业实验数据，到科学发现与问题解决。</p>
-  <p><a href="https://liuweichaox.github.io/Ingot/">官网</a> · <a href="https://liuweichaox.github.io/Ingot/docs/">文档站</a> · <a href="README.en.md">English</a> · <a href="ARCHITECTURE.zh-CN.md">架构文档</a> · <a href="docs/roadmap.zh-CN.md">研发路线</a> · <a href="https://github.com/liuweichaox/Ingot/issues">问题与建议</a></p>
+  <p><a href="https://liuweichaox.github.io/Ingot/">官网</a> · <a href="https://liuweichaox.github.io/Ingot/docs/">文档站</a> · <a href="README.en.md">English</a> · <a href="ARCHITECTURE.md">架构文档</a> · <a href="docs/roadmap.md">研发路线</a> · <a href="https://github.com/liuweichaox/Ingot/issues">问题与建议</a></p>
   <p>
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/liuweichaox/Ingot?style=flat-square"></a>
-    <a href="docs/roadmap.zh-CN.md"><img alt="Development stage: implementation" src="https://img.shields.io/badge/stage-implementation-3578A8?style=flat-square"></a>
+    <a href="docs/roadmap.md"><img alt="Development stage: implementation" src="https://img.shields.io/badge/stage-implementation-3578A8?style=flat-square"></a>
   </p>
   <p><strong>科学优先 · AI 原生 · 证据驱动</strong></p>
 </div>
@@ -125,6 +125,8 @@ Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、�
 
 ## 开始使用
 
+Web 科研工作台是统一用户入口。通过 [工作台启动说明](apps/web/README.md) 开展研究；Python API 面向程序化科研与集成。
+
 需要 Git 和 Python 3.11 或以上版本，推荐 3.12。使用标准 Python 与 pip。首个本地科研案例无需外部服务。
 
 ```bash
@@ -182,3 +184,7 @@ V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎�
 
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
+
+## 应用入口规范
+
+Web 科研工作台是统一用户入口，API 直接调用科研引擎，Python API 支持程序化科研与集成。现有命令行能力迁移至服务层并通过测试后删除；不新增命令行产品功能。
