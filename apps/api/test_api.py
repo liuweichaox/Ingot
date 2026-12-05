@@ -229,3 +229,22 @@ def test_approved_assistant_execution(monkeypatch):
     assert execution.status_code==200,execution.text
     assert execution.json()["report"]["workflow"]["status"]=="completed"
     assert client.post(url+"/execute").json()["id"]==execution.json()["id"]
+
+
+def test_durable_queue(tmp_path):
+    from apps.api.jobs import enqueue,list_jobs,cancel,work_one
+    from apps.api.storage import Store
+    queue=Store(tmp_path/"queue.sqlite3")
+    queue.create({"id":"a"})
+    queue.create({"id":"b"})
+    first=enqueue(queue,"a",{"x":1})
+    assert enqueue(queue,"a",{"x":1})==first
+    second=enqueue(queue,"a",{"x":2})
+    assert not cancel(queue,"b",second)
+    assert cancel(queue,"a",second)
+    assert work_one(queue,lambda key,inputs:{"status":"completed","value":inputs["x"]})
+    assert not work_one(queue,lambda key,inputs:None)
+    records=list_jobs(Store(queue.path),"a")
+    assert [r["state"] for r in records]==["cancelled","completed"]
+    assert records[1]["result"]["value"]==1
+    assert list_jobs(queue,"b")==[]

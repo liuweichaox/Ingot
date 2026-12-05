@@ -470,3 +470,40 @@ def execute_suggestion(key: str, suggestion_id: str):
     except ValueError as error:
         raise HTTPException(409,str(error)) from error
 
+
+
+from apps.api import jobs
+from fastapi import BackgroundTasks
+
+def drain_jobs():
+    while jobs.work_one(store,lambda key,inputs:run_research_task(key,ResearchTask(**inputs))):
+        pass
+
+@app.post("/api/projects/{key}/research-jobs",status_code=202)
+def enqueue_research_job(key: str,request: ResearchTask,background: BackgroundTasks):
+    get_dataset(key,request.training_id)
+    get_dataset(key,request.validation_id)
+    try:
+        identity=jobs.enqueue(store,key,request.model_dump())
+    except ValueError as error:
+        raise HTTPException(409,str(error)) from error
+    background.add_task(drain_jobs)
+    return {"job_id":identity}
+
+@app.get("/api/projects/{key}/research-jobs")
+def list_research_jobs(key: str):
+    get_project(key)
+    return jobs.list_jobs(store,key)
+
+@app.post("/api/projects/{key}/research-jobs/{identity}/cancel")
+def cancel_research_job(key: str,identity: str):
+    get_project(key)
+    if not jobs.cancel(store,key,identity):
+        raise HTTPException(409,"Only queued jobs can be cancelled")
+    return {"state":"cancelled"}
+
+@app.post("/api/projects/{key}/research-jobs/resume",status_code=202)
+def resume_queue(key: str,background: BackgroundTasks):
+    get_project(key)
+    background.add_task(drain_jobs)
+    return {"state":"scheduled"}
