@@ -151,7 +151,10 @@ def dataset_body(request, table):
             "row_count": len(table.rows)}
 
 def save_checked_dataset(key, body):
-    stored = store.save_dataset(key, body)
+    try:
+        stored = store.save_dataset(key, body)
+    except ValueError as error:
+        raise HTTPException(409, "Dataset integrity check failed") from error
     return checked_dataset(body["id"], stored)
 
 @app.post("/api/projects/{key}/datasets", status_code=201)
@@ -173,13 +176,20 @@ def create_dataset(key: str, request: DatasetRequest):
 @app.get("/api/projects/{key}/datasets")
 def list_datasets(key: str):
     get_project(key)
+    try:
+        records = store.dataset_records(key)
+    except ValueError as error:
+        raise HTTPException(409, "Dataset integrity check failed") from error
     return [{k: v for k, v in checked_dataset(dataset_id, body).items() if k != "csv_text"}
-            for dataset_id, body in store.dataset_records(key)]
+            for dataset_id, body in records]
 
 @app.get("/api/projects/{key}/datasets/{dataset_id}")
 def get_dataset(key: str, dataset_id: str):
     get_project(key)
-    body = store.dataset(key, dataset_id)
+    try:
+        body = store.dataset(key, dataset_id)
+    except ValueError as error:
+        raise HTTPException(409, "Dataset integrity check failed") from error
     if body is None:
         raise HTTPException(404, "Dataset not found")
     return checked_dataset(dataset_id, body)
@@ -319,7 +329,8 @@ def experiment_training_snapshot(key: str, proposal_id: str):
             if len(table.rows) > 10000:
                 raise ValueError("Training snapshot exceeds observation limit")
             dataset = dataset_body(request, table)
-        return store.publish_training(key, proposal_id, dataset, parent["id"], feedback["id"], added)
+        return store.publish_training(key, proposal_id, dataset, parent["id"], feedback["id"], added,
+                                      checked_dataset)
     except (ValueError, csv.Error) as error:
         raise HTTPException(422, str(error)) from error
 

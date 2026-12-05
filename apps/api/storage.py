@@ -105,15 +105,26 @@ class Store:
             db.execute("INSERT INTO reports VALUES (?,?,?)", (record["id"], key, json.dumps(record, allow_nan=False)))
             return record
 
-    def publish_training(self, key, proposal_id, dataset, parent_id, feedback_id, added):
+    def publish_training(self, key, proposal_id, dataset, parent_id, feedback_id, added, validate_dataset):
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
+            def validate_stored():
+                row = db.execute("SELECT body FROM datasets WHERE project_id=? AND id=?",
+                                 (key, dataset["id"])).fetchone()
+                try:
+                    body = json.loads(row[0]) if row else {}
+                except ValueError:
+                    body = {}
+                validate_dataset(dataset["id"], body)
+
             for row in db.execute("SELECT body FROM reports WHERE project_id=?", (key,)):
                 record = json.loads(row[0])
                 if record.get("proposal_id") == proposal_id and record["method"] == "training_update":
+                    validate_stored()
                     return record
             db.execute("INSERT OR IGNORE INTO datasets VALUES (?,?,?)",
                        (dataset["id"], key, json.dumps(dataset, allow_nan=False)))
+            validate_stored()
             record = {"id": uuid4().hex, "project_id": key, "proposal_id": proposal_id,
                       "created_at": datetime.now(timezone.utc).isoformat(), "method": "training_update",
                       "source_kind": dataset["source_kind"], "dataset_ids": [parent_id, dataset["id"]],

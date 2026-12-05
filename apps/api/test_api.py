@@ -113,6 +113,13 @@ def test_experiment_workflow():
     assert client.get(base+"/datasets/"+new_id).json()["row_count"] == 6
     assert client.get(base+"/datasets/"+dataset["id"]).json()["row_count"] == 2
     assert client.post(url+"/training-snapshot").json()["id"] == record["id"]
+    with api_main.store.connection() as db:
+        db.execute("UPDATE datasets SET body=? WHERE project_id=? AND id=?",
+                   ("{", key, new_id))
+    assert client.post(url+"/training-snapshot").status_code == 409
+    assert client.get(base+"/datasets/"+new_id).status_code == 409
+    assert client.get(base+"/datasets").status_code == 409
+
 
 
 def test_active_experiment_workflow():
