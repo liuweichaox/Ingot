@@ -105,3 +105,11 @@ def test_experiment_workflow():
     assert feedback.status_code == 200, feedback.text
     assert feedback.json()["report"]["body"]["result"]["actual_cost"] == 4
     assert client.post(url+"/feedback", json=payload).status_code == 409
+    snapshot = client.post(url+"/training-snapshot")
+    assert snapshot.status_code == 200, snapshot.text
+    record = snapshot.json()
+    assert record["report"]["added_observations"] == 4
+    new_id = record["report"]["training_dataset_id"]
+    assert client.get(base+"/datasets/"+new_id).json()["row_count"] == 6
+    assert client.get(base+"/datasets/"+dataset["id"]).json()["row_count"] == 2
+    assert client.post(url+"/training-snapshot").json()["id"] == record["id"]

@@ -99,3 +99,22 @@ class Store:
             record["sha256"] = self.digest(record)
             db.execute("INSERT INTO reports VALUES (?,?,?)", (record["id"], key, json.dumps(record, allow_nan=False)))
             return record
+
+    def publish_training(self, key, proposal_id, dataset, parent_id, feedback_id, added):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            for row in db.execute("SELECT body FROM reports WHERE project_id=?", (key,)):
+                record = json.loads(row[0])
+                if record.get("proposal_id") == proposal_id and record["method"] == "training_update":
+                    return record
+            db.execute("INSERT OR IGNORE INTO datasets VALUES (?,?,?)",
+                       (dataset["id"], key, json.dumps(dataset, allow_nan=False)))
+            record = {"id": uuid4().hex, "project_id": key, "proposal_id": proposal_id,
+                      "created_at": datetime.now(timezone.utc).isoformat(), "method": "training_update",
+                      "source_kind": dataset["source_kind"], "dataset_ids": [parent_id, dataset["id"]],
+                      "report": {"parent_dataset_id": parent_id, "training_dataset_id": dataset["id"],
+                                 "feedback_id": feedback_id, "added_observations": added,
+                                 "limitations": ["Training update only; use a fresh independent holdout"]}}
+            record["sha256"] = self.digest(record)
+            db.execute("INSERT INTO reports VALUES (?,?,?)", (record["id"], key, json.dumps(record, allow_nan=False)))
+            return record

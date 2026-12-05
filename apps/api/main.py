@@ -275,3 +275,36 @@ def submit_experiment_feedback(key: str, proposal_id: str, request: FeedbackRequ
             "source_kind": request.source_kind, "dataset_ids": proposal["dataset_ids"], "report": artifact})
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
+
+
+@app.post("/api/projects/{key}/experiments/{proposal_id}/training-snapshot")
+def experiment_training_snapshot(key: str, proposal_id: str):
+    from apps.api.training import augmented_csv
+    from ingot_core.artifacts import verify
+    proposal = experiment_record(key, proposal_id)
+    feedback = next((r for r in store.reports(key) if r.get("proposal_id") == proposal_id
+                     and r["method"] == "experiment_feedback"), None)
+    if feedback is None:
+        raise HTTPException(409, "Experiment feedback required")
+    if store.digest(feedback) != feedback.get("sha256") or not verify(feedback["report"]):
+        raise HTTPException(409, "Feedback integrity check failed")
+    parent = get_dataset(key, proposal["dataset_ids"][0])
+    result = feedback["report"]["body"]["result"]
+    if result["budget_exceeded"]:
+        raise HTTPException(409, "Budget overrun requires separate review")
+    if (parent["source_kind"] == "synthetic") != (result["source_kind"] == "synthetic"):
+        raise HTTPException(422, "Cannot mix synthetic and measured data")
+    try:
+        content, added = augmented_csv(parent, result["records"])
+        request = DatasetRequest(**{**parent, "csv_text": content, "name": ("Training update " + parent["name"])[:200]})
+        schema = Schema(request.observation_id, tuple(Variable(**v.model_dump()) for v in request.variables))
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "training.csv"
+            path.write_bytes(content.encode("utf-8"))
+            table = load_table(path, schema)
+            if len(table.rows) > 10000:
+                raise ValueError("Training snapshot exceeds observation limit")
+            dataset = dataset_body(request, table)
+        return store.publish_training(key, proposal_id, dataset, parent["id"], feedback["id"], added)
+    except (ValueError, csv.Error) as error:
+        raise HTTPException(422, str(error)) from error
