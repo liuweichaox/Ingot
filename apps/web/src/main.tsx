@@ -5,6 +5,7 @@ import './style.css';
 import {Results} from './Results';
 import {Experiments} from './Experiments';
 import {ResearchTasks} from './ResearchTasks';
+import {Knowledge} from './Knowledge';
 
 type Project={id:string;title:string;question:string;status:string};
 type Variable={name:string;unit:string;role:string};
@@ -52,7 +53,8 @@ function App(){
  {tab==='reports'&&<><section><h2>历史证据报告</h2>{reportTable}</section>{active&&<section><div className="section-head"><h2>{methods[active.method]??active.method}</h2><div className="actions"><button className="secondary" onClick={()=>exportReport(active)}>导出 JSON</button><button disabled={busy} onClick={()=>void run(async()=>setVerified(await api<Verification>(path+'/reports/'+active.id+'/verify')))}>验证完整性</button></div></div><p>{sourceLabel(active.source_kind)} · {active.id}</p>{active.method==='profile'&&<QualityChart report={active}/>}<h3>关联数据集</h3>{active.dataset_ids?.map(id=><p className="hash" key={id}>{datasets.find(d=>d.id===id)?.name??id}</p>)}{verified&&<div className="verification">报告完整性：{verified.report_integrity?'通过':'未通过'} · 数据完整性：{verified.dataset_integrity?'通过':'未通过'}<p>科学有效性未独立验证</p></div>}<h3>科研结果</h3><Results method={active.method} report={active.report}/></section>}</>}
  {tab==='experiments'&&(selected?<Experiments key={selected} datasets={datasets} reports={reports} path={path} busy={busy} run={run} refresh={()=>refresh(selected)} api={api}/>:<section>请选择研究项目</section>)}
  {(tab==='autonomy'||tab==='monitor')&&(selected?<ResearchTasks key={selected} datasets={datasets} path={path} busy={busy} run={run} api={api} monitor={tab==='monitor'}/>:<section>请选择研究项目</section>)}
- {['knowledge','settings'].includes(tab)&&<section className="empty"><h2>{modules.find(m=>m[0]===tab)?.[1]}</h2><p>科研服务尚未接入。</p></section>}
- </div></main>{assistant&&<aside className="assistant"><div className="section-head"><h2>AI 科研助手</h2><button className="quiet" onClick={()=>setAssistant(false)}>关闭</button></div><h3>研究上下文</h3><p>{current?.title??'未选择项目'}</p><p>{current?.question}</p><p className="muted">模型服务尚未接入。</p></aside>}</div>
+ {tab==='knowledge'&&(selected?<Knowledge key={selected} path={path} busy={busy} run={run} api={api}/>:<section>请选择研究项目</section>)}
+ {['settings'].includes(tab)&&<section className="empty"><h2>{modules.find(m=>m[0]===tab)?.[1]}</h2><p>科研服务尚未接入。</p></section>}
+ </div></main>{assistant&&<aside className="assistant"><div className="section-head"><h2>AI 科研助手</h2><button className="quiet" onClick={()=>setAssistant(false)}>关闭</button></div><h3>研究上下文</h3><p>{current?.title??'未选择项目'}</p><p>{current?.question}</p>{selected&&<Knowledge key={selected} path={path} busy={busy} run={run} api={api} searchOnly/>}<p className="muted">模型服务尚未接入。</p></aside>}</div>
 }
 createRoot(document.getElementById('root')!).render(<App/>);

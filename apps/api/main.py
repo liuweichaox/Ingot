@@ -349,3 +349,35 @@ def list_research_tasks(key: str):
                 "SELECT task,number,state FROM attempts WHERE run_id=? ORDER BY number", (run_id,))]
             result.append({"run_id":run_id,"inputs":inputs,"attempts":attempts})
         return result
+
+
+from apps.api import knowledge as kb
+
+@app.get("/api/projects/{key}/knowledge")
+def get_knowledge(key: str):
+    get_project(key)
+    with store.connection() as db:
+        return kb.view(kb.current(db,key))
+
+@app.post("/api/projects/{key}/knowledge/claims")
+def add_knowledge(key: str, request: kb.Entry):
+    get_project(key)
+    try:
+        return kb.change(store,key,request)
+    except RuntimeError as error:
+        raise HTTPException(409,str(error)) from error
+    except ValueError as error:
+        raise HTTPException(422,str(error)) from error
+
+@app.post("/api/projects/{key}/knowledge/reviews")
+def review_knowledge(key: str, request: kb.ReviewEntry):
+    return add_knowledge(key,request)
+
+@app.post("/api/projects/{key}/knowledge/search")
+def search_knowledge(key: str, request: kb.Search):
+    get_project(key)
+    try:
+        with store.connection() as db:
+            return kb.retrieve(kb.current(db,key),request.query)
+    except ValueError as error:
+        raise HTTPException(422,str(error)) from error
