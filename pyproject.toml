@@ -9,11 +9,8 @@ description = "Evidence-driven scientific research engine, initial vertical slic
 requires-python = ">=3.11"
 dependencies = ["numpy==2.2.6"]
 
-[project.scripts]
-ingot = "ingot_cli:main"
-
 [tool.setuptools]
-packages = ["ingot_core", "ingot_data", "ingot_compute", "ingot_discovery", "ingot_scientist", "ingot_cli", "ingot_runtime", "ingot_intelligence", "ingot_knowledge", "ingot_industrial"]
+packages = ["ingot_core", "ingot_data", "ingot_compute", "ingot_discovery", "ingot_scientist", "ingot_runtime", "ingot_intelligence", "ingot_knowledge", "ingot_industrial"]
 
 [tool.setuptools.package-dir]
 ingot_core = "core/ingot_core"
@@ -21,7 +18,6 @@ ingot_data = "data/ingot_data"
 ingot_compute = "compute/ingot_compute"
 ingot_discovery = "discovery/ingot_discovery"
 ingot_scientist = "scientist/ingot_scientist"
-ingot_cli = "apps/cli/ingot_cli"
 ingot_runtime = "runtime/ingot_runtime"
 ingot_intelligence = "intelligence/ingot_intelligence"
 ingot_knowledge = "knowledge/ingot_knowledge"
@@ -38,5 +34,5 @@ target-version = "py311"
 
 [tool.pyright]
 pythonVersion = "3.11"
-include = ["core", "data", "compute", "knowledge", "intelligence", "discovery", "scientist", "runtime", "apps/cli", "domains/industrial"]
+include = ["core", "data", "compute", "knowledge", "intelligence", "discovery", "scientist", "runtime", "domains/industrial"]
 typeCheckingMode = "basic"
