@@ -13,3 +13,21 @@ html{scrollbar-gutter:stable}
 @media(min-width:1280px){.docs{grid-template-columns:220px minmax(0,1fr) 180px}}
 @media(max-width:1000px){.docs{grid-template-columns:190px minmax(0,1fr);gap:24px;padding-inline:24px}}
 @media(max-width:700px){.docs{display:block;padding:24px 18px 48px}.nav{padding:10px 18px;gap:10px 14px}.nav .spacer{display:none}.nav .brand{flex-basis:100%}}
+
+/* Mobile document navigation: collapsed by default, accessible touch targets. */
+.mobile-doc-toggle{display:none}
+@media(max-width:700px){
+.docs>.sidebar{position:static;max-height:none;overflow:visible;padding:0;border:1px solid var(--line);border-radius:8px;margin:0 0 24px}
+.mobile-doc-toggle{display:flex;align-items:center;justify-content:space-between;min-height:48px;width:100%;padding:10px 14px;background:var(--soft);color:var(--ink);border:0;border-radius:8px;font:600 15px var(--sans);text-align:left;cursor:pointer}
+.mobile-doc-toggle::after{content:'+';font-size:20px;font-weight:400}
+.mobile-doc-toggle[aria-expanded=true]::after{content:'−'}
+.sidebar.mobile-ready:not(.mobile-open)>:not(.mobile-doc-toggle){display:none}
+.sidebar.mobile-open{padding-bottom:12px}
+.sidebar .doc-filter-label{margin:12px 14px 6px}
+#doc-filter{display:block;width:calc(100% - 28px);margin:0 14px;font-size:16px;min-height:44px}
+#doc-filter-status{margin:4px 14px}
+.sidebar nav{display:flex;flex-direction:column;padding:0 10px;gap:2px}
+.sidebar nav a{display:flex;align-items:center;min-height:44px;font-size:14px;padding:8px 12px}
+.sidebar nav a[hidden]{display:none}
+.sidebar nav h3{margin:12px 12px 4px}
+}
