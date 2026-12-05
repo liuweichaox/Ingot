@@ -138,3 +138,21 @@ def test_active_experiment_workflow():
     assert client.post(url+"/training-snapshot").status_code == 200
     spec["candidates"][0]["point"]["x"] = 99
     assert client.post(base+"/experiments/active", json=spec).status_code == 422
+
+
+def test_research_task_checkpoints():
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Task","question":"Association"}).json()["id"]
+    base = f"/api/projects/{key}"
+    def dataset(prefix):
+        return client.post(base+"/datasets", json={"name":prefix,"csv_text":"id,x,y\n"+"".join(f"{prefix}{i},{i},{2*i}\n" for i in range(1,9)),
+            "observation_id":"id","source_kind":"synthetic","variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}]}).json()["id"]
+    payload = {"training_id":dataset("a"),"validation_id":dataset("b"),"features":["x"]}
+    first = client.post(base+"/research-tasks", json=payload)
+    assert first.status_code == 200, first.text
+    assert first.json()["status"] == "completed", first.text
+    assert client.post(base+"/research-tasks", json=payload).json() == first.json()
+    tasks = client.get(base+"/research-tasks").json()
+    assert len(tasks) == 1 and len(tasks[0]["attempts"]) == 3
+    other = client.post("/api/projects", json={"title":"Other","question":"Isolation"}).json()["id"]
+    assert client.get(f"/api/projects/{other}/research-tasks").json() == []

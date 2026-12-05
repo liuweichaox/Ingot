@@ -319,3 +319,33 @@ def create_active_experiment(key: str, request: ActiveRequest):
         raise HTTPException(422, str(error)) from error
     return store.record(key, "experiment_designed", {"method": "experiment_design",
         "source_kind": dataset["source_kind"], "dataset_ids": [dataset["id"]], "report": artifact})
+
+
+from apps.api.tasks import ResearchTask, workflow
+
+@app.post("/api/projects/{key}/research-tasks")
+def run_research_task(key: str, request: ResearchTask):
+    train = get_dataset(key, request.training_id)
+    validation = get_dataset(key, request.validation_id)
+    try:
+        result = workflow(key, request, train, validation, store.path)
+    except (ValueError, ArithmeticError, csv.Error) as error:
+        raise HTTPException(422, str(error)) from error
+    return result
+
+@app.get("/api/projects/{key}/research-tasks")
+def list_research_tasks(key: str):
+    import json
+    get_project(key)
+    with store.connection() as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='runs'").fetchone():
+            return []
+        result = []
+        for run_id, manifest in db.execute("SELECT id,manifest FROM runs ORDER BY rowid DESC"):
+            inputs = json.loads(manifest)["inputs"]
+            if inputs.get("project_id") != key:
+                continue
+            attempts = [{"task":task,"number":number,"state":state} for task,number,state in db.execute(
+                "SELECT task,number,state FROM attempts WHERE run_id=? ORDER BY number", (run_id,))]
+            result.append({"run_id":run_id,"inputs":inputs,"attempts":attempts})
+        return result
