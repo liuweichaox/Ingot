@@ -133,7 +133,8 @@ Ingot/
 ├── apps/
 │   ├── web/
 │   ├── api/
-│   └── cli/
+│   ├── web/
+│   └── api/
 ├── tests/
 │   ├── unit/
 │   ├── integration/
