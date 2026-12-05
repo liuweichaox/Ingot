@@ -206,7 +206,3 @@ Python is the initial scientific language; React/TypeScript and FastAPI are appl
 ## Evaluation and delivery
 
 First vertical slice: authorized or synthetic tabular experiments, quality report, reproducible baseline analysis, candidate associations, independent checks, evidence report and next-step recommendation. Compare against simple statistical baselines and expert review. Measure false discoveries, reproducibility, calibration, solution success on predefined criteria, experiment cost and time; report denominators and uncertainty. Do not claim industrial readiness or breakthroughs before independent validation. Add advanced ML, RL, multimodal and autonomous laboratory integrations only when a concrete problem warrants them.
-
-## Application entry point
-
-The Web workbench is the unified user interface. API services invoke the research engine directly; Python APIs support programmatic research and integration. Remove CLI code after service migration and verification; do not add CLI product features.

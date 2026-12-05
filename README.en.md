@@ -184,7 +184,3 @@ Project discussion and contact: [GitHub Issues](https://github.com/liuweichaox/I
 
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
-
-## Application entry point
-
-The Web workbench is the unified user interface. API services invoke the research engine directly; Python APIs support programmatic research and integration. Remove CLI code after service migration and verification; do not add CLI product features.
