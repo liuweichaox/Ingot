@@ -1,5 +1,6 @@
 """Local, single-user research workbench composition root."""
 import csv
+from typing import Literal
 from hashlib import sha256
 import os
 from apps.api.storage import Store
