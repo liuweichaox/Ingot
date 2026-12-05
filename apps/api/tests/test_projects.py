@@ -4,6 +4,49 @@ from apps.api import state as api_main
 from fastapi.testclient import TestClient
 from apps.api.main import app
 
+
+def test_delete_and_restore_project_evidence():
+    client = TestClient(app)
+    project = client.post("/api/projects", json={"title": "Reversible", "question": "Keep evidence"}).json()
+    other = client.post("/api/projects", json={"title": "Other", "question": "Stay visible"}).json()
+    base = f"/api/projects/{project['id']}"
+    report = client.post(base + "/profile", json={
+        "csv_text": "id,x,y\na,1,2\nb,2,4\n",
+        "observation_id": "id",
+        "source_kind": "synthetic",
+        "variables": [{"name": "x", "unit": "1"}, {"name": "y", "unit": "1", "role": "response"}],
+    })
+    assert report.status_code == 200, report.text
+    report_id = report.json()["id"]
+    assert client.delete(base).status_code == 200
+    assert client.delete(base).status_code == 200
+    assert [item["id"] for item in client.get("/api/projects").json()] == [other["id"]]
+    assert [item["id"] for item in client.get("/api/projects/deleted").json()] == [project["id"]]
+    assert client.get(base).status_code == 404
+    assert client.get(base + "/datasets").status_code == 404
+    assert client.get(f"{base}/reports/{report_id}/verify").status_code == 404
+    assert client.post(base + "/restore").status_code == 200
+    assert client.get("/api/projects/deleted").json() == []
+    assert client.get(base).json()["status"] == "profiled"
+    assert client.get(f"{base}/reports/{report_id}/verify").json()["replay_verified"] is True
+
+
+def test_delete_project_with_active_job_is_rejected():
+    from apps.api.repositories import jobs
+
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title": "Queued", "question": "Wait for completion"}).json()["id"]
+    job = jobs.enqueue(api_main.store, key, {})
+    base = f"/api/projects/{key}"
+    blocked = client.delete(base)
+    assert blocked.status_code == 409
+    assert blocked.json()["code"] == "project_has_active_jobs"
+    assert client.get(base).status_code == 200
+    assert jobs.cancel(api_main.store, key, job)
+    assert client.delete(base).status_code == 200
+    with pytest.raises(ValueError, match="项目已删除"):
+        jobs.enqueue(api_main.store, key, {})
+
 def test_project_profile():
     client = TestClient(app)
     p = client.post("/api/projects", json={"title":"Synthetic test","question":"Explore response"})
@@ -109,3 +152,23 @@ def test_corrupt_dataset_rejected(field, value):
     assert client.post(url+"/profile").status_code == 409
     assert client.get(verify_url).status_code == 409
     assert len(client.get(base+"/reports").json()) == 1
+
+
+
+def test_project_contract_is_independent_of_requested_language():
+    client = TestClient(app)
+    created = client.post("/api/projects", json={"title": "材料疲劳", "question": "Original question"})
+    path = f"/api/projects/{created.json()['id']}"
+    english = {"Accept-Language": "en"}
+    chinese = {"Accept-Language": "zh-CN"}
+
+    assert client.get(path, headers=english).json() == client.get(path, headers=chinese).json() == created.json()
+    missing = client.get("/api/projects/missing", headers=english)
+    assert missing.status_code == 404
+    assert missing.json() == client.get("/api/projects/missing", headers=chinese).json()
+    assert missing.json() == {"code": "project_not_found", "detail": "Project not found"}
+
+    invalid = client.post("/api/projects", json={}, headers=chinese)
+    assert invalid.status_code == 422
+    assert invalid.json()["code"] == "invalid_request"
+    assert {issue["loc"][-1] for issue in invalid.json()["detail"]} == {"title", "question"}

@@ -2,7 +2,9 @@
 from uuid import uuid4
 from apps.api.schemas.research import Project
 from fastapi import APIRouter, HTTPException
+from apps.api.schemas.errors import ApiError
 from apps.api import state
+from apps.api.repositories.storage import ProjectHasActiveJobs, ProjectLimitReached
 
 router = APIRouter()
 
@@ -14,23 +16,45 @@ def health():
 def list_projects():
     return state.store.list_projects()
 
+@router.get("/api/projects/deleted")
+def list_deleted_projects():
+    return state.store.deleted_projects()
+
+@router.delete("/api/projects/{key}")
+def delete_project(key: str):
+    try:
+        if not state.store.delete_project(key):
+            raise ApiError(404, "project_not_found", "Project not found")
+    except ProjectHasActiveJobs as error:
+        raise ApiError(409, "project_has_active_jobs", str(error)) from error
+    return {"status": "deleted"}
+
+@router.post("/api/projects/{key}/restore")
+def restore_project(key: str):
+    try:
+        if not state.store.restore_project(key):
+            raise ApiError(404, "project_not_found", "Deleted project not found")
+    except ProjectLimitReached as error:
+        raise ApiError(409, "project_limit_reached", str(error)) from error
+    return {"status": "restored"}
+
 @router.post("/api/projects", status_code=201)
 def create_project(request: Project):
     if not request.title.strip() or not request.question.strip():
-        raise HTTPException(422, "Title and question must not be blank")
+        raise ApiError(422, "project_fields_required", "Title and question must not be blank")
     key = uuid4().hex
     project = {"id": key, **request.model_dump(), "status": "created"}
     try:
         state.store.create(project)
-    except ValueError as error:
-        raise HTTPException(409, str(error)) from error
+    except ProjectLimitReached as error:
+        raise ApiError(409, "project_limit_reached", str(error)) from error
     return project
 
 @router.get("/api/projects/{key}")
 def get_project(key: str):
     project = state.store.project(key)
     if project is None:
-        raise HTTPException(404, "Project not found")
+        raise ApiError(404, "project_not_found", "Project not found")
     return project
 
 @router.get("/api/projects/{key}/reports")

@@ -2,40 +2,34 @@ import { LayoutDashboard, FolderOpen, Database, ChartNoAxesCombined, BookOpen, F
 
 export const navigation = [
   {
-    label: "工作区",
+    label: "workspace",
     items: [
-      {key: "overview", icon: LayoutDashboard, path: "/", label: "科研概览"},
-      {key: "projects", icon: FolderOpen, path: "/projects", label: "研究项目"},
-      {key: "data", icon: Database, path: "/datasets", label: "工业数据"},
+      {key: "overview", icon: LayoutDashboard, path: "/", label: "researchOverview"},
+      {key: "projects", icon: FolderOpen, path: "/projects", label: "researchProjects"},
+      {key: "data", icon: Database, path: "/datasets", label: "industrialData"},
     ],
   },
   {
-    label: "科研",
+    label: "research",
     items: [
-      {key: "model", icon: ChartNoAxesCombined, path: "/analysis", label: "科学计算"},
-      {key: "knowledge", icon: BookOpen, path: "/knowledge", label: "科学知识"},
-      {key: "discovery", icon: FlaskConical, path: "/discovery", label: "科学发现"},
-      {key: "autonomy", icon: ListChecks, path: "/research-tasks", label: "自主科研"},
-      {key: "experiments", icon: TestTubes, path: "/experiments", label: "实验管理"},
+      {key: "model", icon: ChartNoAxesCombined, path: "/analysis", label: "scientificComputing"},
+      {key: "knowledge", icon: BookOpen, path: "/knowledge", label: "scientificKnowledge"},
+      {key: "discovery", icon: FlaskConical, path: "/discovery", label: "scientificDiscovery"},
+      {key: "autonomy", icon: ListChecks, path: "/research-tasks", label: "autonomousResearch"},
+      {key: "experiments", icon: TestTubes, path: "/experiments", label: "experimentManagement"},
     ],
   },
   {
-    label: "管理",
+    label: "administration",
     items: [
-      {key: "monitor", icon: Activity, path: "/runs", label: "运行监控"},
-      {key: "settings", icon: Settings2, path: "/settings", label: "系统设置"},
+      {key: "monitor", icon: Activity, path: "/runs", label: "runMonitor"},
+      {key: "settings", icon: Settings2, path: "/settings", label: "systemSettings"},
     ],
   },
 ];
 
-export const evidencePage = {key: "reports", path: "/reports", label: "科研证据"};
+export const evidencePage = {key: "reports", path: "/reports", label: "researchEvidence"};
 export const modules = [...navigation.flatMap(group => group.items), evidencePage];
-
-export function pageFromLocation(location: Location) {
-  if (location.pathname === "/" && location.hash === "#settings") return "settings";
-  const pathname = location.pathname.replace(/\/$/, "") || "/";
-  return modules.find(page => page.path === pathname)?.key ?? "overview";
-}
 
 export function pathForPage(key: string) {
   return modules.find(page => page.key === key)?.path;

@@ -1,4 +1,6 @@
-import {useState} from "react";
+import {useTranslation} from "react-i18next";
+import type {TFunction} from "i18next";
+import {useMemo, useState} from "react";
 import {
   createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, useReactTable,
   type SortingState,
@@ -7,36 +9,51 @@ import {ArrowDown, ArrowUp, ArrowUpDown} from "lucide-react";
 import {Badge} from "../../components/ui/badge";
 import {Button} from "../../components/ui/button";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "../../components/ui/table";
-import type {Evidence} from "../../types/research";
+import type {Dataset, Evidence} from "../../types/research";
 import {methods, sourceLabel} from "../../types/labels";
 
-const reportTime = new Intl.DateTimeFormat("zh-CN", {
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
 const column = createColumnHelper<Evidence>();
-const columns = [
-  column.accessor("method", {header: "科研方法", cell: info => methods[info.getValue()] ?? info.getValue()}),
-  column.accessor("source_kind", {header: "来源", cell: info => (
-    <Badge variant="secondary">{sourceLabel(info.getValue())}</Badge>
-  )}),
-  column.accessor("created_at", {
-    header: "生成时间",
-    sortingFn: (left, right) => Date.parse(left.original.created_at) - Date.parse(right.original.created_at),
-    cell: info => {
-      const value = info.getValue();
-      const timestamp = new Date(value);
-      return <time dateTime={value}>{Number.isNaN(timestamp.getTime()) ? "—" : reportTime.format(timestamp)}</time>;
-    },
-  }),
-];
 
-export function ReportTable({reports, openReport}: {reports: Evidence[]; openReport: (report: Evidence) => void}) {
+function reportColumns(t: TFunction, locale: string | undefined, datasets: Dataset[]) {
+  const reportTime = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
+  const names = new Map(datasets.map(dataset => [dataset.id, dataset.name]));
+  return [
+    column.accessor("method", {header: t("researchMethod121"), cell: info => {
+      const method = info.getValue();
+      return methods[method] ? t(methods[method]) : method;
+    }}),
+    column.display({
+      id: "datasets",
+      header: t("linkedDatasets"),
+      cell: ({row}) => row.original.dataset_ids?.map(id => names.get(id) ?? id).join(" · ") || "—",
+    }),
+    column.accessor("source_kind", {header: t("source"), cell: info => (
+      <Badge variant="secondary">{t(sourceLabel(info.getValue()))}</Badge>
+    )}),
+    column.accessor("created_at", {
+      header: t("createdAt"),
+      sortingFn: (left, right) => Date.parse(left.original.created_at) - Date.parse(right.original.created_at),
+      cell: info => {
+        const value = info.getValue();
+        const timestamp = new Date(value);
+        return <time dateTime={value}>{Number.isNaN(timestamp.getTime()) ? "—" : reportTime.format(timestamp)}</time>;
+      },
+    }),
+  ];
+}
+
+export function ReportTable({reports, datasets, openReport}: {reports: Evidence[]; datasets: Dataset[]; openReport: (report: Evidence) => void}) {
+ const {t, i18n} = useTranslation();
+  const locale = i18n.resolvedLanguage;
+  const columns = useMemo(() => reportColumns(t, locale, datasets), [t, locale, datasets]);
   const [sorting, setSorting] = useState<SortingState>([]);
   const table = useReactTable({
     data: reports,
@@ -47,7 +64,7 @@ export function ReportTable({reports, openReport}: {reports: Evidence[]; openRep
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
-  if (!reports.length) return <p className="empty">暂无科研报告</p>;
+  if (!reports.length) return <p className="empty">{t("noReportsYet")}</p>;
 
   return (
     <Table className="report-table">
@@ -69,7 +86,7 @@ export function ReportTable({reports, openReport}: {reports: Evidence[]; openRep
                 </TableHead>
               );
             })}
-            <TableHead scope="col" className="text-right">操作</TableHead>
+            <TableHead scope="col" className="text-right">{t("actions")}</TableHead>
           </TableRow>
         ))}
       </TableHeader>
@@ -80,7 +97,7 @@ export function ReportTable({reports, openReport}: {reports: Evidence[]; openRep
               <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
             ))}
             <TableCell className="text-right">
-              <Button type="button" size="xs" variant="ghost" onClick={() => openReport(row.original)}>查看证据</Button>
+              <Button type="button" size="xs" variant="ghost" onClick={() => openReport(row.original)}>{t("viewEvidence")}</Button>
             </TableCell>
           </TableRow>
         ))}

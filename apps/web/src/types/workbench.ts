@@ -9,7 +9,7 @@ export interface WorkbenchState {
  active: Evidence|null;
  verified: Verification|null;
  busy: boolean;
- error: string;
+ error: Error|null;
  assistant: boolean;
  current: Project|undefined;
  path: string;
@@ -17,9 +17,10 @@ export interface WorkbenchState {
  refresh: (key:string)=>Promise<void>;
  choose: (key:string)=>void;
  openNewProject: (key:string)=>Promise<void>;
+ reloadProjects: ()=>Promise<void>;
  navigate: (key:string)=>void;
  openReport: (r:Evidence)=>void;
  exportReport: (r:Evidence)=>void;
- setVerified: Dispatch<SetStateAction<Verification|null>>;
+ setVerified: (result: Verification)=>void;
  setAssistant: Dispatch<SetStateAction<boolean>>;
 }

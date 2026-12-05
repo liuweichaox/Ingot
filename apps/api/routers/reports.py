@@ -3,7 +3,8 @@ import csv
 from apps.api.services.evidence import replay_baseline, replay_experiment, replay_training_update
 from .projects import get_report
 from .datasets import get_dataset
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
+from apps.api.schemas.errors import ApiError
 from apps.api import state
 
 router = APIRouter()
@@ -71,7 +72,7 @@ def verify_report(key: str, report_id: str):
             replay_verified = replay_training_update(key, record, datasets,
                 verify_report=verify_report, list_reports=state.store.reports)
     except (ValueError, KeyError, TypeError, AttributeError, ArithmeticError, csv.Error) as error:
-        raise HTTPException(409, "Report integrity check failed") from error
+        raise ApiError(409, "report_integrity_failure", "Report integrity check failed") from error
     return {"report_id": report_id, "report_integrity": True,
             "artifact_integrity": artifact_integrity,
             "replay_verified": replay_verified,

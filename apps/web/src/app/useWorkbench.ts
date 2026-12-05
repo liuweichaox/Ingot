@@ -1,28 +1,44 @@
+import {useLocation, useNavigate, useSearchParams} from "react-router";
 import {useEffect, useRef, useState} from "react";
 import type {Project, Dataset, Evidence, Verification} from "../types/research";
 import {api} from "../services/api";
-import {pageFromLocation, pathForPage} from "./navigation";
+import {pathForPage} from "./navigation";
 
-export function useWorkbench() {
+type ReportLink = {project: string; report: string};
+
+export function useWorkbench(tab: string) {
+  const location = useLocation();
+  const routeTo = useNavigate();
+  const [searchParams] = useSearchParams();
+  const project = searchParams.get("project");
+  const report = searchParams.get("report");
+  const reportLink = tab === "reports" && project && report ? {project, report} : null;
+  const linkedProject = reportLink?.project;
   const [projects, setProjects] = useState<Project[]>([]);
   const [selected, setSelected] = useState("");
-  const [tab, setPage] = useState(() => pageFromLocation(window.location));
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [reports, setReports] = useState<Evidence[]>([]);
-  const [active, setActive] = useState<Evidence | null>(null);
-  const [verified, setVerified] = useState<Verification | null>(null);
+  const [verification, setVerification] = useState<{report: string; result: Verification} | null>(null);
+  const active = reportLink?.project === selected
+    ? reports.find(report => report.id === reportLink.report) ?? null
+    : null;
+  const verified = verification?.report === active?.id ? verification?.result ?? null : null;
+
+  function setVerified(result: Verification) {
+    if (active) setVerification({report: active.id, result});
+  }
   const [pending, setPending] = useState(0);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Error | null>(null);
   const [assistant, setAssistant] = useState(false);
   const projectKey = useRef("");
 
   async function run(task: () => Promise<void>) {
     setPending(count => count + 1);
-    setError("");
+    setError(null);
     try {
       await task();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(cause instanceof Error ? cause : new Error(String(cause)));
     } finally {
       setPending(count => count - 1);
     }
@@ -45,8 +61,7 @@ export function useWorkbench() {
     setSelected(key);
     setDatasets([]);
     setReports([]);
-    setActive(null);
-    setVerified(null);
+    setVerification(null);
     if (key) await refresh(key);
   }
 
@@ -54,53 +69,51 @@ export function useWorkbench() {
     void run(async () => {
       const initialProjects = await api<Project[]>("projects");
       setProjects(initialProjects);
-      if (initialProjects.length) await selectProject(initialProjects[0].id);
+      if (!projectKey.current && initialProjects.length) await selectProject(initialProjects[0].id);
     });
   }, []);
 
   useEffect(() => {
-    if (window.location.pathname === "/" && window.location.hash === "#settings") {
-      window.history.replaceState(null, "", "/settings" + window.location.search);
-    }
-    function onHistoryChange() {
-      setPage(pageFromLocation(window.location));
-      setActive(null);
-      setVerified(null);
-    }
-    window.addEventListener("popstate", onHistoryChange);
-    return () => window.removeEventListener("popstate", onHistoryChange);
-  }, []);
+    if (linkedProject && linkedProject !== projectKey.current) void run(() => selectProject(linkedProject));
+  }, [linkedProject]);
 
-  function navigate(page: string) {
-    setTab(page);
-    if (page === "settings") return;
-    setActive(null);
-    setVerified(null);
-  }
+  useEffect(() => {
+    setVerification(null);
+  }, [location.key]);
 
-  function setTab(page: string) {
-    const url = pathForPage(page);
-    if (!url) return;
-    if (window.location.pathname !== url || window.location.hash) {
-      window.history.pushState(null, "", url);
+  function navigate(page: string, link?: ReportLink) {
+    const pathname = pathForPage(page);
+    if (!pathname) return;
+    const search = link ? "?" + new URLSearchParams(link) : "";
+    if (pathname !== location.pathname || search !== location.search || location.hash) {
+      routeTo({pathname, search});
     }
-    setPage(page);
   }
 
   function choose(key: string) {
-    if (key !== projectKey.current) void run(() => selectProject(key));
+    if (key === projectKey.current) return;
+    if (reportLink) navigate("reports");
+    void run(() => selectProject(key));
   }
 
   async function openNewProject(key: string) {
     await selectProject(key);
-    setTab("data");
+    navigate("data");
+  }
+
+  async function reloadProjects() {
+    const nextProjects = await api<Project[]>("projects");
+    setProjects(nextProjects);
+    if (!nextProjects.some(project => project.id === projectKey.current)) {
+      await selectProject(nextProjects[0]?.id ?? "");
+    }
   }
 
   function openReport(report: Evidence) {
     if (report.project_id !== projectKey.current) return;
-    setActive(report);
-    setVerified(null);
-    setTab("reports");
+    setReports(previous => previous.some(item => item.id === report.id) ? previous : [report, ...previous]);
+    setVerification(null);
+    navigate("reports", {project: report.project_id, report: report.id});
   }
 
   function exportReport(report: Evidence) {
@@ -115,9 +128,9 @@ export function useWorkbench() {
   }
 
   return {
-    projects, selected, tab, datasets, reports, active, verified, setVerified, error,
+    projects, selected, tab, datasets, reports, active, reportLink, verified, setVerified, error,
     assistant, setAssistant, busy: pending > 0, path: "projects/" + selected,
     current: projects.find(project => project.id === selected),
-    run, refresh, choose, navigate, openNewProject, openReport, exportReport,
+    run, refresh, choose, navigate, openNewProject, reloadProjects, openReport, exportReport,
   };
 }

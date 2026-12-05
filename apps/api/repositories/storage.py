@@ -7,6 +7,14 @@ from pathlib import Path
 from datetime import datetime, timezone
 from uuid import uuid4
 
+class ProjectHasActiveJobs(ValueError):
+    pass
+
+
+class ProjectLimitReached(ValueError):
+    pass
+
+
 class Store:
     def __init__(self, path):
         self.path = Path(path)
@@ -18,6 +26,7 @@ class Store:
         try:
             db.execute("PRAGMA foreign_keys=ON")
             db.execute("CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS deleted_projects (id TEXT PRIMARY KEY REFERENCES projects(id), deleted_at TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), body TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS datasets (id TEXT NOT NULL, project_id TEXT NOT NULL REFERENCES projects(id), body TEXT NOT NULL, PRIMARY KEY(project_id,id))")
             with db:
@@ -27,18 +36,59 @@ class Store:
 
     def list_projects(self):
         with self.connection() as db:
-            return [json.loads(row[0]) for row in db.execute("SELECT body FROM projects ORDER BY rowid")]
+            return [json.loads(row[0]) for row in db.execute(
+                "SELECT body FROM projects WHERE id NOT IN (SELECT id FROM deleted_projects) ORDER BY rowid")]
 
     def project(self, key):
         with self.connection() as db:
-            row = db.execute("SELECT body FROM projects WHERE id=?", (key,)).fetchone()
+            row = db.execute(
+                "SELECT body FROM projects WHERE id=? AND id NOT IN (SELECT id FROM deleted_projects)", (key,)
+            ).fetchone()
             return json.loads(row[0]) if row else None
+
+    def deleted_projects(self):
+        with self.connection() as db:
+            return [json.loads(row[0]) for row in db.execute(
+                """SELECT projects.body FROM deleted_projects JOIN projects USING (id)
+                   ORDER BY deleted_projects.deleted_at DESC, deleted_projects.rowid DESC""")]
+
+    def delete_project(self, key):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM projects WHERE id=?", (key,)).fetchone():
+                return False
+            has_queue = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_jobs'"
+            ).fetchone()
+            if has_queue and db.execute(
+                "SELECT 1 FROM research_jobs WHERE project_id=? AND state IN ('queued','running')", (key,)
+            ).fetchone():
+                raise ProjectHasActiveJobs("项目还有排队或运行中的任务")
+            db.execute("INSERT OR IGNORE INTO deleted_projects VALUES (?,?)",
+                       (key, datetime.now(timezone.utc).isoformat()))
+            return True
+
+    def restore_project(self, key):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM deleted_projects WHERE id=?", (key,)).fetchone():
+                return False
+            self._require_project_capacity(db)
+            db.execute("DELETE FROM deleted_projects WHERE id=?", (key,))
+            return True
+
+    @staticmethod
+    def _require_project_capacity(db):
+        count = db.execute(
+            "SELECT COUNT(*) FROM projects WHERE id NOT IN (SELECT id FROM deleted_projects)"
+        ).fetchone()[0]
+        if count >= 100:
+            raise ProjectLimitReached("Local project limit reached")
 
     def create(self, body):
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT COUNT(*) FROM projects").fetchone()[0] >= 100:
-                raise ValueError("Local project limit reached")
+            self._require_project_capacity(db)
             db.execute("INSERT INTO projects VALUES (?,?)", (body["id"], json.dumps(body)))
 
     @staticmethod

@@ -1,3 +1,4 @@
+import {useTranslation} from "react-i18next";
 import { Alert } from "../../components/ui/alert";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -5,9 +6,9 @@ import {useEffect, useState} from "react";
 import {api} from "../../services/api";
 
 const modelFields = {
-  INGOT_MODEL_ENDPOINT: "服务地址",
-  INGOT_MODEL_NAME: "模型名称",
-  INGOT_MODEL_API_KEY: "API 密钥",
+  INGOT_MODEL_ENDPOINT: "serviceEndpoint",
+  INGOT_MODEL_NAME: "modelName",
+  INGOT_MODEL_API_KEY: "apiKey",
 } as const;
 
 type ModelField = keyof typeof modelFields;
@@ -17,12 +18,13 @@ type SettingsResponse = {
   model: string;
 };
 const statusLabels = {
-  missing: "配置缺失",
-  invalid: "配置无效",
-  configured: "待测试连接",
+  missing: "configurationMissing",
+  invalid: "invalidConfiguration",
+  configured: "connectionNotTested",
 };
 
 export function Settings() {
+ const {t} = useTranslation();
   const [settings, setSettings] = useState<SettingsResponse>();
   const [retry, setRetry] = useState(0);
   const [loadError, setLoadError] = useState(false);
@@ -57,45 +59,45 @@ export function Settings() {
   return (
     <section className="settings-card" aria-busy={(!settings && !loadError) || connection === "testing"}>
       <div className="section-head">
-        <h2>模型服务</h2>
+        <h2>{t("modelService")}</h2>
         {settings && (
           <Badge variant="secondary">
-            {connection === "success" ? "连接成功" : statusLabels[settings.status]}
+            {connection === "success" ? t("connected") : t(statusLabels[settings.status])}
           </Badge>
         )}
       </div>
 
-      {loadError && <Alert variant="destructive" className="workbench-alert">读取设置失败。请确认本地 API 正在运行，然后重试。</Alert>}
-      {!settings && !loadError && <p role="status" className="muted">正在读取设置…</p>}
+      {loadError && <Alert variant="destructive" className="workbench-alert">{t("couldNotLoadSettings")}</Alert>}
+      {!settings && !loadError && <p role="status" className="muted">{t("loadingSettings")}</p>}
       {settings && (
         <>
           <dl className="settings-fields">
             {(Object.keys(modelFields) as ModelField[]).map(field => (
               <div key={field}>
-                <dt>{modelFields[field]}</dt>
-                <dd>{settings.fields[field] ? (field === "INGOT_MODEL_NAME" ? settings.model : "已设置") : "未设置"}</dd>
+                <dt>{t(modelFields[field])}</dt>
+                <dd>{settings.fields[field] ? (field === "INGOT_MODEL_NAME" ? settings.model : t("configured")) : t("notConfigured")}</dd>
               </div>
             ))}
           </dl>
           <details>
-            <summary>配置方法</summary>
-            <p>在 API 环境中设置下列变量后重启服务。地址需使用 HTTPS Chat Completions 端点。</p>
+            <summary>{t("configurationInstructions")}</summary>
+            <p>{t("setTheseVariablesInTheApiEnvironmentThenRestartTheServer")}</p>
             <ul>{Object.keys(modelFields).map(field => <li key={field}><code>{field}</code></li>)}</ul>
           </details>
-          {settings.status === "configured" && <p>测试发送固定文本，可能计费。</p>}
+          {settings.status === "configured" && <p>{t("theTestSendsAFixedPromptAndMayIncurACharge")}</p>}
         </>
       )}
       <div className="actions">
         {settings?.status === "configured" && (
           <Button size="xs" variant="default" type="button" disabled={connection === "testing"} onClick={() => void testConnection()}>
-            {connection === "testing" ? "正在测试…" : "测试连接"}
+            {connection === "testing" ? t("testing") : t("testConnection")}
           </Button>
         )}
         <Button size="xs" variant="outline" type="button" className="secondary" disabled={(!settings && !loadError) || connection === "testing"} onClick={refresh}>
-          {loadError ? "重试" : "刷新状态"}
+          {loadError ? t("tryAgain") : t("refreshStatus")}
         </Button>
       </div>
-      {connection === "failure" && <Alert variant="destructive" className="workbench-alert">测试失败。请检查服务地址、模型名称、密钥和网络。</Alert>}
+      {connection === "failure" && <Alert variant="destructive" className="workbench-alert">{t("testFailed")}</Alert>}
     </section>
   );
 }

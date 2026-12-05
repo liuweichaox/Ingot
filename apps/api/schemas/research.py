@@ -32,9 +32,12 @@ class DatasetRequest(ProfileRequest):
     name: str = Field(min_length=1, max_length=200)
 
 
-class StoredAnalysis(BaseModel):
+class DatasetPair(BaseModel):
     training_id: str
     validation_id: str
+
+
+class StoredAnalysis(DatasetPair):
     method: str = Field(pattern="^(regression|multivariate|hypotheses)$")
     features: list[str] = Field(min_length=1, max_length=29)
     threshold: float = Field(default=0.3, gt=0, lt=1)

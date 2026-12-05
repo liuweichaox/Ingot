@@ -1,3 +1,8 @@
+import {HypothesisEvidence, type HypothesisRecord} from "./HypothesisEvidence";
+import {Card, CardContent, CardHeader, CardTitle} from "../../components/ui/card";
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "../../components/ui/table";
+import {limitationLabel} from "./limitation-labels";
+import {useTranslation} from "react-i18next";
 import {useEffect,useRef} from 'react';
 import * as echarts from 'echarts';
 
@@ -5,43 +10,55 @@ type Dict=Record<string,unknown>;
 const obj=(v:unknown):Dict=>v&&typeof v==='object'&&!Array.isArray(v)?v as Dict:{};
 const rows=(v:unknown):Dict[]=>Array.isArray(v)?v.map(obj):[];
 const summaryColumns = [
- ["n", "有效数"], ["minimum", "最小值"], ["maximum", "最大值"],
- ["mean", "均值"], ["median", "中位数"], ["sample_sd", "样本标准差"],
+ ["n", "validCount"], ["minimum", "minimum"], ["maximum", "maximum"],
+ ["mean", "mean"], ["median", "median"], ["sample_sd", "sampleStandardDeviation"],
 ] as const;
 const fmt=(v:unknown)=>typeof v==='number'?Number(v.toPrecision(5)).toString():v==null?'—':String(v);
 function MetricChart({train,test}:{train:Dict;test:Dict}){
+ const {t} = useTranslation();
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!ref.current)return;const chart=echarts.init(ref.current);
- chart.setOption({tooltip:{trigger:'axis'},legend:{bottom:0},grid:{left:65,right:20,top:20,bottom:60},xAxis:{type:'category',data:['训练集','验证集']},yAxis:{type:'value',min:0},series:[{name:'模型 RMSE',type:'bar',data:[train.rmse,test.rmse]},{name:'训练均值基线 RMSE',type:'bar',data:[train.training_mean_baseline_rmse,test.training_mean_baseline_rmse]}]});
- const observer=new ResizeObserver(()=>chart.resize());observer.observe(ref.current);return()=>{observer.disconnect();chart.dispose()}},[train,test]);
- return <div className="chart" ref={ref} role="img" aria-label="训练集和验证集模型误差与基线对比"/>;
+ chart.setOption({tooltip:{trigger:'axis'},legend:{bottom:0},grid:{left:65,right:20,top:20,bottom:60},xAxis:{type:'category',data:[t("trainingSet"),t("validationSet")]},yAxis:{type:'value',min:0},series:[{name:t("modelRmse"),type:'bar',data:[train.rmse,test.rmse]},{name:t("trainingMeanBaselineRmse"),type:'bar',data:[train.training_mean_baseline_rmse,test.training_mean_baseline_rmse]}]});
+ const observer=new ResizeObserver(()=>chart.resize());observer.observe(ref.current);return()=>{observer.disconnect();chart.dispose()}},[train,test,t]);
+ return <div className="chart" ref={ref} role="img" aria-label={t("modelErrorsAndBaselineForTheTrainingAndValidationSets")}/>;
 }
 export function Results({method,report}:{method:string;report:Dict}){
+ const {t} = useTranslation();
  const body=obj(report.body),result=method==='profile'?report:obj(body.result),params=obj(body.parameters);
  const train=obj(result.training_metrics??result.training),test=obj(result.validation_metrics??result.validation);
- const hypotheses=rows(result.hypotheses),diagnostics=rows(result.training_diagnostics);
+ const rmse = test.rmse;
+ const baselineRmse = test.training_mean_baseline_rmse;
+ const comparison = typeof rmse === "number" && Number.isFinite(rmse)
+  && typeof baselineRmse === "number" && Number.isFinite(baselineRmse)
+  ? rmse < baselineRmse ? "validationBetterThanBaseline" : rmse > baselineRmse ? "validationWorseThanBaseline" : "validationMatchesBaseline"
+  : null;
+ const hypotheses = rows(result.hypotheses) as HypothesisRecord[];
+ const diagnostics = rows(result.training_diagnostics);
  const model=obj(result.model);
  const names=Array.isArray(params.features)?params.features:[params.feature];
  const coefficients=Array.isArray(model.coefficients)?model.coefficients:[model.slope];
  return <div className="scientific-results">
  {method==='profile'&&<>
-  <h3>变量统计</h3>
-  <div className="table-wrap">
-   <table>
-    <thead><tr><th scope="col">变量</th>{summaryColumns.map(([key, label]) => <th key={key} scope="col" className="numeric">{label}</th>)}</tr></thead>
-    <tbody>{Object.entries(obj(result.summaries)).map(([name, summary]) => (
-     <tr key={name}>
-      <th scope="row">{name}</th>
-      {summaryColumns.map(([key]) => <td key={key} className="numeric">{fmt(obj(summary)[key])}</td>)}
-     </tr>
-    ))}</tbody>
-   </table>
-  </div>
+  <h3>{t("variableStatistics")}</h3>
+  <Table>
+   <TableHeader><TableRow><TableHead scope="col">{t("variables")}</TableHead>{summaryColumns.map(([key, label]) =>
+    <TableHead key={key} scope="col" className="numeric">{t(label)}</TableHead>)}</TableRow></TableHeader>
+   <TableBody>{Object.entries(obj(result.summaries)).map(([name, summary]) => (
+    <TableRow key={name}>
+     <TableHead scope="row">{name}</TableHead>
+     {summaryColumns.map(([key]) => <TableCell key={key} className="numeric">{fmt(obj(summary)[key])}</TableCell>)}
+    </TableRow>
+   ))}</TableBody>
+  </Table>
  </>}
 
- {(method==='regression'||method==='multivariate')&&<><h3>验证集表现</h3><div className="metrics">{[['RMSE',test.rmse],['MAE',test.mae],['有效观察数',test.n]].map(([label,value])=><div className="panel" key={String(label)}><small>{String(label)}</small><strong>{fmt(value)}</strong></div>)}</div><MetricChart train={train} test={test}/><p>验证集超出训练范围的观察数：{fmt(test.outside_training_range)}</p><h3>模型系数</h3><div className="table-wrap"><table><thead><tr><th>变量</th><th>系数（原始尺度）</th></tr></thead><tbody><tr><td>截距</td><td>{fmt(model.intercept)}</td></tr>{names.map((n,i)=><tr key={i}><td>{fmt(n)}</td><td>{fmt(coefficients[i])}</td></tr>)}</tbody></table></div>{diagnostics.length>0&&<><h3>训练集诊断</h3><div className="table-wrap"><table><thead><tr><th>变量</th><th>边际相关</th><th>偏相关</th><th>VIF</th></tr></thead><tbody>{diagnostics.map((d,i)=><tr key={i}><td>{fmt(d.feature)}</td><td>{fmt(d.marginal_r)}</td><td>{fmt(d.partial_r)}</td><td>{fmt(d.vif)}</td></tr>)}</tbody></table></div></>}</>}
- {method==='hypotheses'&&<><h3>竞争性假设评估</h3><div className="table-wrap"><table><thead><tr><th>假设标识</th><th>效应区域</th><th>综合结论</th></tr></thead><tbody>{hypotheses.map((h,i)=><tr key={i}><td>{fmt(h.id)}</td><td>{fmt(h.region)}</td><td>{fmt(h.outcome)}</td></tr>)}</tbody></table></div></>}
- {Array.isArray(result.limitations)&&<details><summary>科学解释限制</summary><ul>{result.limitations.map((v,i)=><li key={i}>{fmt(v)}</li>)}</ul></details>}
- <details><summary>完整科研证据与计算参数</summary><pre>{JSON.stringify(report,null,2)}</pre></details>
+ {(method==='regression'||method==='multivariate')&&<><h3>{t("validationPerformance")}</h3>{comparison && <p>{t(comparison, {model: fmt(rmse), baseline: fmt(baselineRmse)})}</p>}<div className="metrics">{[['RMSE',test.rmse],['MAE',test.mae],[t("validObservations"),test.n]].map(([label,value])=><Card key={String(label)} size="sm"><CardHeader><CardTitle>{String(label)}</CardTitle></CardHeader><CardContent><strong>{fmt(value)}</strong></CardContent></Card>)}</div><MetricChart train={train} test={test}/><p>{t("validationObservationsOutsideTheTrainingRange")}{fmt(test.outside_training_range)}</p><h3>{t("modelCoefficients")}</h3><div className="table-wrap"><table><thead><tr><th>{t("variables")}</th><th>{t("coefficientOriginalScale")}</th></tr></thead><tbody><tr><td>{t("intercept")}</td><td>{fmt(model.intercept)}</td></tr>{names.map((n,i)=><tr key={i}><td>{fmt(n)}</td><td>{fmt(coefficients[i])}</td></tr>)}</tbody></table></div>{diagnostics.length>0&&<><h3>{t("trainingDiagnostics")}</h3><div className="table-wrap"><table><thead><tr><th>{t("variables")}</th><th>{t("marginalCorrelation")}</th><th>{t("partialCorrelation")}</th><th>VIF</th></tr></thead><tbody>{diagnostics.map((d,i)=><tr key={i}><td>{fmt(d.feature)}</td><td>{fmt(d.marginal_r)}</td><td>{fmt(d.partial_r)}</td><td>{fmt(d.vif)}</td></tr>)}</tbody></table></div></>}</>}
+ {method === "hypotheses" && <HypothesisEvidence records={hypotheses}/>}
+ {Array.isArray(result.limitations)&&<details><summary>{t("scientificLimitations")}</summary><ul>{result.limitations.map((value, index) => {
+  const original = fmt(value);
+  const key = limitationLabel(original);
+  return <li key={index}>{key ? t(key) : original}</li>;
+ })}</ul></details>}
+ <details><summary>{t("fullResearchEvidenceAndParameters")}</summary><pre>{JSON.stringify(report,null,2)}</pre></details>
  </div>;
 }

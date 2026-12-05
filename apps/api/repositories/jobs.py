@@ -16,6 +16,8 @@ def enqueue(store,key,inputs):
     with store.connection() as db:
         setup(db)
         db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT 1 FROM deleted_projects WHERE id=?", (key,)).fetchone():
+            raise ValueError("项目已删除")
         encoded=json.dumps(inputs,sort_keys=True)
         existing=db.execute("SELECT id FROM research_jobs WHERE project_id=? AND inputs=? AND state IN ('queued','running')",(key,encoded)).fetchone()
         if existing:

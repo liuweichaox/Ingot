@@ -205,3 +205,59 @@ def test_analysis_rolls_back_when_second_dataset_is_corrupt():
     assert [item[0] for item in api_main.store.dataset_records(key)] == [validation["id"]]
     assert client.get(base + "/reports").json() == []
     assert client.get(base).json()["status"] == "created"
+
+
+def test_dataset_preflight_rejects_leakage_without_publishing_and_allows_retry():
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title": "Preflight", "question": "Compare held-out batches"}).json()["id"]
+    base = f"/api/projects/{key}"
+    payload = partition_payload(batch="train")
+
+    def save_dataset(name, csv):
+        response = client.post(base + "/datasets", json={**payload, "name": name, "csv_text": csv})
+        assert response.status_code == 201, response.text
+        return response.json()["id"]
+
+    training = save_dataset("Training", payload["csv_text"])
+    overlapping = save_dataset("Overlapping", payload["validation_csv"])
+    check = base + "/dataset-analysis/check"
+    run = base + "/dataset-analysis"
+    request = {"training_id": training, "validation_id": overlapping, "method": "regression", "features": ["x"]}
+
+    rejected = client.post(check, json=request)
+    assert rejected.status_code == 422
+    assert rejected.json() == {"code": "partition_overlap", "detail": "Partition leakage: batch_id",
+                               "context": {"column": "batch_id"}}
+    assert client.post(run, json=request).json() == rejected.json()
+    assert client.get(base + "/reports").json() == []
+
+    request["validation_id"] = save_dataset("Held-out", partition_payload()["validation_csv"])
+    passed = client.post(check, json=request)
+    assert passed.status_code == 200, passed.text
+    assert passed.json()["partition_columns_checked"] == ["batch_id", "sample_id"]
+    assert client.get(base + "/reports").json() == []
+
+    result = client.post(run, json=request)
+    assert result.status_code == 200, result.text
+    report = result.json()
+    verification = client.get(f"{base}/reports/{report['id']}/verify")
+    assert verification.status_code == 200, verification.text
+    assert verification.json()["replay_verified"] is True
+
+
+def test_dataset_import_inspection_reports_numeric_issues_without_saving():
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title": "Inspect", "question": "Check input"}).json()["id"]
+    base = f"/api/projects/{key}/datasets"
+    payload = {**partition_payload(), "name": "Quality", "csv_text": "id,x,y\na,invalid,10\nb,2,\n"}
+    response = client.post(base + "/inspect", json=payload)
+    assert response.status_code == 200, response.text
+    assert response.json() == {
+        "row_count": 2, "issue_count": 2,
+        "issues": [
+            {"record": 1, "variable": "x", "code": "invalid_numeric"},
+            {"record": 2, "variable": "y", "code": "missing"},
+        ],
+    }
+    assert client.get(base).json() == []
+    assert client.post(base, json=payload).status_code == 201

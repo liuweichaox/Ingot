@@ -32,7 +32,25 @@ Use left navigation, a central research workspace, an optional right-side AI res
 
 Web services use scientific contracts and actual engine implementations. The API composes capabilities, validates inputs and invokes tasks without duplicating scientific rules. Introduce dependencies as needed.
 
-The workbench coordinates the current project and evidence reports. The URL determines the active page. Each workflow owns its form state for project creation, CSV import or analysis parameters.
+The workbench coordinates the current project and evidence reports. React Router matches pages by URL and supports direct links, reloads, and browser history. Each workflow owns its form state for project creation, CSV import or analysis parameters.
+
+Projects can be moved to Trash from the project list and restored with their data and evidence. Projects with queued or running jobs remain active until those jobs are resolved.
+
+Shared UI components use upstream styling and theme tokens, including documented sizes, variants and states. Custom styles govern page layout and external component placement.
+
+The language selector at the top right switches between Simplified Chinese and English. The workbench defaults to Simplified Chinese and stores the preference in the browser. Interface text, common statuses and error messages use local translations. API fields, status values and error codes are identical across languages. Clients use the error response’s `code` to display a message and can inspect the original diagnostics in `detail`. Project entries, data, scientific evidence and JSON exports retain their original content. The workbench translates predefined scientific limitations in data quality, regression, multivariate analysis and hypothesis discovery. Other limitations appear as recorded.
+
+The project overview suggests a next action from recorded datasets and analyses. Report lists show linked datasets. Individual report URLs include the project and report identifiers for reopening and review. Regression and multivariate report details show validation error against the training mean baseline.
+
+The import form supports inspection before saving. The CSV parser reports numeric issues by data record and variable, with up to 25 issues displayed. Scientific computation checks training and validation partitions after dataset selection and identifies overlapping or missing identifier columns. The check does not publish a report. Running an analysis enforces the same partition rules again.
+
+Chinese and English navigation share the same single-line row height and column width. On narrow screens, the navigation scrolls horizontally to reveal the active page and the toolbar keeps the project and language controls available.
+
+Discovery reports summarize competing hypothesis outcomes in cards and compare intervals, usable observations, stage assessments and overall outcomes in a table. The original computation record is available in an expandable section.
+
+The evidence page separates the report register from individual report details. The detail header provides access to the register, export and integrity verification. Wide layouts place source and verification information beside the results. Narrow layouts stack them in one column.
+
+The Model Tools panel prioritizes the suggestion form. Users can expand the project context, suggestion review history and reviewed knowledge search when needed. Sending context to the model service requires explicit consent.
 
 ## Development sequence and acceptance
 

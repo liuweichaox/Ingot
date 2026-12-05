@@ -11,6 +11,10 @@
 
 - Industrial R&D is the sole product scope; prioritize stage acceptance and concrete industrial research needs.
 
+## UI styling
+
+Preserve the upstream visual styles and theme tokens of every UI library component throughout the project. Use documented component variants, sizes, and states. Custom CSS may control page layout and external placement, such as grid, alignment, spacing between components, container width, and responsive reflow. Keep component colors, typography, borders, corner radii, shadows, internal spacing, and interaction states at their upstream defaults, including when using CSS utilities or global selectors.
+
 ## Workbench development
 
 Follow `docs/workbench.md` for Web and API product design and acceptance. Connect actual engine capabilities; do not present mock results as implemented features.
