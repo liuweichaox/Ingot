@@ -15,6 +15,8 @@
 
 Follow `docs/workbench.md` for Web and API product design and acceptance. Connect actual engine capabilities; do not present mock results as implemented features.
 
+Web source is organized by responsibility: `src/main.tsx` bootstraps only; `app/` composes the application; `features/` owns research workflows; `components/` holds reusable presentation; `services/` owns API transport; `types/` holds shared contracts; `styles/` holds shared styling. Extract pages, layouts and hooks when they have actual independent responsibilities. Keep dependencies inward: app/pages/layouts compose features; features depend on shared layers; shared layers never import app or features. Use lowercase kebab-case directories and PascalCase React components. Do not create empty folders, redundant wrappers or duplicate scientific algorithms in Web. Verify TypeScript and production build after changes.
+
 ## Python tooling
 
 Use standard Python, pip and pyproject.toml as the default installation and execution interface. Do not require a specific environment manager at runtime.
