@@ -240,14 +240,40 @@ def analyze_datasets(key: str, request: StoredAnalysis):
 
 @app.get("/api/projects/{key}/reports/{report_id}/verify")
 def verify_report(key: str, report_id: str):
-    record = get_report(key, report_id)
-    digest = record.get("sha256")
-    ids = record.get("dataset_ids", [])
-    for dataset_id in ids:
-        get_dataset(key, dataset_id)
-    return {"report_id": report_id, "report_integrity": digest is not None and digest == store.digest(record),
+    from ingot_core.artifacts import verify
+    try:
+        record = get_report(key, report_id)
+        if (record["id"] != report_id or record["project_id"] != key
+                or record.get("sha256") != store.digest(record)):
+            raise ValueError("Report identity or digest mismatch")
+        ids = record.get("dataset_ids", [])
+        if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids):
+            raise ValueError("Invalid dataset references")
+        report = record["report"]
+        artifact_integrity = None
+        if record["method"] in ("regression", "multivariate", "hypotheses",
+                                "experiment_design", "experiment_review", "experiment_feedback"):
+            if not verify(report) or report["body"]["schema"] != "computation-artifact/1":
+                raise ValueError("Invalid computation artifact")
+            artifact_integrity = True
+        datasets = [get_dataset(key, dataset_id) for dataset_id in ids]
+        if record["method"] == "regression":
+            inputs = report["body"]["inputs"]
+            if len(datasets) != 2 or inputs["schema_sha256"] != datasets[0]["schema_sha256"]:
+                raise ValueError("Regression input mismatch")
+            for role, dataset in zip(("training", "validation"), datasets):
+                if (inputs[role]["snapshot"] != dataset["snapshot_id"]
+                        or inputs[role]["raw_sha256"] != dataset["raw_sha256"]
+                        or dataset["schema_sha256"] != inputs["schema_sha256"]
+                        or dataset["source_kind"] != record["source_kind"]):
+                    raise ValueError("Regression dataset lineage mismatch")
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        raise HTTPException(409, "Report integrity check failed") from error
+    return {"report_id": report_id, "report_integrity": True,
+            "artifact_integrity": artifact_integrity,
             "dataset_integrity": bool(ids), "dataset_ids": ids,
             "scientific_validity_verified": False}
+
 
 
 from apps.api.experiments import ActiveRequest, active_artifact, DesignRequest, ReviewRequest, FeedbackRequest, design_artifact, review_artifact, feedback_artifact

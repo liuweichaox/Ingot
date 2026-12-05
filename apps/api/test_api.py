@@ -341,3 +341,40 @@ def test_corrupt_dataset_rejected(field, value):
     assert client.post(url+"/profile").status_code == 409
     assert client.get(verify_url).status_code == 409
     assert len(client.get(base+"/reports").json()) == 1
+
+
+@pytest.mark.parametrize("damage", ["inner_digest", "lineage", "identity", "outer_digest"])
+def test_regression_report_integrity(damage):
+    import json
+    from ingot_core.artifacts import digest
+    client = TestClient(app)
+    key = client.post("/api/projects", json={"title":"Evidence","question":"Test"}).json()["id"]
+    base = f"/api/projects/{key}"
+    response = client.post(base+"/analysis", json={
+        "csv_text":"id,x,y\na,1,2\nb,2,4\nc,3,6\n",
+        "validation_csv":"id,x,y\nd,4,8\ne,5,10\nf,6,12\n",
+        "observation_id":"id","source_kind":"synthetic",
+        "variables":[{"name":"x","unit":"1"},{"name":"y","unit":"1","role":"response"}],
+        "method":"regression","features":["x"]})
+    assert response.status_code == 200, response.text
+    record = response.json()
+    report_id = record["id"]
+    url = base+"/reports/"+report_id+"/verify"
+    valid = client.get(url)
+    assert valid.status_code == 200, valid.text
+    assert valid.json()["artifact_integrity"] is True
+    assert valid.json()["scientific_validity_verified"] is False
+    if damage == "inner_digest":
+        record["report"]["sha256"] = "wrong"
+    elif damage == "lineage":
+        record["report"]["body"]["inputs"]["training"]["snapshot"] = "wrong"
+        record["report"]["sha256"] = digest(record["report"]["body"])
+    elif damage == "identity":
+        record["id"] = "wrong"
+    if damage == "outer_digest":
+        record["sha256"] = "wrong"
+    else:
+        record["sha256"] = api_main.store.digest(record)
+    with api_main.store.connection() as db:
+        db.execute("UPDATE reports SET body=? WHERE id=?", (json.dumps(record), report_id))
+    assert client.get(url).status_code == 409
