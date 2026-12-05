@@ -5,8 +5,8 @@
 运行：
 
 ```bash
-uv run --locked ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
-uv run --locked ingot verify benchmark.json
+ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
+ingot verify benchmark.json
 ```
 
 公开合成基准：独立高斯模拟数据、每组 160 个观测，默认 100 次重复。固定随机种子；每次重复分别评估零相关下正向假设重复支持率、真实正相关重复支持率、相反相关方向冲突识别率、已知线性因果效应的区间覆盖率和绝对误差。

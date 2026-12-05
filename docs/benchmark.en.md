@@ -5,8 +5,8 @@
 Run:
 
 ```bash
-uv run --locked ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
-uv run --locked ingot verify benchmark.json
+ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
+ingot verify benchmark.json
 ```
 
 Public synthetic suite: independent Gaussian simulated data, 160 observations per dataset and 100 trials by default. A fixed seed supports reproduction. Metrics include replicated positive support under zero correlation, positive replication, opposite-direction conflict detection, interval coverage and absolute error for a known linear causal effect.

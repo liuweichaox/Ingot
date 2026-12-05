@@ -29,8 +29,8 @@
 `ingot industrial` CLI 提供 `init`、`screen`、`propose`、`review`、`feedback`、`renew` 和 `status`，各命令可通过 `--help` 查看参数。反馈根据同一检查点、规格、模式、候选索引及协议重建提案，审查摘要必须匹配。输出禁止覆盖；本地检查点不能防止回滚或并发分叉。
 
 ### 两轮合成工业科研示例
-在仓库根目录执行 `uv sync --locked`，再执行 `uv run --locked python examples/industrial/demo.py --output industrial-demo-output`。输出目录必须不存在。示例使用 `demo-schema.json`，不修改原有多变量模式。预期最终状态为 `round_limit`，完成两轮，预算 10 中消耗 6。全部测量和审查均为合成测试，不代表真实工业验证。通过 `uv run --locked ingot research status --state industrial-demo-output/state-2.json` 查询最终状态。
+在仓库根目录执行 `python -m pip install -e . --group dev`，再执行 `python examples/industrial/demo.py --output industrial-demo-output`。输出目录必须不存在。示例使用 `demo-schema.json`，不修改原有多变量模式。预期最终状态为 `round_limit`，完成两轮，预算 10 中消耗 6。全部测量和审查均为合成测试，不代表真实工业验证。通过 `ingot research status --state industrial-demo-output/state-2.json` 查询最终状态。
 
 ### 多变量持续科研示例
 
-在仓库根目录运行 `uv run --locked python examples/industrial/multivariate_demo.py --output multivariate-demo-output`，输出目录必须不存在。示例采用合成数据、单响应、`axes` 多变量网格及冻结协议，完成两轮科研并归档证据。使用 `uv run --locked ingot evidence replay-history --state multivariate-demo-output/state-2.json --evidence-dir multivariate-demo-output/evidence` 重放历史。不涉及真实设备执行或工业验收。
+在仓库根目录运行 `python examples/industrial/multivariate_demo.py --output multivariate-demo-output`，输出目录必须不存在。示例采用合成数据、单响应、`axes` 多变量网格及冻结协议，完成两轮科研并归档证据。使用 `ingot evidence replay-history --state multivariate-demo-output/state-2.json --evidence-dir multivariate-demo-output/evidence` 重放历史。不涉及真实设备执行或工业验收。
