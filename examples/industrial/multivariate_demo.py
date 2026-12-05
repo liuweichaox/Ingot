@@ -12,7 +12,13 @@ def run(output: Path):
     output.mkdir(parents=True, exist_ok=False)
 
     def cli(*args):
-        if main(["industrial", *map(str, args)]) != 0:
+        action = str(args[0])
+        group = (
+            "experiment" if action in ("propose", "review", "feedback") else
+            "evidence" if action in ("verify", "replay", "replay-history", "verify-source") else
+            "discover" if action == "screen" else "research"
+        )
+        if main([group, *map(str, args)]) != 0:
             raise RuntimeError("Industrial command failed")
 
     def write(name, body):
