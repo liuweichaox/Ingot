@@ -8,3 +8,5 @@
 - Human approval for consequential experiments; no automatic device control.
 - Never commit secrets or confidential data.
 - Report actual verification and distinguish planned from implemented capabilities.
+
+- Industrial R&D is the sole product scope; prioritize original stage acceptance and concrete industrial research needs.
