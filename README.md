@@ -7,8 +7,8 @@
     </picture>
   </a>
   <h1>Ingot</h1>
-  <p><strong>开源科学发现引擎</strong></p>
-  <p>从实验数据，到科学发现与问题解决。</p>
+  <p><strong>开源工业科学发现引擎</strong></p>
+  <p>从工业实验数据，到科学发现与问题解决。</p>
   <p><a href="https://liuweichaox.github.io/Ingot/">官网</a> · <a href="https://liuweichaox.github.io/Ingot/docs/">文档站</a> · <a href="README.en.md">English</a> · <a href="ARCHITECTURE.zh-CN.md">架构文档</a> · <a href="docs/roadmap.zh-CN.md">研发路线</a> · <a href="https://github.com/liuweichaox/Ingot/issues">问题与建议</a></p>
   <p>
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
@@ -39,9 +39,9 @@
 
 ## 项目概览
 
-Ingot 是一个从零设计的 AI for Science 研究系统，旨在将科学计算、人工智能、实验数据与领域知识结合，解决复杂科研问题并推动可验证的科学发现。首个应用场景是小样本、高成本、多变量工业实验研发，但科学内核不限定行业。
+Ingot 是面向工业研发的科学发现引擎，融合科学计算、人工智能、工业数据与领域知识，解决复杂工业科研问题并推动可验证的科学发现。初期聚焦小样本、高成本、多变量工业实验研发。
 
-目标不是替代工业数据库、MES、SCADA 或 LIMS，也不是构建通用聊天机器人；Ingot 专注科学研究和证据驱动的问题求解。
+目标不是替代工业数据库、MES、SCADA 或 LIMS，也不是构建通用聊天机器人；Ingot 专注工业研发和证据驱动的问题求解。
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
@@ -58,7 +58,7 @@ Ingot 是一个从零设计的 AI for Science 研究系统，旨在将科学计�
 | 科学发现 | 寻找反证、检验因果与机制假设 |
 | 实验闭环 | 设计区分性实验，并依据经核实的反馈更新判断 |
 
-目标领域：工业研发、生物学、生物制造、化学、材料科学与物理学。各领域能力须经独立验证。
+目标行业：生物制造、化工、新材料、制药、制造、能源与食品工业。按实际工业问题逐步扩展，各行业能力须经独立验证。
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
@@ -153,7 +153,7 @@ uv run --locked pytest
 | V0.2 | 假设检验、证伪与方案评估 |
 | V0.3 | 有预算约束的自主研究与可恢复执行 |
 | V0.4 | 实验设计、审批与经核实的反馈 |
-| V0.5 | 工业试点与领域扩展 |
+| V0.5 | 真实工业试点与独立验证 |
 | V1.0 | 独立科学评估、安全与部署验收 |
 
 V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎已通过测试；完整科研验收仍待完成。详见 [完整研发路线图](docs/roadmap.zh-CN.md)。
