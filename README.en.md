@@ -7,8 +7,8 @@
     </picture>
   </a>
   <h1>Ingot</h1>
-  <p><strong>Open-source Scientific Discovery Engine</strong></p>
-  <p>From experimental data to scientific discovery and solutions.</p>
+  <p><strong>Open-source Industrial Scientific Discovery Engine</strong></p>
+  <p>From industrial experimental data to scientific discovery and solutions.</p>
   <p><a href="https://liuweichaox.github.io/Ingot/en/">Website</a> · <a href="https://liuweichaox.github.io/Ingot/docs/en/">Docs</a> · <a href="README.md">简体中文</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="docs/roadmap.md">Roadmap</a> · <a href="https://github.com/liuweichaox/Ingot/issues">Issues</a></p>
   <p>
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
@@ -39,9 +39,9 @@
 
 ## Project overview
 
-Ingot is a greenfield AI for Science research system that brings scientific computing, artificial intelligence, experimental data and domain knowledge together to solve complex research problems and enable verifiable discoveries. Its initial focus is small-sample, expensive, multivariate industrial experiments, without restricting the scientific core to one industry.
+Ingot is an industrial scientific discovery engine combining scientific computing, artificial intelligence, industrial data and domain knowledge to solve complex industrial R&D problems and enable verifiable discoveries. Its initial focus is small-sample, expensive, multivariate industrial experiments.
 
-It is not a replacement for industrial databases, MES, SCADA or LIMS, nor a general-purpose chatbot. Its focus is scientific research and evidence-driven problem solving.
+It is not a replacement for industrial databases, MES, SCADA or LIMS, nor a general-purpose chatbot. Its focus is industrial R&D and evidence-driven problem solving.
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
@@ -58,7 +58,7 @@ It is not a replacement for industrial databases, MES, SCADA or LIMS, nor a gene
 | Scientific discovery | Seek counterevidence and test causal and mechanistic hypotheses |
 | Experimental feedback | Design discriminating experiments and revise findings using verified feedback |
 
-Target domains: industrial R&D, biology, biomanufacturing, chemistry, materials science and physics. Each domain requires independent validation.
+Target industries: biomanufacturing, chemicals, advanced materials, pharmaceuticals, manufacturing, energy and food. Expand only in response to concrete industrial research needs; each industry requires independent validation.
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
@@ -153,7 +153,7 @@ Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md
 | V0.2 | Hypothesis testing, falsification and solution assessment |
 | V0.3 | Budgeted autonomous research and recoverable execution |
 | V0.4 | Experiment design, approval and verified feedback |
-| V0.5 | Industrial pilot and domain extensions |
+| V0.5 | Real industrial pilot and independent validation |
 | V1.0 | Independent scientific, security and deployment acceptance |
 
 Initial V0.1 and V0.2 slices and V0.3 runtime, model proposals and knowledge have passed tests; full scientific acceptance remains pending. See the [research roadmap](docs/roadmap.md).
