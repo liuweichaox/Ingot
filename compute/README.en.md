@@ -1,6 +1,6 @@
 # compute — Scientific computing
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
 Execute numerical methods and return artifacts, assumptions and uncertainty; independent of LLMs and databases.
 

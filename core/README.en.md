@@ -1,6 +1,6 @@
 # core — Minimal shared scientific contracts
 
-[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
 Units, identifiers, references and versioned capability protocols; no domain lifecycle or infrastructure.
 
