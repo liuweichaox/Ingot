@@ -176,6 +176,7 @@ export default {
   "source": "Source",
   "actions": "Actions",
   "preview": "Preview",
+  "datasetImportComplete": "Imported {{name}}",
   "dataQualityCheck": "Data quality check",
   "noDatasetsYet": "No datasets yet",
   "importIndustrialData": "Import Industrial Data",

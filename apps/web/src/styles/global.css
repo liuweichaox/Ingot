@@ -473,3 +473,13 @@ fieldset > p { margin: 0; }
 }
 
 .workspace .table-wrap { max-inline-size: 100%; }
+
+.dataset-import-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block-end: 16px;
+}
+
+.dataset-import-result p { margin: 0; overflow-wrap: anywhere; }

@@ -4,7 +4,20 @@ from apps.api import state as api_main
 from fastapi.testclient import TestClient
 from apps.api.main import app
 
-def test_project_knowledge():
+@pytest.mark.parametrize("legacy_schema", [False, True])
+def test_project_knowledge(legacy_schema):
+    if legacy_schema:
+        with api_main.store.connection() as db:
+            db.execute(
+                """CREATE TABLE knowledge_snapshots (
+                    project_id TEXT NOT NULL REFERENCES projects(id),
+                    version INTEGER NOT NULL,
+                    sha256 TEXT NOT NULL,
+                    body TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    PRIMARY KEY(project_id, version)
+                )"""
+            )
     client=TestClient(app)
     key=client.post("/api/projects",json={"title":"Knowledge","question":"Temperature"}).json()["id"]
     base=f"/api/projects/{key}/knowledge"

@@ -176,6 +176,7 @@ export default {
   "source": "来源",
   "actions": "操作",
   "preview": "预览",
+  "datasetImportComplete": "已导入 {{name}}",
   "dataQualityCheck": "质量分析",
   "noDatasetsYet": "尚无数据集",
   "importIndustrialData": "导入工业数据",

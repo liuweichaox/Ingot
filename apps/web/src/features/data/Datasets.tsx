@@ -33,6 +33,7 @@ export function Datasets({selected, datasets, busy, path, run, refresh, openRepo
   {name: "", unit: "1", role: "response"},
  ]);
  const [preview, setPreview] = useState<Dataset | null>(null);
+ const [imported, setImported] = useState<Dataset | null>(null);
  const [importOpen, setImportOpen] = useState(false);
  const [importError, setImportError] = useState<Error | null>(null);
  const previewTitle = useRef<HTMLDivElement>(null);
@@ -58,6 +59,15 @@ export function Datasets({selected, datasets, busy, path, run, refresh, openRepo
    }
   });
  }
+ function openQualityReport(datasetId: string) {
+  void run(async () => {
+   const report = await api<Evidence>(path + "/datasets/" + datasetId + "/profile", {});
+   await refresh(selected);
+   setImported(null);
+   openReport(report);
+  });
+ }
+
  return <><section><div className="section-head"><h2>{t("dataset")}</h2><Dialog open={importOpen} onOpenChange={open => {
       if (busy) return;
       setImportOpen(open);
@@ -74,7 +84,7 @@ export function Datasets({selected, datasets, busy, path, run, refresh, openRepo
    setImportError(null);
    void run(async () => {
     try {
-     await api(path + "/datasets", importRequest);
+     setImported(await api<Dataset>(path + "/datasets", importRequest));
     } catch (cause) {
      setImportError(cause instanceof Error ? cause : new Error(String(cause)));
      return;
@@ -118,7 +128,14 @@ export function Datasets({selected, datasets, busy, path, run, refresh, openRepo
    <Button size="sm" type="submit" disabled={!canInspect || busy || !!checked?.error}>{t("saveDataset")}</Button>
   </div></form>
       </DialogContent>
-    </Dialog></div>{datasets.length ? (
+    </Dialog></div>
+    {imported && <div className="dataset-import-result">
+      <p role="status">{t("datasetImportComplete", {name: imported.name})}</p>
+      <Button size="sm" type="button" disabled={busy} onClick={() => openQualityReport(imported.id)}>
+        <ScanSearch aria-hidden="true"/>{t("dataQualityCheck")}
+      </Button>
+    </div>}
+    {datasets.length ? (
     <div className="table-wrap">
       <Table>
         <TableHeader><TableRow>
@@ -134,11 +151,7 @@ export function Datasets({selected, datasets, busy, path, run, refresh, openRepo
                 previewTrigger.current = event.currentTarget;
                 void run(async () => setPreview(await api<Dataset>(path + "/datasets/" + dataset.id)));
               }}><Eye aria-hidden="true"/>{t("preview")}</Button>
-              <Button size="xs" variant="ghost" type="button" className="quiet" disabled={busy} onClick={() => void run(async () => {
-                const report = await api<Evidence>(path + "/datasets/" + dataset.id + "/profile", {});
-                await refresh(selected);
-                openReport(report);
-              })}><ScanSearch aria-hidden="true"/>{t("dataQualityCheck")}</Button>
+              <Button size="xs" variant="ghost" type="button" className="quiet" disabled={busy} onClick={() => openQualityReport(dataset.id)}><ScanSearch aria-hidden="true"/>{t("dataQualityCheck")}</Button>
             </div></TableCell>
           </TableRow>
         ))}</TableBody>
