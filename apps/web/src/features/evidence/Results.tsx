@@ -1,4 +1,6 @@
-import {HypothesisEvidence, type HypothesisRecord} from "./HypothesisEvidence";
+import {CorrelationHeatmap, DiagnosticDotPlot, ModelComparisonPlot} from "./EvidenceCharts";
+import {HypothesisEvidence} from "./HypothesisEvidence";
+import type {HypothesisRecord} from "../../types/research";
 import {Card, CardContent, CardHeader, CardTitle} from "../../components/ui/card";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "../../components/ui/table";
 import {limitationLabel} from "./limitation-labels";
@@ -50,15 +52,29 @@ export function Results({method,report}:{method:string;report:Dict}){
     </TableRow>
    ))}</TableBody>
   </Table>
+  <CorrelationHeatmap associations={rows(result.associations)}/>
  </>}
 
- {(method==='regression'||method==='multivariate')&&<><h3>{t("validationPerformance")}</h3>{comparison && <p>{t(comparison, {model: fmt(rmse), baseline: fmt(baselineRmse)})}</p>}<div className="metrics">{[['RMSE',test.rmse],['MAE',test.mae],[t("validObservations"),test.n]].map(([label,value])=><Card key={String(label)} size="sm"><CardHeader><CardTitle>{String(label)}</CardTitle></CardHeader><CardContent><strong>{fmt(value)}</strong></CardContent></Card>)}</div><MetricChart train={train} test={test}/><p>{t("validationObservationsOutsideTheTrainingRange")}{fmt(test.outside_training_range)}</p><h3>{t("modelCoefficients")}</h3><div className="table-wrap"><table><thead><tr><th>{t("variables")}</th><th>{t("coefficientOriginalScale")}</th></tr></thead><tbody><tr><td>{t("intercept")}</td><td>{fmt(model.intercept)}</td></tr>{names.map((n,i)=><tr key={i}><td>{fmt(n)}</td><td>{fmt(coefficients[i])}</td></tr>)}</tbody></table></div>{diagnostics.length>0&&<><h3>{t("trainingDiagnostics")}</h3><div className="table-wrap"><table><thead><tr><th>{t("variables")}</th><th>{t("marginalCorrelation")}</th><th>{t("partialCorrelation")}</th><th>VIF</th></tr></thead><tbody>{diagnostics.map((d,i)=><tr key={i}><td>{fmt(d.feature)}</td><td>{fmt(d.marginal_r)}</td><td>{fmt(d.partial_r)}</td><td>{fmt(d.vif)}</td></tr>)}</tbody></table></div></>}</>}
+ {(method==='regression'||method==='multivariate')&&<><h3>{t("validationPerformance")}</h3>{comparison && <p>{t(comparison, {model: fmt(rmse), baseline: fmt(baselineRmse)})}</p>}<div className="metrics">{[['RMSE',test.rmse],['MAE',test.mae],[t("validObservations"),test.n]].map(([label,value])=><Card key={String(label)} size="sm"><CardHeader><CardTitle>{String(label)}</CardTitle></CardHeader><CardContent><strong>{fmt(value)}</strong></CardContent></Card>)}</div><MetricChart train={train} test={test}/>{method === "multivariate" && <ModelComparisonPlot validation={test} comparisons={rows(result.single_feature_comparisons)}/>}<p>{t("validationObservationsOutsideTheTrainingRange")}{fmt(test.outside_training_range)}</p><h3>{t("modelCoefficients")}</h3><div className="table-wrap"><table><thead><tr><th>{t("variables")}</th><th>{t("coefficientOriginalScale")}</th></tr></thead><tbody><tr><td>{t("intercept")}</td><td>{fmt(model.intercept)}</td></tr>{names.map((n,i)=><tr key={i}><td>{fmt(n)}</td><td>{fmt(coefficients[i])}</td></tr>)}</tbody></table></div>{diagnostics.length>0&&<><h3>{t("trainingDiagnostics")}</h3><DiagnosticDotPlot diagnostics={diagnostics}/><div className="table-wrap"><table><thead><tr><th>{t("variables")}</th><th>{t("marginalCorrelation")}</th><th>{t("partialCorrelation")}</th><th>VIF</th></tr></thead><tbody>{diagnostics.map((d,i)=><tr key={i}><td>{fmt(d.feature)}</td><td>{fmt(d.marginal_r)}</td><td>{fmt(d.partial_r)}</td><td>{fmt(d.vif)}</td></tr>)}</tbody></table></div></>}</>}
  {method === "hypotheses" && <HypothesisEvidence records={hypotheses}/>}
- {Array.isArray(result.limitations)&&<details><summary>{t("scientificLimitations")}</summary><ul>{result.limitations.map((value, index) => {
-  const original = fmt(value);
-  const key = limitationLabel(original);
-  return <li key={index}>{key ? t(key) : original}</li>;
- })}</ul></details>}
+ {Array.isArray(result.limitations) && (() => {
+  const notes = (
+   <ul className="report-interpretation-list">{result.limitations.map((value, index) => {
+    const original = fmt(value);
+    const key = limitationLabel(original);
+    return <li key={index}>
+     {method === "profile" && key?.startsWith("quality") && <strong>{t(key + "Title")}</strong>}
+     <span>{key ? t(key) : original}</span>
+    </li>;
+   })}</ul>
+  );
+  return method === "profile" ? (
+   <div className="report-interpretation">
+    <h4>{t("scientificLimitations")}</h4>
+    {notes}
+   </div>
+  ) : <details><summary>{t("scientificLimitations")}</summary>{notes}</details>;
+ })()}
  <details><summary>{t("fullResearchEvidenceAndParameters")}</summary><pre>{JSON.stringify(report,null,2)}</pre></details>
  </div>;
 }

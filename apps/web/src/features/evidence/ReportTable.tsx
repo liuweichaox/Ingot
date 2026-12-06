@@ -15,14 +15,7 @@ import {methods, sourceLabel} from "../../types/labels";
 const column = createColumnHelper<Evidence>();
 
 function reportColumns(t: TFunction, locale: string | undefined, datasets: Dataset[]) {
-  const reportTime = new Intl.DateTimeFormat(locale, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+  const reportTime = new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeStyle: "short"});
 
   const names = new Map(datasets.map(dataset => [dataset.id, dataset.name]));
   return [

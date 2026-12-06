@@ -84,7 +84,7 @@ export function Reports({
       <div className="report-reader-layout">
         <section className="report-detail" aria-labelledby="scientific-results-title">
           <h3 id="scientific-results-title">{t("scientificResults")}</h3>
-          {active.method === "profile" && <QualityChart report={active}/>}
+          {active.method === "profile" && <QualityChart key={active.id} report={active}/>}
           <Results method={active.method} report={active.report}/>
         </section>
 

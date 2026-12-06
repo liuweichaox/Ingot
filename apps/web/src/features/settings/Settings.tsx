@@ -57,11 +57,11 @@ export function Settings() {
   }
 
   return (
-    <section className="settings-card" aria-busy={(!settings && !loadError) || connection === "testing"}>
+    <section className="settings-card" aria-labelledby="model-service-heading" aria-busy={(!settings && !loadError) || connection === "testing"}>
       <div className="section-head">
-        <h2>{t("modelService")}</h2>
+        <h2 id="model-service-heading">{t("modelService")}</h2>
         {settings && (
-          <Badge variant="secondary">
+          <Badge variant="secondary" role="status">
             {connection === "success" ? t("connected") : t(statusLabels[settings.status])}
           </Badge>
         )}
@@ -79,25 +79,29 @@ export function Settings() {
               </div>
             ))}
           </dl>
-          <details>
-            <summary>{t("configurationInstructions")}</summary>
-            <p>{t("setTheseVariablesInTheApiEnvironmentThenRestartTheServer")}</p>
-            <ul>{Object.keys(modelFields).map(field => <li key={field}><code>{field}</code></li>)}</ul>
-          </details>
-          {settings.status === "configured" && <p>{t("theTestSendsAFixedPromptAndMayIncurACharge")}</p>}
         </>
+      )}
+      {settings?.status === "configured" && (
+        <p id="model-test-note">{t("theTestSendsAFixedPromptAndMayIncurACharge")}</p>
       )}
       <div className="actions">
         {settings?.status === "configured" && (
-          <Button size="xs" variant="default" type="button" disabled={connection === "testing"} onClick={() => void testConnection()}>
+          <Button size="sm" variant="default" type="button" aria-describedby="model-test-note" disabled={connection === "testing"} onClick={() => void testConnection()}>
             {connection === "testing" ? t("testing") : t("testConnection")}
           </Button>
         )}
-        <Button size="xs" variant="outline" type="button" className="secondary" disabled={(!settings && !loadError) || connection === "testing"} onClick={refresh}>
+        <Button size="sm" variant="outline" type="button" disabled={(!settings && !loadError) || connection === "testing"} onClick={refresh}>
           {loadError ? t("tryAgain") : t("refreshStatus")}
         </Button>
       </div>
       {connection === "failure" && <Alert variant="destructive" className="workbench-alert">{t("testFailed")}</Alert>}
+      {settings && (
+        <details>
+          <summary>{t("configurationInstructions")}</summary>
+          <p>{t("setTheseVariablesInTheApiEnvironmentThenRestartTheServer")}</p>
+          <ul>{Object.keys(modelFields).map(field => <li key={field}><code>{field}</code></li>)}</ul>
+        </details>
+      )}
     </section>
   );
 }

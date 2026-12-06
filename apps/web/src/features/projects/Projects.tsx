@@ -1,5 +1,10 @@
+import {ArrowUpRight, Folder, Plus, Trash2} from "lucide-react";
+import {Badge} from "../../components/ui/badge";
+import {Alert} from "../../components/ui/alert";
+import {Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger} from "../../components/ui/dialog";
+import {errorMessageKey} from "../../i18n/errors";
 import {useTranslation} from "react-i18next";
-import {useState} from "react";
+import {useId, useState} from "react";
 import { Button } from "../../components/ui/button";
 import { Input as TextInput } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
@@ -14,10 +19,13 @@ const projectStatus: Record<string, string> = {
   experiment_designed: "experimentProposalGenerated",
 };
 
-type ProjectsProps = Pick<WorkbenchState, "projects" | "selected" | "busy" | "run" | "choose" | "openNewProject" | "reloadProjects">;
+type ProjectsProps = Pick<WorkbenchState, "projects" | "selected" | "busy" | "run" | "choose" | "openNewProject" | "reloadProjects" | "navigate">;
 
-export function Projects({projects, selected, busy, run, choose, openNewProject, reloadProjects}: ProjectsProps) {
+export function Projects({projects, selected, busy, run, choose, openNewProject, reloadProjects, navigate}: ProjectsProps) {
  const {t} = useTranslation();
+ const formId = useId();
+ const [createOpen, setCreateOpen] = useState(false);
+ const [createError, setCreateError] = useState<Error | null>(null);
  const [title, setTitle] = useState("");
  const [question, setQuestion] = useState("");
  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
@@ -45,40 +53,90 @@ export function Projects({projects, selected, busy, run, choose, openNewProject,
  }
 
 
- async function createProject() {
-  const project = await api<Project>("projects", {title, question});
+ function clearDraft() {
   setTitle("");
   setQuestion("");
+  setCreateError(null);
+ }
+
+ async function createProject() {
+  setCreateError(null);
+  let project: Project;
+  try {
+   project = await api<Project>("projects", {title, question});
+  } catch (cause) {
+   setCreateError(cause instanceof Error ? cause : new Error(String(cause)));
+   return;
+  }
+  setCreateOpen(false);
+  clearDraft();
   await openNewProject(project.id);
  }
 
  return (
-  <div className="project-layout">
-    <section>
+    <section aria-labelledby="project-list-heading">
       <div className="section-head">
-        <h2>{t("projectList")}</h2>
-        <Button size="xs" variant="ghost" type="button" disabled={busy}
-          aria-expanded={deleted !== null} onClick={() => {
-            if (deleted !== null) setDeleted(null);
-            else void run(loadDeletedProjects);
-          }}>{t("trash")}</Button>
+        <h2 id="project-list-heading">{t("projectList")}</h2>
+        <div className="actions">
+          <Button size="sm" variant="outline" type="button" disabled={busy}
+            aria-expanded={deleted !== null} onClick={() => {
+              if (deleted !== null) setDeleted(null);
+              else void run(loadDeletedProjects);
+            }}><Trash2 aria-hidden="true"/>{t("trash")}</Button>
+          <Dialog open={createOpen} onOpenChange={open => {
+            if (busy) return;
+            setCreateOpen(open);
+            if (!open) clearDraft();
+          }}>
+            <DialogTrigger render={<Button size="sm" type="button" disabled={busy}/>}>
+              <Plus aria-hidden="true"/>{t("newResearchProject")}
+            </DialogTrigger>
+            <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+              <DialogHeader><DialogTitle>{t("newResearchProject")}</DialogTitle></DialogHeader>
+              <form id={formId} onSubmit={event => {event.preventDefault(); if (!busy) void run(createProject);}}>
+                <label>{t("projectName")}
+                  <TextInput required maxLength={200} disabled={busy} value={title} onChange={event => setTitle(event.target.value)}/>
+                </label>
+                <label>{t("researchQuestion")}
+                  <Textarea required maxLength={2000} disabled={busy} value={question} onChange={event => setQuestion(event.target.value)}/>
+                </label>
+                {createError && <Alert variant="destructive">{t(errorMessageKey(createError))}</Alert>}
+              </form>
+              <DialogFooter>
+                <DialogClose render={<Button size="sm" variant="outline" type="button" disabled={busy}/>}>{t("cancel")}</DialogClose>
+                <Button size="sm" type="submit" form={formId} disabled={busy || !title.trim() || !question.trim()}>
+                  {t("createProject")}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
       {projects.length === 0 && <p className="empty">{t("noResearchProjectsYet")}</p>}
       {projects.map(project => (
         <div key={project.id}>
           <div className="item project-row">
-            <div>
-              <h3>{project.title}</h3>
-              <p>{project.question}</p>
-              <small>{projectStatus[project.status] ? t(projectStatus[project.status]) : project.status}</small>
+            <div className="project-row-content">
+              <Folder size={18} aria-hidden="true"/>
+              <div className="project-row-description">
+                <h3>{project.title}</h3>
+                <p>{project.question}</p>
+                <div className="actions">
+                  <Badge variant="secondary">{projectStatus[project.status] ? t(projectStatus[project.status]) : project.status}</Badge>
+                  {project.id === selected && <Badge variant="outline">{t("currentProject269")}</Badge>}
+                </div>
+              </div>
             </div>
             <div className="actions">
-              {project.id === selected ? <span className="current-project">{t("currentProject269")}</span> :
-                <Button size="xs" variant="outline" type="button" disabled={busy}
-                  onClick={() => choose(project.id)}>{t("switch")}</Button>}
-              <Button size="xs" variant="ghost" type="button" disabled={busy}
-                aria-label={t("deleteProjectNamed", {title: project.title})} aria-expanded={pendingDelete === project.id}
-                onClick={() => setPendingDelete(project.id)}>{t("delete")}</Button>
+              {project.id === selected
+                ? <Button size="sm" variant="outline" type="button" onClick={() => navigate("overview")}>
+                    {t("openProjectOverview")}<ArrowUpRight aria-hidden="true"/>
+                  </Button>
+                : <Button size="sm" variant="outline" type="button" disabled={busy}
+                    onClick={() => choose(project.id)}>{t("switch")}</Button>}
+              <Button size="icon-sm" variant="ghost" type="button" disabled={busy}
+                title={t("delete")} aria-label={t("deleteProjectNamed", {title: project.title})} aria-expanded={pendingDelete === project.id}
+                onClick={() => setPendingDelete(project.id)}><Trash2 aria-hidden="true"/></Button>
             </div>
           </div>
           {pendingDelete === project.id && (
@@ -108,7 +166,5 @@ export function Projects({projects, selected, busy, run, choose, openNewProject,
         </div>
       )}
     </section>
-    <section><h2>{t("newResearchProject")}</h2><form onSubmit={e=>{e.preventDefault();void run(createProject)}}><label>{t("projectName")}<TextInput required maxLength={200} value={title} onChange={e=>setTitle(e.target.value)}/></label><label>{t("researchQuestion")}<Textarea required maxLength={2000} value={question} onChange={e=>setQuestion(e.target.value)}/></label><Button size="xs" variant="default" type="submit" disabled={busy}>{t("createProject")}</Button></form></section>
-  </div>
  );
 }

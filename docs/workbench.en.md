@@ -34,7 +34,7 @@ Web services use scientific contracts and actual engine implementations. The API
 
 The workbench coordinates the current project and evidence reports. React Router matches pages by URL and supports direct links, reloads, and browser history. Each workflow owns its form state for project creation, CSV import or analysis parameters.
 
-Projects can be moved to Trash from the project list and restored with their data and evidence. Projects with queued or running jobs remain active until those jobs are resolved.
+The project list opens the creation dialog from the New Research Project button. Successful creation opens the new project’s data page. Projects can be moved to Trash from the project list and restored with their data and evidence. Projects with queued or running jobs remain active until those jobs are resolved.
 
 Shared UI components use upstream styling and theme tokens, including documented sizes, variants and states. Custom styles govern page layout and external component placement.
 
@@ -51,6 +51,18 @@ Discovery reports summarize competing hypothesis outcomes in cards and compare i
 The evidence page separates the report register from individual report details. The detail header provides access to the register, export and integrity verification. Wide layouts place source and verification information beside the results. Narrow layouts stack them in one column.
 
 The Model Tools panel prioritizes the suggestion form. Users can expand the project context, suggestion review history and reviewed knowledge search when needed. Sending context to the model service requires explicit consent.
+
+Evidence reports use bar charts for error comparisons, heatmaps for pairwise correlations, dot plots for marginal and partial correlations, and interval plots for correlation estimates across datasets. Charts use stored engine results and leave unavailable values blank.
+
+The quality chart filters missing, invalid and out-of-range values. Select a bar or the corresponding variable in the dropdown to inspect its records. Multivariate reports compare the full model, single-variable models and the training mean baseline on the same usable validation records using RMSE.
+
+The project list distinguishes research status from the current project and links to its overview. Dataset previews show the observation count, variable roles and units, with the raw CSV available in an expandable section.
+
+The workbench uses aligned toolbar and content edges, a consistent page heading hierarchy, and subdued borders. Report timestamps and observation counts follow the selected locale.
+
+Industrial Data, Scientific Knowledge and Experiment Management open CSV import, claim registration and experiment design from actions above their lists. Scientific Computation and Discovery show their parameters directly. Experiment review and feedback are shown according to the current proposal state.
+
+All workbench pages align their outer content to a shared grid. Form and settings fields retain a readable line length, and report details adapt their results and sources to the available space. Menu navigation opens new pages at the top.
 
 ## Development sequence and acceptance
 

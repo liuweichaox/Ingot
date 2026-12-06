@@ -6,7 +6,7 @@ A digital research instrument, not a generic AI SaaS landing page.
 - Near-black green-charcoal field with acid-lime signal color and restrained mineral tones.
 - Scientific diagrams are meaningful, source-controlled SVGs, not stock imagery.
 - Sections tell a narrative: question → method → system → evidence → roadmap.
-- The homepage uses native document scrolling with a sticky header. Sections grow to fit their content on small screens. / 官网使用原生页面滚动和吸顶导航，小屏章节随内容自然展开。
+- The homepage uses native document scrolling with a sticky header. Sections are sized by their content across viewport sizes. / 官网使用原生页面滚动和吸顶导航，各屏幕尺寸的章节均随内容自然展开。
 - Motion is slow, purposeful and optional; reduced-motion users receive a static equivalent.
 
 ## Documentation / 文档

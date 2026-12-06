@@ -1,21 +1,10 @@
+import {HypothesisIntervalPlot} from "./EvidenceCharts";
 import {useTranslation} from "react-i18next";
 import {Badge} from "../../components/ui/badge";
 import {Card, CardContent, CardHeader, CardTitle} from "../../components/ui/card";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "../../components/ui/table";
 
-type Stage = {
-  stage?: string;
-  estimate?: {n?: number; interval?: [number, number] | null};
-  assessment?: {status?: string};
-};
-
-export type HypothesisRecord = {
-  id?: string;
-  hypothesis?: {feature?: string; response?: string; kind?: string};
-  region?: [number, number];
-  evidence?: Stage[];
-  outcome?: string;
-};
+import type {HypothesisRecord, HypothesisStage} from "../../types/research";
 
 const outcomes = [
   ["replicated_association", "replicatedAssociation", "default"],
@@ -42,7 +31,7 @@ function formatInterval(bounds?: [number, number] | null) {
     : "—";
 }
 
-function StageCell({evidence}: {evidence?: Stage}) {
+function StageCell({evidence}: {evidence?: HypothesisStage}) {
   const {t} = useTranslation();
   if (!evidence) return <TableCell>—</TableCell>;
 
@@ -78,6 +67,7 @@ export function HypothesisEvidence({records}: {records: HypothesisRecord[]}) {
               </Card>
             ))}
           </div>
+          <HypothesisIntervalPlot records={records}/>
           <Table>
             <TableHeader>
               <TableRow>
