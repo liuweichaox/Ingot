@@ -1,12 +1,12 @@
-# deploy — 部署
+# deploy — Deployment
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-仅提供经过测试的部署方案。
+Deployment recipes only when tested.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `docker/`
 - `kubernetes/`
