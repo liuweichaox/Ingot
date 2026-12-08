@@ -156,11 +156,7 @@ def rewrite(html,source,page):
         except ValueError:
             raise ValueError(f"Link escapes repository: {source}: {value}")
         if name == "AGENTS.md":
-            name = "docs/engineering.md"
-        if page.startswith("docs/zh-CN/") and name.endswith(".md") and not name.endswith((".en.md", ".zh-CN.md")):
-            translated = name[:-3] + ".zh-CN.md"
-            if translated in PAGES:
-                name = translated
+            name = "docs/engineering.zh-CN.md" if page.startswith("docs/zh-CN/") else "docs/engineering.md"
         if name in PAGES:
             result=rel(page,PAGES[name])
         elif name.startswith("assets/") and target.is_file():
