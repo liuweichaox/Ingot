@@ -1,6 +1,6 @@
 # runtime — Research execution
 
-[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.md)
 
 Own execution attempts, checkpoints, resource accounting and isolation; never decide scientific truth.
 
