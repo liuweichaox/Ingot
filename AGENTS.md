@@ -1,6 +1,6 @@
 # Engineering rules
 
-- Read ARCHITECTURE.md and ARCHITECTURE.en.md; keep both languages aligned.
+- Read ARCHITECTURE.md and ARCHITECTURE.zh-CN.md; keep both languages aligned.
 - Preserve root subsystem boundaries and inward dependencies.
 - Implement tested vertical slices, not empty capability scaffolding or invented results.
 - Keep compute independent of LLMs and databases; enforce contracts and scientific tests.
