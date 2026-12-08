@@ -1,6 +1,6 @@
 # discovery — Scientific discovery
 
-[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.md)
 
 Own hypotheses, evidence assessments, findings, validation and candidate solutions; distinguish numerical results from scientific claims.
 
