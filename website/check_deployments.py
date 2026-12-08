@@ -13,19 +13,19 @@ def require(path, *strings):
 home, docs, pages = (DIST / x for x in ("home","docs","pages"))
 assert not (home / "docs").exists()
 assert not (docs / "docs").exists()
-require(home/"index.html", '<html lang="zh-CN">', 'href="https://liuweichaox.github.io/Ingot/docs/"', 'assets/diagrams/architecture.zh-CN.svg', 'href="en/index.html"')
-require(home/"en/index.html", '<html lang="en">', 'href="https://liuweichaox.github.io/Ingot/docs/en/"', 'assets/diagrams/architecture.en.svg')
-require(home/"zh-CN/index.html", 'url=../index.html')
+require(home/"index.html", '<html lang="en">', 'href="https://liuweichaox.github.io/Ingot/docs/"', 'assets/diagrams/architecture.en.svg', 'href="zh-CN/index.html"')
+require(home/"zh-CN/index.html", '<html lang="zh-CN">', 'href="https://liuweichaox.github.io/Ingot/docs/zh-CN/"', 'assets/diagrams/architecture.zh-CN.svg')
+require(home/"en/index.html", 'url=../index.html')
 require(docs/"styles.css", ".docs article")
 require(home/"styles.css", ".ingot-hero")
-require(docs/"index.html", '<html lang="zh-CN">', 'href="https://liuweichaox.github.io/Ingot/"', 'href="architecture/index.html"')
-require(docs/"en/index.html", '<html lang="en">', 'href="https://liuweichaox.github.io/Ingot/en/"')
-require(docs/"zh-CN/index.html", 'url=../index.html')
-require(docs/"architecture/index.html", '../assets/diagrams/architecture.zh-CN.svg')
-require(docs/"en/architecture/index.html", '../../assets/diagrams/architecture.en.svg')
+require(docs/"index.html", '<html lang="en">', 'href="https://liuweichaox.github.io/Ingot/"', 'href="architecture/index.html"')
+require(docs/"zh-CN/index.html", '<html lang="zh-CN">', 'href="https://liuweichaox.github.io/Ingot/zh-CN/"')
+require(docs/"en/index.html", 'url=../index.html')
+require(docs/"architecture/index.html", '../assets/diagrams/architecture.en.svg')
+require(docs/"zh-CN/architecture/index.html", '../../assets/diagrams/architecture.zh-CN.svg')
 require(pages/"index.html", 'href="docs/index.html"')
 require(pages/"docs/index.html", 'href="../index.html"')
-require(pages/"en/index.html", 'href="../docs/en/index.html"')
+require(pages/"zh-CN/index.html", 'href="../docs/zh-CN/index.html"')
 for folder in (home,docs,pages):
     assert (folder / ".nojekyll").is_file()
     assert (folder / "styles.css").is_file()
@@ -37,8 +37,8 @@ for base in (docs, pages / "docs"):
         ("engineering", "工程规范", "Engineering rules"),
         ("adr/root-monorepo", "根级模块化单仓库", "Root-level modular monorepo"),
     ):
-        zh = base / slug / "index.html"
-        en = base / "en" / slug / "index.html"
+        zh = base / "zh-CN" / slug / "index.html"
+        en = base / slug / "index.html"
         require(zh, '<html lang="zh-CN">', title_zh, "科学优先 · AI 原生 · 证据驱动")
         require(en, '<html lang="en">', title_en, "Science First · AI Native · Evidence Driven")
         require(zh, 'href="' + os.path.relpath(en, zh.parent).replace(os.sep, "/") + '">English</a>')
