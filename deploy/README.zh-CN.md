@@ -1,6 +1,6 @@
 # deploy — 部署
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 仅提供经过测试的部署方案。
 
