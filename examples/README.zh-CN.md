@@ -1,6 +1,6 @@
 # examples — 科研案例
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 展示可复现的授权或合成科研案例。
 
