@@ -4,9 +4,9 @@ import en from "./en";
 import zhCN from "./zh-CN";
 
 const storageKey = "ingot.language";
-let language = "zh-CN";
+let language = "en";
 try {
-  if (localStorage.getItem(storageKey) === "en") language = "en";
+  if (localStorage.getItem(storageKey) === "zh-CN") language = "zh-CN";
 } catch {
   // The workbench can still switch languages with browser storage disabled.
 }
@@ -24,8 +24,8 @@ i18n.on("languageChanged", (locale: string) => {
 void i18n.use(initReactI18next).init({
   resources: {en: {translation: en}, "zh-CN": {translation: zhCN}},
   lng: language,
-  supportedLngs: ["zh-CN", "en"],
-  fallbackLng: "zh-CN",
+  supportedLngs: ["en", "zh-CN"],
+  fallbackLng: "en",
   load: "currentOnly",
   initAsync: false,
   interpolation: {escapeValue: false},
