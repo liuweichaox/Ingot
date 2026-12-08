@@ -1,12 +1,12 @@
-# integrations — 外部系统接入
+# integrations — External adapters
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-适配外部数据源与经核实的反馈；不自动控制设备。
+Adapt external sources and verified feedback; no automatic equipment control.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `files/`
 - `databases/`
