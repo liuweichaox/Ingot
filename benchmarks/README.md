@@ -1,12 +1,12 @@
-# benchmarks — 科学评估
+# benchmarks — Scientific evaluation
 
-[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
 
-版本化合成或公开数据、基线及评估协议。
+Version synthetic/public fixtures, baselines and evaluation protocols.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `datasets/`
 - `baselines/`
