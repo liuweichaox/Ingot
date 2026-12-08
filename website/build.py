@@ -252,10 +252,14 @@ def main():
         label = "Continue to documentation" if lang == "en" else "前往中文页面"
         write(alias, f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={href}"><title>Ingot</title></head><body><a href="{href}">{label}</a></body></html>')
     validate(OUT)
-    expected = {"home":2,"docs":len(SOURCES),"combined":len(PAGES)+2}[TARGET] + len(aliases)
-    actual = len(list(OUT.rglob("*.html")))
+    expected = set(SOURCES) if TARGET != "home" else set()
+    if TARGET != "docs":
+        expected.update(("index.html", "zh-CN/index.html"))
+    expected.update(aliases)
+    expected = {physical(page) for page in expected}
+    actual = {page.relative_to(OUT).as_posix() for page in OUT.rglob("*.html")}
     if actual != expected:
-        raise ValueError(f"Unexpected page count: {actual} != {expected}")
+        raise ValueError(f"Unexpected pages: missing={sorted(expected - actual)}, extra={sorted(actual - expected)}")
     print(f"Build target {TARGET}: {OUT.relative_to(ROOT)}")
 
 if __name__=="__main__": main()
