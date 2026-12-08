@@ -1,12 +1,12 @@
-# discovery — 科学发现
+# discovery — Scientific discovery
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-拥有假设、证据评估、发现、验证和候选方案；区分计算结果与科学声明。
+Own hypotheses, evidence assessments, findings, validation and candidate solutions; distinguish numerical results from scientific claims.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `exploration/`
 - `pattern/`
