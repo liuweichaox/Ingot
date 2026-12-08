@@ -1,6 +1,6 @@
 # knowledge — 科学知识
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 拥有带来源的知识声明、文献引用与证据索引；未经复核的假设不得成为知识。
 
