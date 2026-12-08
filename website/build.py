@@ -24,22 +24,19 @@ LABELS = {
  "runtime":("Runtime","科研运行时")
 }
 PAGES = {}
-for zh in (False, True):
-    suffix = "" if zh else ".en"
-    prefix = "docs/" if zh else "docs/en/"
-    for src, slug in [(f"docs/README{suffix}.md",""),(f"ARCHITECTURE{suffix}.md","architecture/"),(f"docs/roadmap{suffix}.md","roadmap/"),(("README.md" if zh else "README.en.md"),"overview/")]+[(f"{m}/README{suffix}.md",f"modules/{m}/") for m in MODULES]:
-        PAGES[src] = prefix + slug + "index.html"
-PAGES["examples/industrial/README.en.md"]="docs/en/examples/industrial/index.html"
-PAGES["examples/industrial/README.md"]="docs/examples/industrial/index.html"
-PAGES["docs/benchmark.en.md"]="docs/en/benchmark/index.html"
-PAGES["docs/benchmark.md"]="docs/benchmark/index.html"
-PAGES["docs/engineering.en.md"]="docs/en/engineering/index.html"
-PAGES["docs/engineering.md"]="docs/engineering/index.html"
-PAGES["docs/adr/0001-root-monorepo.en.md"]="docs/en/adr/root-monorepo/index.html"
-PAGES["docs/adr/0001-root-monorepo.md"]="docs/adr/root-monorepo/index.html"
-
-PAGES["docs/workbench.md"]="docs/workbench/index.html"
-PAGES["docs/workbench.en.md"]="docs/en/workbench/index.html"
+SOURCES = {}
+for base, slug in [("docs/README", ""), ("ARCHITECTURE", "architecture/"), ("docs/roadmap", "roadmap/"), ("README", "overview/"), ("examples/industrial/README", "examples/industrial/"), ("docs/benchmark", "benchmark/"), ("docs/engineering", "engineering/"), ("docs/adr/0001-root-monorepo", "adr/root-monorepo/"), ("docs/workbench", "workbench/")] + [(f"{m}/README", f"modules/{m}/") for m in MODULES]:
+    canonical = base + ".md"
+    translated = base + ".zh-CN.md"
+    legacy = base + ".en.md"
+    migrated = (ROOT / translated).is_file()
+    en = canonical if migrated else legacy
+    zh = translated if migrated else canonical
+    for source, prefix in ((en, "docs/"), (zh, "docs/zh-CN/")):
+        page = prefix + slug + "index.html"
+        PAGES[source] = page
+        SOURCES[page] = source
+    PAGES[legacy] = "docs/" + slug + "index.html"
 
 def is_docs(page):
     return page.startswith("docs/")
@@ -77,9 +74,9 @@ def link(page,target,label,cls=""):
 
 PARTICLE_SCRIPT = ""
 def shell(page,zh,title,content,docs=False,alternate=None):
-    home = "index.html" if zh else "en/index.html"
-    doc = "docs/index.html" if zh else "docs/en/index.html"
-    alternate = alternate or ("docs/en/index.html" if zh and docs else "docs/index.html" if docs else "en/index.html" if zh else "index.html")
+    home = "zh-CN/index.html" if zh else "index.html"
+    doc = "docs/zh-CN/index.html" if zh else "docs/index.html"
+    alternate = alternate or (("docs/index.html" if zh else "docs/zh-CN/index.html") if docs else ("index.html" if zh else "zh-CN/index.html"))
     nav = f'<a class="brand" href="{rel(page,home)}">{picture(page,"logo",zh,"")} Ingot</a><span class="spacer"></span>'+link(page,home,"官网" if zh else "Home")+link(page,doc,"文档" if zh else "Docs")+link(page,REPO,"GitHub")+link(page,alternate,"English" if zh else "简体中文")
     canonical = ""
     if TARGET != "combined":
@@ -95,8 +92,8 @@ def write(page,html):
     target.write_text(html,encoding="utf-8")
 
 def landing(zh):
-    page = "index.html" if zh else "en/index.html"
-    docs = "docs/" if zh else "docs/en/"
+    page = "zh-CN/index.html" if zh else "index.html"
+    docs = "docs/zh-CN/" if zh else "docs/"
     eyebrow = "工业科学智能" if zh else "INDUSTRIAL SCIENTIFIC INTELLIGENCE"
     headline = "开源工业<em>科学发现引擎</em>" if zh else "Open-source industrial<br><em>scientific discovery</em>"
     lead = ("融合人工智能、科学计算与工业知识，探索规律、机理与可验证的科学发现。" if zh else "AI, scientific computing and industrial knowledge for exploring patterns, mechanisms and verifiable discoveries.")
@@ -158,12 +155,12 @@ def rewrite(html,source,page):
             name=target.relative_to(ROOT).as_posix()
         except ValueError:
             raise ValueError(f"Link escapes repository: {source}: {value}")
-        if name.endswith(".zh-CN.md"):
-            name = name.replace(".zh-CN.md", ".md")
         if name == "AGENTS.md":
-            name = "docs/engineering.en.md" if page.startswith("docs/en/") else "docs/engineering.md"
-        if name == "docs/adr/0001-root-monorepo.md":
-            name = "docs/adr/0001-root-monorepo.en.md" if page.startswith("docs/en/") else "docs/adr/0001-root-monorepo.md"
+            name = "docs/engineering.md"
+        if page.startswith("docs/zh-CN/") and name.endswith(".md") and not name.endswith((".en.md", ".zh-CN.md")):
+            translated = name[:-3] + ".zh-CN.md"
+            if translated in PAGES:
+                name = translated
         if name in PAGES:
             result=rel(page,PAGES[name])
         elif name.startswith("assets/") and target.is_file():
@@ -178,41 +175,30 @@ def rewrite(html,source,page):
     return re.sub(r'\b(href|src|srcset)="([^"]+)"',attr,html)
 
 def documentation(source,page):
-    zh=not source.endswith(".en.md")
-    prefix="docs/" if zh else "docs/en/"
-    suffix="" if zh else ".en"
+    zh = page.startswith("docs/zh-CN/")
+    prefix = "docs/zh-CN/" if zh else "docs/"
     sidebar=[]
-    def item(src,label):
-        target=PAGES[src]
+    def item(slug,label):
+        target=prefix+slug+"index.html"
         active=' aria-current="page"' if target==page else ""
         return f'<a href="{rel(page,target)}"{active}>{escape(label)}</a>'
-    for src,label in [(f"docs/README{suffix}.md","文档首页" if zh else "Documentation"),(("README.md" if zh else "README.en.md"),"项目概览" if zh else "Overview"),(f"ARCHITECTURE{suffix}.md","系统架构" if zh else "Architecture"),(f"docs/roadmap{suffix}.md","研发路线" if zh else "Roadmap"),(f"docs/engineering{suffix}.md","工程规范" if zh else "Engineering rules"),(("docs/adr/0001-root-monorepo.md" if zh else "docs/adr/0001-root-monorepo.en.md"),"架构决策" if zh else "Architecture decision")]:
-        sidebar.append(item(src,label))
-    sidebar.append(item("examples/industrial/README.md" if zh else "examples/industrial/README.en.md","工业实验示例" if zh else "Industrial example"))
-    sidebar.append(item(f"docs/workbench{suffix}.md","科研工作台" if zh else "Research workbench"))
-    sidebar.append(item(f"docs/benchmark{suffix}.md","基准测试" if zh else "Benchmarks"))
+    for slug, label_zh, label_en in [("", "文档首页", "Documentation"), ("overview/", "项目概览", "Overview"), ("architecture/", "系统架构", "Architecture"), ("roadmap/", "研发路线", "Roadmap"), ("engineering/", "工程规范", "Engineering rules"), ("adr/root-monorepo/", "架构决策", "Architecture decision"), ("examples/industrial/", "工业实验示例", "Industrial example"), ("workbench/", "科研工作台", "Research workbench"), ("benchmark/", "基准测试", "Benchmarks")]:
+        sidebar.append(item(slug, label_zh if zh else label_en))
     sidebar.append(f'<h3>{"模块" if zh else "Subsystems"}</h3>')
     for m in MODULES:
-        sidebar.append(item(f"{m}/README{suffix}.md",LABELS.get(m,(m,m))[1 if zh else 0]))
+        sidebar.append(item(f"modules/{m}/", LABELS.get(m,(m,m))[1 if zh else 0]))
     text=(ROOT/source).read_text(encoding="utf-8")
     # Remove redundant GitHub-specific jump navigation from the rendered overview only.
-    if source in ("README.md","README.en.md"):
+    if page == prefix + "overview/index.html":
         text=re.sub(r'<div align="center">.*?</div>','',text,count=1,flags=re.S)
         text=re.sub(r'<details>.*?</details>','',text,flags=re.S)
         text=re.sub(r'<p align="right">.*?</p>','',text,flags=re.S)
         text=f"# {'项目概览' if zh else 'Project overview'}\n\n"+text
     md=markdown.Markdown(extensions=["fenced_code","tables","toc","sane_lists"],extension_configs={"toc":{"permalink":True}})
     html=rewrite(md.convert(text),source,page)
-    counterpart=source[:-3]+".en.md" if zh else source.replace(".en.md",".md")
-    if source in ("README.md","README.en.md"):
-        counterpart = "README.en.md" if zh else "README.md"
-    if source.startswith("docs/adr/0001-root-monorepo."):
-        counterpart = "docs/adr/0001-root-monorepo.en.md" if zh else "docs/adr/0001-root-monorepo.md"
-    if source in ("examples/industrial/README.md", "examples/industrial/README.en.md"):
-        counterpart = "examples/industrial/README.en.md" if zh else "examples/industrial/README.md"
-    alt=PAGES.get(counterpart,"docs/index.html" if not zh else "docs/en/index.html")
+    alt = ("docs/" if zh else "docs/zh-CN/") + page.removeprefix(prefix)
     atlas = ""
-    if source in ("compute/README.md", "compute/README.en.md"):
+    if page == prefix + "modules/compute/index.html":
         lang = "zh-CN" if zh else "en"
         src = rel(page, "assets/diagrams/atlas-compute-landscape." + lang + ".svg")
         title = "科学计算能力地图" if zh else "Scientific computing capabilities"
@@ -251,22 +237,22 @@ def main():
     if TARGET != "docs":
         for zh in (False,True): landing(zh)
     if TARGET != "home":
-        for source,page in PAGES.items(): documentation(source,page)
-    # Keep existing Chinese links working while making Chinese the canonical default.
+        for page, source in SOURCES.items(): documentation(source,page)
+    # Preserve explicit legacy English URLs.
     aliases = {}
     if TARGET != "docs":
-        aliases["zh-CN/index.html"] = "index.html"
+        aliases["en/index.html"] = "index.html"
     if TARGET != "home":
-        for source, page in PAGES.items():
-            if not source.endswith(".en.md"):
-                aliases["docs/zh-CN/" + page.removeprefix("docs/")] = page
+        for page in SOURCES:
+            if not page.startswith("docs/zh-CN/"):
+                aliases["docs/en/" + page.removeprefix("docs/")] = page
     for alias, target in aliases.items():
         href = escape(rel(alias, target), quote=True)
-        lang = "en" if target.startswith("docs/en/") else "zh-CN"
+        lang = "en"
         label = "Continue to documentation" if lang == "en" else "前往中文页面"
         write(alias, f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={href}"><title>Ingot</title></head><body><a href="{href}">{label}</a></body></html>')
     validate(OUT)
-    expected = {"home":2,"docs":len(PAGES),"combined":len(PAGES)+2}[TARGET] + len(aliases)
+    expected = {"home":2,"docs":len(SOURCES),"combined":len(PAGES)+2}[TARGET] + len(aliases)
     actual = len(list(OUT.rglob("*.html")))
     if actual != expected:
         raise ValueError(f"Unexpected page count: {actual} != {expected}")
