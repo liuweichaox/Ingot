@@ -1,12 +1,12 @@
-# intelligence — 通用人工智能
+# intelligence — General AI
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-提供模型无关的推理与工具原语；无权决定科学有效性。
+Provide model-neutral reasoning and tool primitives; no authority over scientific validity.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `models/`
 - `agents/`
