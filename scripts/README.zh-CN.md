@@ -1,6 +1,6 @@
 # scripts — 工程工具
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 可重复的开发操作。
 
