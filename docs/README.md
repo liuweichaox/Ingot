@@ -1,9 +1,9 @@
-# 文档
+# Documentation
 
-[English](README.en.md)
+[简体中文](README.md)
 
-- [系统架构](../ARCHITECTURE.md)
-- [研发路线](roadmap.md)
-- [工程规范](engineering.md)
-- [Web 工业科研工作台](workbench.md)
-- [科研基准](benchmark.md)
+- [System architecture](../ARCHITECTURE.en.md)
+- [Research roadmap](roadmap.en.md)
+- [Engineering](engineering.en.md)
+- [Web research workbench](workbench.en.md)
+- [Scientific benchmarks](benchmark.en.md)
