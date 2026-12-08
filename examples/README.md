@@ -1,12 +1,12 @@
-# examples — 科研案例
+# examples — Research examples
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-展示可复现的授权或合成科研案例。
+Demonstrate reproducible authorized or synthetic research.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `industrial/`
 - `biology/`
