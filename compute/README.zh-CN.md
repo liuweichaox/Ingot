@@ -1,6 +1,6 @@
 # compute — 科学计算
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 执行数值方法并返回产物、假设和不确定性；独立于大模型和数据库。
 
