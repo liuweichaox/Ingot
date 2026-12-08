@@ -1,5 +1,5 @@
-# 工业科研示例数据
+# Industrial research fixtures
 
-本目录包含确定性构造的合成工业数据、变量定义和科研方法配置，用于数据质量分析、模型验证、假设检验及实验设计测试。
+Deterministic synthetic industrial datasets, variable schemas and research method specifications support data quality analysis, model validation, hypothesis testing and experimental design tests.
 
-通过 [Web 科研工作台](../../apps/web/README.md) 导入 CSV，并按对应 Schema 配置变量及单位。合成数据不构成真实工业验证。
+Import CSV files through the [Web research workbench](../../apps/web/README.en.md) and configure variables and units according to the corresponding schema. Synthetic data does not establish real industrial validation.
