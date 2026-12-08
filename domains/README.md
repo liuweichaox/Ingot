@@ -1,11 +1,11 @@
-# domains — 领域扩展
+# domains — Domain extensions
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-工业领域扩展提供批次感知数据划分、训练集建模、独立批次误差评估、带单位的参数约束、成本预算和 Pareto 候选筛选。网格最多 2000 点。
+The industrial extension provides batch-aware data splitting, training-only modeling, held-out batch error evaluation, unit-aware parameter constraints, cost budgets and Pareto screening. Grids are limited to 2000 points.
 
-持续科研支持冻结协议、人工审查、测量反馈、训练集追加、新留出批次登记、累计预算、检查点恢复与证据重放。多变量持续科研采用单响应加性模型；二次响应面及配对模型比较提供独立计算能力。
+Continuous research supports frozen protocols, human review, measurement feedback, training-only augmentation, fresh holdout enrollment, cumulative budgets, checkpoint recovery and evidence replay. Multivariate campaigns use single-response additive models; quadratic response surfaces and paired model comparison are independent capabilities.
 
-证据归档支持内容摘要、原始 CSV 保留、数值环境指纹与科研状态连续性验证。本地科研日志采用独占后继发布，避免同一前驱重复提交。
+Evidence archives support content digests, raw CSV retention, numerical environment fingerprints and research state continuity verification. Local campaign journals exclusively publish successors to prevent duplicate commits from the same predecessor.
 
-科学限制与验收要求见[研发路线](../docs/roadmap.md)。合成验证不代表真实工业验收。
+See the [roadmap](../docs/roadmap.en.md) for scientific limitations and acceptance requirements. Synthetic validation does not constitute real industrial acceptance.
