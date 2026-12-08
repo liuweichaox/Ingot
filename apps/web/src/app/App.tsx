@@ -95,8 +95,8 @@ export function App({page}: {page: string}){
   </NativeSelect></div><div className="actions topbar-actions">
    <NativeSelect size="sm" aria-label={t("language")} value={i18n.resolvedLanguage}
     onChange={event => void i18n.changeLanguage(event.target.value)}>
-    <NativeSelectOption value="zh-CN">简体中文</NativeSelectOption>
     <NativeSelectOption value="en">English</NativeSelectOption>
+    <NativeSelectOption value="zh-CN">简体中文</NativeSelectOption>
    </NativeSelect>{!showSettings&&<Button size="sm" variant="outline" type="button" onClick={()=>setAssistant(!assistant)} aria-expanded={showAssistant} aria-controls={showAssistant ? "model-tools-panel" : undefined}><PanelRight aria-hidden="true"/>{t("modelTools")}</Button>}</div></div></header>
  <div className="workspace" data-page={currentPage}><div className="heading"><h1 ref={pageTitle} tabIndex={-1}>{heading && t(heading)}</h1>{!showSettings&&busy&&<span role="status">{t("working")}</span>}</div>
  {showSettings&&<Settings/>}
