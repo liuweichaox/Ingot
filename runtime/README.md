@@ -1,12 +1,12 @@
-# runtime — 科研运行时
+# runtime — Research execution
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-拥有执行尝试、检查点、资源计量与隔离；不判断科学真伪。
+Own execution attempts, checkpoints, resource accounting and isolation; never decide scientific truth.
 
-状态：本地任务执行、预算与检查点已实现；分布式调度及隔离仍待实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `execution/`
 - `scheduler/`
@@ -16,6 +16,6 @@
 - `checkpoint/`
 - `distributed/`
 
-运行时检查点绑定运行标识、任务、尝试编号、上游产物摘要和当前产物摘要，并与完成状态一起事务提交。旧数据库中没有绑定的已完成检查点将拒绝复用；请保留原数据库并使用新数据库重新执行。摘要不提供恶意篡改认证。
+Runtime checkpoints bind the run ID, task, attempt number, upstream artifact digests and current artifact digest, committed atomically with completion. Completed checkpoints in older databases without bindings are rejected; retain the original database and rerun using a new database. Digests do not authenticate against malicious tampering.
 
-受信任的本地操作员可调用 `Runner.authorize_retry`，明确确认旧执行已停止，并记录操作员与原因。恢复不返还预算，不自动执行任务，也不验证操作员身份或工作进程存活状态。仅限已确认停止的任务；不可用于仍在执行的任务。
+A trusted local operator may call `Runner.authorize_retry` after explicitly confirming that the old execution has stopped, recording the operator and reason. Recovery does not refund budget, execute tasks automatically, authenticate the operator, or detect worker liveness. Never use it on a live task.
