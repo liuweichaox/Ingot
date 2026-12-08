@@ -1,6 +1,6 @@
 # data — 科学数据
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 拥有不可变数据版本、变量、观察、测量及质量记录。
 
