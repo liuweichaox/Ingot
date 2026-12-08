@@ -1,81 +1,81 @@
-# Web 工业科研工作台
+# Web industrial research workbench
 
-[English](workbench.en.md)
+[简体中文](workbench.md)
 
-## 产品定位
+## Product scope
 
-Ingot Web 是面向工业科学发现的专业科研工作台。以研究项目为中心，组织工业数据、科学计算、领域知识、假设、实验与证据。AI 助手参与科研过程，但不代替科学验证。官网和文档站独立于科研工作台。
+Ingot Web is a professional industrial scientific discovery workbench organized around research projects, industrial data, computation, domain knowledge, hypotheses, experiments and evidence. The AI assistant supports research without replacing scientific validation. The public website and documentation remain separate.
 
-## 功能布局
+## Interface
 
-采用左侧功能导航、中央科研工作区、按需展开的右侧 AI 科研助手，以及研究流程和运行状态展示。支持数据表格、科学图表、方法参数、证据详情和实验审批。
+Use left navigation, a central research workspace, an optional right-side AI research assistant, and workflow and execution status. Support data tables, scientific charts, method parameters, evidence details and experiment approval.
 
-| 功能 | 职责 |
+| Area | Responsibility |
 | --- | --- |
-| 科研概览 | 研究进度、成果与资源消耗 |
-| 研究项目 | 问题、目标、约束及研究状态 |
-| 工业数据 | 导入、预览、清洗、质量分析 |
-| 科学计算 | 方法选择、参数配置、结果可视化 |
-| 科学知识 | 文献、领域知识、证据复核 |
-| 科学发现 | 规律、竞争性假设、因果与机理检验 |
-| 自主科研 | AI 研究计划、任务执行、策略更新 |
-| 实验管理 | 实验设计、人工审批、反馈与验证 |
-| 运行监控 | 任务状态、日志、资源与检查点 |
-| 系统设置 | 模型服务、数据源、计算资源配置 |
+| Overview | Research progress, findings and resource use |
+| Projects | Questions, objectives, constraints and research state |
+| Industrial data | Import, preview, cleaning and quality analysis |
+| Scientific computation | Method selection, parameters and visualization |
+| Scientific knowledge | Literature, domain knowledge and evidence review |
+| Scientific discovery | Patterns, competing hypotheses, causal and mechanism tests |
+| Autonomous research | AI plans, task execution and strategy updates |
+| Experiments | Design, human approval, feedback and validation |
+| Monitoring | Task status, logs, resources and checkpoints |
+| Settings | Model services, data sources and compute configuration |
 
-## 技术架构
+## Architecture
 
-- `apps/web/`：React、TypeScript、shadcn/ui（Base UI）、ECharts。
-- `apps/api/`：FastAPI、REST API，按需使用 SSE 推送任务进度。
-- 八大核心子系统提供科学能力；领域扩展提供工业语义与约束；基础设施提供存储和授权。
-- `website/`：项目官网与文档站。
+- `apps/web/`: React, TypeScript, shadcn/ui (Base UI) and ECharts.
+- `apps/api/`: FastAPI, REST API and SSE for task progress when needed.
+- The eight core subsystems provide scientific capabilities; domain extensions provide industrial semantics and constraints; infrastructure provides storage and authorization.
+- `website/`: public website and documentation.
 
-Web 通过 API 直接调用科研契约和实际引擎实现；API 负责组合、输入验证与任务调用，不重复科学规则。依赖随实际功能引入。
+Web services use scientific contracts and actual engine implementations. The API composes capabilities, validates inputs and invokes tasks without duplicating scientific rules. Introduce dependencies as needed.
 
-当前项目与报告由工作台协调，React Router 根据 URL 匹配页面，支持直接打开、刷新和前进后退。项目创建、CSV 导入和分析参数由各自的前端工作流管理。
+The workbench coordinates the current project and evidence reports. React Router matches pages by URL and supports direct links, reloads, and browser history. Each workflow owns its form state for project creation, CSV import or analysis parameters.
 
-项目列表通过「创建研究项目」打开表单，创建成功后进入新项目的数据页。项目可从项目列表移到回收站，并恢复原有数据与证据。排队或运行中的任务结束前，项目不能移入回收站。
+The project list opens the creation dialog from the New Research Project button. Successful creation opens the new project’s data page. Projects can be moved to Trash from the project list and restored with their data and evidence. Projects with queued or running jobs remain active until those jobs are resolved.
 
-共享 UI 组件沿用上游样式与主题变量，可使用官方尺寸、变体和状态。自定义样式仅用于页面及组件外部布局。
+Shared UI components use upstream styling and theme tokens, including documented sizes, variants and states. Custom styles govern page layout and external component placement.
 
-工作台右上角可切换简体中文和英文，默认使用简体中文，语言偏好保存在浏览器。界面文案、常见状态和错误提示通过本地词条显示。API 的字段、状态值和错误码在两种语言下保持一致。客户端使用错误响应的 `code` 显示提示，并可查看 `detail` 中的原始诊断。项目录入内容、数据、科研证据及 JSON 导出保留原文。工作台为数据质量、回归、多变量分析和假设发现中的固定科学限制提供中英文显示，其他限制按报告原文显示。
+The language selector at the top right switches between Simplified Chinese and English. The workbench defaults to Simplified Chinese and stores the preference in the browser. Interface text, common statuses and error messages use local translations. API fields, status values and error codes are identical across languages. Clients use the error response’s `code` to display a message and can inspect the original diagnostics in `detail`. Project entries, data, scientific evidence and JSON exports retain their original content. The workbench translates predefined scientific limitations in data quality, regression, multivariate analysis and hypothesis discovery. Other limitations appear as recorded.
 
-项目概览根据已记录的数据与分析给出下一步入口。报告列表显示关联数据集。单份报告的 URL 记录项目和报告标识，支持刷新和复核。回归与多变量分析报告在详情呈现验证集模型误差与训练均值基线的比较。
+The project overview suggests a next action from recorded datasets and analyses. Report lists show linked datasets. Individual report URLs include the project and report identifiers for reopening and review. Regression and multivariate report details show validation error against the training mean baseline.
 
-工业数据的导入表单支持保存前检查。数值问题按数据记录序号和变量列展示，列表最多显示 25 处，数据完整性结果由实际解析器生成。科学计算在选择数据后检查训练与验证分区，并定位重叠或缺失的标识列。检查不发布报告，实际分析再次执行相同分区约束。
+The import form supports inspection before saving. The CSV parser reports numeric issues by data record and variable, with up to 25 issues displayed. Scientific computation checks training and validation partitions after dataset selection and identifies overlapping or missing identifier columns. The check does not publish a report. Running an analysis enforces the same partition rules again.
 
-中英文菜单使用一致的单行高度和列宽。窄屏菜单横向滚动并自动显示当前菜单项，顶栏优先保留当前项目和语言入口。
+Chinese and English navigation share the same single-line row height and column width. On narrow screens, the navigation scrolls horizontally to reveal the active page and the toolbar keeps the project and language controls available.
 
-科学发现报告用卡片汇总竞争性假设的总体结果，并在表格中并列展示探索集与验证集的区间、有效观测数、各阶段评估和总体评估。原始计算证据可展开查看。
+Discovery reports summarize competing hypothesis outcomes in cards and compare intervals, usable observations, stage assessments and overall outcomes in a table. The original computation record is available in an expandable section.
 
-科研证据页分别展示报告台账和单份报告。报告详情的标题栏提供返回台账、导出和验证入口。宽屏在结果旁显示来源和验证信息，窄屏按单列展示。
+The evidence page separates the report register from individual report details. The detail header provides access to the register, export and integrity verification. Wide layouts place source and verification information beside the results. Narrow layouts stack them in one column.
 
-模型工具侧栏优先展示建议表单。项目研究问题、建议审查记录和已审查知识检索按需展开。向模型服务发送上下文仍须明确同意。
+The Model Tools panel prioritizes the suggestion form. Users can expand the project context, suggestion review history and reviewed knowledge search when needed. Sending context to the model service requires explicit consent.
 
-科研证据按数据类型选择图形。柱状图用于误差对比，热图用于数据质量报告中的成对相关性，点图对照多变量报告中的边际与偏相关，区间图展示两个数据集的相关估计及其区间。图表使用引擎已保存的统计值，缺失结果保持空白。
+Evidence reports use bar charts for error comparisons, heatmaps for pairwise correlations, dot plots for marginal and partial correlations, and interval plots for correlation estimates across datasets. Charts use stored engine results and leave unavailable values blank.
 
-数据质量图支持筛出缺失值、无效值和超范围值。点击条形可查看对应变量的异常记录，也可用下拉框选择变量。多变量报告使用同一组有效验证记录对比完整模型、单变量模型和训练均值基线的 RMSE。
+The quality chart filters missing, invalid and out-of-range values. Select a bar or the corresponding variable in the dropdown to inspect its records. Multivariate reports compare the full model, single-variable models and the training mean baseline on the same usable validation records using RMSE.
 
-项目列表区分研究状态与当前项目，并提供打开概览的入口。数据集预览先展示观测数、变量角色和单位，原始 CSV 可按需展开。
+The project list distinguishes research status from the current project and links to its overview. Dataset previews show the observation count, variable roles and units, with the raw CSV available in an expandable section.
 
-工作台外壳统一顶栏与内容的对齐线、页面标题层级和低对比度边界。界面中的报告时间和观测数随语言使用对应的显示格式。
+The workbench uses aligned toolbar and content edges, a consistent page heading hierarchy, and subdued borders. Report timestamps and observation counts follow the selected locale.
 
-工业数据、科学知识和实验管理通过列表顶部操作分别打开 CSV 导入、声明登记和实验设计表单。科学计算与科学发现直接显示参数，实验审查和反馈根据当前提案状态展示。
+Industrial Data, Scientific Knowledge and Experiment Management open CSV import, claim registration and experiment design from actions above their lists. Scientific Computation and Discovery show their parameters directly. Experiment review and feedback are shown according to the current proposal state.
 
-工作台各页面的外层内容沿同一网格对齐。参数表单与设置字段保留适合阅读的内部宽度，报告详情按可用空间组织结果和来源。通过菜单进入新页面时从页面顶部开始。
+All workbench pages align their outer content to a shared grid. Form and settings fields retain a readable line length, and report details adapt their results and sources to the available space. Menu navigation opens new pages at the top.
 
-## 开发顺序与验收
+## Development sequence and acceptance
 
-1. 建立工作台布局、项目入口与 API 契约。
-2. 打通创建研究项目、上传工业数据、质量分析和科学计算。
-3. 接入假设检验、候选方案、实验提案与证据报告。
-4. 接入人工审批、实验反馈、状态恢复与策略更新。
-5. 扩展知识检索、AI 科研助手、运行监控及配置。
+1. Establish the workbench layout, project entry and API contracts.
+2. Connect project creation, industrial data upload, quality analysis and scientific computation.
+3. Integrate hypothesis testing, candidates, experiment proposals and evidence reports.
+4. Integrate human approval, feedback, state recovery and strategy updates.
+5. Extend knowledge retrieval, AI assistance, monitoring and settings.
 
-首个可用版本必须通过真实引擎完成从数据到证据报告的端到端操作。图表使用实际计算结果，明确数据来源、方法、限制和失败状态；合成数据明确标识。未实现功能不得以模拟结果冒充已实现。实验提案不授权设备执行，模型输出不等于科学证据。多用户部署前落实身份、权限和数据隔离。
+The first usable release must complete an end-to-end workflow from data to evidence report using the actual engine. Charts must use computed results and disclose sources, methods, limitations and failures. Label synthetic data. Do not present simulated functionality as implemented. Proposals do not authorize equipment execution; model output is not scientific evidence. Implement identity, authorization and data isolation before multi-user deployment.
 
-训练与验证 CSV 可携带 `batch_id` 和 `sample_id` 列。任一侧提供的标识列必须在两侧齐备，值不能为空，同一标识不得跨分区。新分析报告记录检查过的列，验证报告时从原始 CSV 复核。没有这些列时仅检查观测 ID 和文件摘要。标识隔离本身不能证明统计独立性。分析输入、报告和项目状态在同一 SQLite 事务中发布。
+Training and validation CSVs can carry `batch_id` and `sample_id` columns. Any identifier column supplied on either side must be present on both sides, contain no blanks and have disjoint values across partitions. New analysis reports record the checked columns, and verification repeats the checks against the original CSVs. Without those columns, the workbench checks only observation IDs and file digests. Disjoint identifiers alone do not establish statistical independence. Analysis inputs, the report and project status are published in a single SQLite transaction.
 
-本文件为目标产品设计与开发规范，具体实现状态以源码和测试为准。科研阶段验收遵循[研发路线](roadmap.md)，模块边界遵循[系统架构](../ARCHITECTURE.md)。
+This document specifies the target product and development plan; implementation status is determined by code and tests. Follow the [roadmap](roadmap.en.md) for scientific acceptance and [architecture](../ARCHITECTURE.en.md) for module boundaries.
 
-保存数据集后，导入结果提供质量分析入口，运行后打开已保存的报告。
+After saving a dataset, the import result offers a quality analysis action that opens the saved report after the analysis runs.
