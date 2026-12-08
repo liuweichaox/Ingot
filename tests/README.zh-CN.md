@@ -1,6 +1,6 @@
 # tests — 软件与科学测试
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 使用 pytest 验证科研引擎的数值行为、科学契约、子系统依赖和工业研究闭环。测试文件采用 `test_*.py` 命名，按实际测试职责组织；应用接口测试位于 `apps/api/tests/`。
 
