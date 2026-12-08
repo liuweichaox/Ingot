@@ -1,20 +1,20 @@
-# 工程规范
+# Engineering rules
 
-- 阅读双语架构文档并保持同步。
-- 保持根级子系统及向内依赖，不恢复根级 `src/ingot`。
-- 实现有测试的纵向切片，不堆砌空能力或虚构结果。
-- 科学计算独立于大模型与数据库，强制契约及科学测试。
-- 保留溯源、不确定性、反证和限制；相关不等于因果。
-- 重大实验人工审批，不自动控制设备。
-- 不提交密钥或机密数据。
-- 报告实际验证，区分规划与实现。
+- Read both architecture documents and keep both languages aligned.
+- Preserve root subsystem boundaries and inward dependencies; no root `src/ingot`.
+- Implement tested vertical slices, not empty capability scaffolding or invented results.
+- Keep compute independent of LLMs and databases; enforce contracts and scientific tests.
+- Preserve provenance, uncertainty, negative evidence and limitations; association is not causation.
+- Human approval for consequential experiments; no automatic device control.
+- Never commit secrets or confidential data.
+- Report actual verification and distinguish planned from implemented capabilities.
 
-- 工业研发是唯一产品范围，优先完成原定阶段验收，以实际工业科研需求驱动开发。
+- Industrial R&D is the sole product scope; prioritize original stage acceptance and concrete industrial research needs.
 
-## Python 环境
+## Python environments
 
-默认使用标准 Python、pip 与 pyproject.toml。运行时不得依赖特定环境管理器。开发依赖通过 pip 25.1 及以上版本的 `--group dev` 安装。
+Use standard Python, pip and pyproject.toml by default. Runtime must not depend on a specific environment manager. Install development dependencies using pip 25.1 or later with `--group dev`.
 
-## 架构回归检查
+## Architecture regression checks
 
-Python 子系统导入边界由 `tests/architecture/` 检查；API 回归使用 `python -m pytest apps/api/tests`。在 `apps/web` 执行 `npm run check:architecture` 检查静态模块依赖及循环，`npm run build` 同时执行该检查、类型检查和生产构建。官网分别构建 combined、home、docs 并检查部署链接。架构检查不能替代科学阶段验收，也不保证覆盖运行时动态依赖。
+Python subsystem import boundaries are checked in `tests/architecture/`; run API regression tests with `python -m pytest apps/api/tests`. In `apps/web`, run `npm run check:architecture` for static module boundaries and cycles; `npm run build` includes that check, type checking and production bundling. Build the combined, home and docs website targets and check deployment links. Architecture checks do not replace scientific stage acceptance or guarantee coverage of runtime dynamic dependencies.
