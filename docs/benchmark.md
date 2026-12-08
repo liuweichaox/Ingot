@@ -1,16 +1,16 @@
-# 科研能力基准 / V0.3-G
+# Scientific benchmark / V0.3-G
 
-[English](benchmark.md)
+[简体中文](benchmark.zh-CN.md)
 
-运行：
+Run:
 
 ```bash
 ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
 ingot verify benchmark.json
 ```
 
-公开合成基准：独立高斯模拟数据、每组 160 个观测，默认 100 次重复。固定随机种子；每次重复分别评估零相关下正向假设重复支持率、真实正相关重复支持率、相反相关方向冲突识别率、已知线性因果效应的区间覆盖率和绝对误差。
+Public synthetic suite: independent Gaussian simulated data, 160 observations per dataset and 100 trials by default. A fixed seed supports reproduction. Metrics include replicated positive support under zero correlation, positive replication, opposite-direction conflict detection, interval coverage and absolute error for a known linear causal effect.
 
-强制门禁：潜在未观测混杂拒绝、样本不足拒绝、奇异设计拒绝、有限网格最优解恢复及预算约束。蒙特卡洛估计有抽样不确定性，不作为固定通过率门禁，也不是一般意义的 FDR。
+Hard gates: latent confounding rejection, insufficient-sample rejection, singular-design rejection, finite-grid optimum recovery and budget compliance. Monte Carlo rates have sampling uncertainty and are not fixed release gates or general FDR estimates.
 
-基准是公开的合成算法测试，不能替代盲测、真实科研验证、大模型推理评价或资源隔离测试。
+This public synthetic algorithm benchmark does not replace blinded evaluation, real scientific validation, LLM reasoning assessment or resource isolation tests.
