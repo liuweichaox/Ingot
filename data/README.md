@@ -1,12 +1,12 @@
-# data — 科学数据
+# data — Scientific data
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-拥有不可变数据版本、变量、观察、测量及质量记录。
+Own immutable dataset versions, variables, observations, measurements and quality records.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `ingestion/`
 - `datasets/`
