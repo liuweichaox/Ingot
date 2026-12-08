@@ -16,7 +16,7 @@ npm --prefix apps/web run build
 python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8080
 ```
 
-Open http://127.0.0.1:8080. The API and workbench share this address. The default database is `~/.ingot/research.sqlite3`. Set `INGOT_DB_PATH` to choose a different path. See the [workbench design](../../docs/workbench.en.md).
+Open http://127.0.0.1:8080. The API and workbench share this address. The default database is `~/.ingot/research.sqlite3`. Set `INGOT_DB_PATH` to choose a different path. See the [workbench design](../../docs/workbench.md).
 
 Each workbench page has its own URL and supports direct access, reload, and browser back and forward navigation. The evidence register is available at `/reports`.
 
