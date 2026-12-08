@@ -1,37 +1,37 @@
-# Ingot 架构设计
+# Ingot architecture
 
-[English](ARCHITECTURE.en.md)
+[简体中文](ARCHITECTURE.md)
 
-状态：八大核心子系统已有初始实现，工业合成实验闭环已实现；完整阶段验收和真实工业验证仍待完成。下文描述目标架构。八大核心子系统直接位于仓库根目录。
+Status: initial implementations exist for all eight core subsystems, and the synthetic industrial experiment loop is implemented. Full stage acceptance and validation with real industrial data remain pending. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root.
 
-## 使命
+## Mission
 
-利用人工智能、科学计算、工业数据与领域知识自主探索、求解复杂工业科研问题并推动可验证的科学发现。科学优先，原生 AI，证据驱动。
+Use AI, scientific computing, industrial data and domain knowledge to explore and solve complex industrial R&D problems and enable verifiable discoveries. Science first. AI native. Evidence driven.
 
-## 模块职责
+## Module responsibilities
 
-| 模块 | 职责 |
+| Module | Responsibility |
 | --- | --- |
-| `core` | 量纲、标识、引用及版本化能力协议；不拥有领域生命周期或基础设施。 |
-| `data` | 拥有不可变数据版本、变量、观察、测量及质量记录。 |
-| `compute` | 执行数值方法并返回产物、假设和不确定性；独立于大模型和数据库。 |
-| `knowledge` | 拥有带来源的知识声明、文献、已知机制及证据索引；未经复核的假设不得成为知识。 |
-| `intelligence` | 提供模型无关的推理与工具原语；无权决定科学有效性。 |
-| `discovery` | 拥有假设、证据评估、发现、验证和候选方案；区分计算结果与科学声明。 |
-| `scientist` | 拥有研究问题、目标、策略、决策、实验提案和反馈；在约束下选择行动。 |
-| `runtime` | 拥有执行尝试、检查点、资源计量与隔离；不判断科学真伪。 |
-| `domains` | 通过接口提供领域约束、语义和验证方法。 |
-| `integrations` | 适配外部数据源与经核实的反馈；不自动控制设备。 |
-| `infrastructure` | 实现存储、身份、授权和可观测性接口。 |
-| `apps` | 组装实现并提供用户工作流；不重复科学规则。 |
-| `tests` | 验证行为、边界及科学正确性。 |
-| `benchmarks` | 版本化合成或公开数据、基线及评估协议。 |
-| `examples` | 展示可复现的授权或合成科研案例。 |
-| `deploy` | 仅提供经过测试的部署方案。 |
-| `docs` | 维护双语设计、决策与实施状态。 |
-| `scripts` | 可重复的开发操作。 |
+| `core` | Units, identifiers, references and versioned capability protocols; no domain lifecycle or infrastructure. |
+| `data` | Own immutable dataset versions, variables, observations, measurements and quality records. |
+| `compute` | Execute numerical methods and return artifacts, assumptions and uncertainty; independent of LLMs and databases. |
+| `knowledge` | Own sourced claims, literature, known mechanisms and evidence indexes; do not promote unreviewed hypotheses to knowledge. |
+| `intelligence` | Provide model-neutral reasoning and tool primitives; no authority over scientific validity. |
+| `discovery` | Own hypotheses, evidence assessments, findings, validation and candidate solutions; distinguish numerical results from scientific claims. |
+| `scientist` | Own research questions, objectives, strategy, decisions, experiment proposals and feedback; choose actions under constraints. |
+| `runtime` | Own execution attempts, checkpoints, resource accounting and isolation; never decide scientific truth. |
+| `domains` | Supply domain constraints, semantics and validation methods through ports. |
+| `integrations` | Adapt external sources and verified feedback; no automatic equipment control. |
+| `infrastructure` | Implement storage, identity, authorization and telemetry ports. |
+| `apps` | Compose implementations and expose user workflows; no scientific policy duplication. |
+| `tests` | Verify behavior, boundaries and scientific correctness. |
+| `benchmarks` | Version synthetic/public fixtures, baselines and evaluation protocols. |
+| `examples` | Demonstrate reproducible authorized or synthetic research. |
+| `deploy` | Deployment recipes only when tested. |
+| `docs` | Maintain bilingual design, decisions and implementation status. |
+| `scripts` | Repeatable developer operations. |
 
-## 仓库目录
+## Repository layout
 
 ```text
 Ingot/
@@ -86,43 +86,43 @@ Ingot/
 └── AGENTS.md
 ```
 
-根级科研子系统使用独立命名的 Python 包；包内按实际职责组织模块，规模需要时再建立子包。应用采用独立分层，官网与工作台分离。测试、基准评估、示例和部署分别管理。仅含边界说明的目录不代表已实现能力。不创建空能力目录。
+Root scientific subsystems use distinct Python packages. Organize modules by actual responsibility and introduce subpackages only when justified by scale. Applications use independent layers; the public website is separate from the workbench. Tests, benchmarks, examples and deployment are separate. Directories containing only boundary documentation do not imply implemented capabilities. Do not create empty capability directories.
 
-## 逻辑依赖
+## Logical dependencies
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture.zh-CN.dark.svg">
-  <img src="assets/diagrams/architecture.zh-CN.svg" alt="Ingot 逻辑架构" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture.en.dark.svg">
+  <img src="assets/diagrams/architecture.en.svg" alt="Ingot logical architecture" width="100%">
 </picture>
 
-## 架构约束
+## Architecture rules
 
-箭头表示允许的逻辑调用而非强制导入。Core 不依赖其他子系统。Data、Compute、Knowledge、Intelligence、Runtime 平级；跨同级访问通过组合入口注入的窄接口。Scientist 拥有研究策略，Discovery 拥有科学评估，Runtime 拥有执行策略。领域和基础设施适配器向内依赖。禁止循环依赖，代码建立后用导入图测试强制检查。根目录是子系统边界而非必然的 Python 导入名；实现打包时选择带命名空间的发行包（如 ingot-compute / ingot_compute），避免发布 data、core 等通用顶层包。先采用单应用与本地工作节点，只有隔离、扩容或依赖需求得到证实时才拆分。
+The arrows are permitted logical calls, not mandatory imports. Core imports no other subsystem. Data, Compute, Knowledge, Intelligence and Runtime are peers; cross-peer access uses narrow ports injected at composition roots. Scientist owns research policy; Discovery owns scientific assessment; Runtime owns execution policy. Domain and infrastructure adapters depend inward. No cycles. Enforce with import-graph tests once code exists. Root directories are subsystem boundaries, not necessarily Python import names: choose namespaced distributions (e.g. ingot-compute / ingot_compute) when implementation requires packaging; do not publish generic top-level packages such as data or core. Start with one deployable application and local workers; split only for measured isolation, scaling or dependency needs.
 
-## 科学对象与归属
+## Scientific objects and ownership
 
-Core：标识、单位、约束、证据与产物引用。Data：数据集版本、变量、观察、测量。Compute：模型、预测、计算运行、不确定性。Knowledge：文献、知识声明、机制引用。Discovery：假设、证据评估、发现、验证、候选方案。Scientist：研究、问题、目标、决策、实验提案、实验反馈。Intelligence：模型请求、工具、计划。Runtime：任务、执行尝试、检查点、资源预算。跨边界使用稳定标识和不可变版本引用，不将所有模型集中在 Core。原始证据产物保留溯源；Discovery 负责评估，Knowledge 负责复核后的声明和索引。
+Core: Identifier, Unit, Constraint, EvidenceRef, ArtifactRef. Data: DatasetVersion, Variable, Observation, Measurement. Compute: Model, Prediction, ComputationRun, Uncertainty. Knowledge: Literature, KnowledgeClaim, MechanismReference. Discovery: Hypothesis, EvidenceAssessment, Finding, Validation, SolutionCandidate. Scientist: Research, Question, Objective, Decision, ExperimentProposal, ExperimentFeedback. Intelligence: ModelRequest, Tool, Plan. Runtime: Task, ExecutionAttempt, Checkpoint, ResourceBudget. Use stable IDs and immutable version references across boundaries; do not centralize all models in Core. Raw evidence artifacts retain provenance; Discovery owns assessment, Knowledge owns reviewed claims and indexing.
 
-## 科研闭环
+## Research lifecycle
 
-定义问题及可衡量成功标准 → 冻结数据与知识快照 → 探索 → 生成竞争性可证伪假设 → 检验与寻找反证 → 评估候选方案 → 设计有区分力的实验 → 人工审批 → 核实实验反馈 → 更新发现和决策。允许分支、并行、重试、证据不足及终止。预算、安全边界、证据充分或无可行下一步时停止。研究结果可以是有支持的解决方案、被否定的假设或明确的证据缺口；解决问题不要求必须发现新知识。
+Define problem and measurable success criteria → freeze data and knowledge snapshot → explore → generate competing falsifiable hypotheses → test and seek counterevidence → evaluate candidate solutions → design discriminating experiments → human approval → verified experiment feedback → revise findings and decisions. Allow branching, parallel work, retries, inconclusive results and termination. Stop at budget, safety limits, sufficient evidence or lack of feasible next steps. A research result can be a supported solution, a rejected hypothesis or an explicit evidence gap; novelty is not required for problem solving.
 
-## 扩展契约
+## Extension contracts
 
-能力清单声明稳定 ID、版本、输入输出模式、科学假设、支持模态、资源需求、权限和复现要求。注册中心解析兼容能力；选择依据适用性、证据质量、成本与约束，而非仅模型偏好。插件实现类型化接口并通过契约和科学测试。拒绝不兼容版本及未授权能力。运行清单固定插件与环境版本。仅加载可信插件；不可信执行采用进程外隔离，限制网络、文件系统与预算。事件带版本、ID 和幂等键；持久化检查点及执行尝试；重试不得重复外部副作用。不提前建设通用插件加载器或分布式总线。
+A capability manifest declares stable ID, version, input/output schema, scientific assumptions, supported modalities, resource needs, permissions and reproducibility requirements. Registry resolves compatible capabilities; selection considers applicability, evidence quality, cost and constraints, not just model preference. Plugins implement typed ports and pass contract and scientific tests. Reject incompatible versions and unauthorized capabilities. Pin plugin and environment versions in run manifests. Load only trusted plugins; isolate untrusted execution out of process with restricted network, filesystem and budgets. Version events with IDs and idempotency keys; persist checkpoints and attempts; retries must not duplicate external effects. No universal plugin loader or distributed bus until justified.
 
-## 科学严谨性
+## Scientific integrity
 
-每次计算记录数据哈希与版本、方法及实现版本、参数、适用时的随机种子、环境、排除记录、假设、不确定性和产物引用。区分观察、相关性、假设、因果声明与已验证发现。考虑缺失、批次效应、混杂、泄漏、多重比较及样本依赖。按需使用独立留出集或前瞻实验，不反复利用验证集调参。因果声明须有明确识别假设与证据；机制声明须有区分性检验。大模型输出是提案而非证据。保留阴性结果和矛盾证据，记录验证范围与限制，允许无法得出结论。
+Every computation records dataset hash/version, method and implementation version, parameters, seed when applicable, environment, exclusions, assumptions, uncertainty and artifact references. Distinguish observation, association, hypothesis, causal claim and validated finding. Account for missingness, batch effects, confounding, leakage, multiple comparisons and sample dependence. Use independent holdouts or prospective experiments as appropriate; do not repeatedly tune on validation data. Causal claims require explicit identification assumptions and evidence; mechanistic claims require discriminating tests. LLM output is a proposal, not evidence. Preserve negative results and contradictory evidence. Record validation scope and limitations; allow inconclusive outcomes.
 
-## 安全与运行
+## Safety and operations
 
-按研究范围授权数据和工具访问；多用户部署前强制租户隔离。机密数据和密钥不得进入 Git 或日志。检索内容及模型生成代码均视为不可信。实施资源配额、取消、审计、产物完整性及恢复机制。重大实验与外部操作须人工审批；不自主控制设备。实验提案和真实测量是独立记录，反馈须核实。
+Authorize dataset and tool access per research scope; enforce tenant isolation before multi-user deployment. Keep confidential data and secrets out of Git and logs. Treat retrieved content and model-generated code as untrusted. Apply resource quotas, cancellation, audit trails, artifact integrity and recovery. Human approval is required for consequential experiments and external actions; no autonomous device control. Experiment proposals and actual measurements are separate records; feedback must be verified.
 
-## 技术与范围
+## Technology and scope
 
-Python 为初始科学计算语言；React/TypeScript、FastAPI 为应用候选。NumPy/SciPy、Polars/Arrow、scikit-learn、PyTorch、PyMC、BoTorch、DoWhy/EconML、PySR 为按需候选。PostgreSQL、S3 兼容存储、pgvector、持久任务引擎及 MLflow 按需评估。先 Docker Compose 后集群编排。引入依赖前验证许可证、兼容性及性能。核心方法保持可复用，围绕工业科研需求建设科学发现、建模、实验设计和优化能力。
+Python is the initial scientific language; React/TypeScript and FastAPI are application candidates. NumPy/SciPy, Polars/Arrow, scikit-learn, PyTorch, PyMC, BoTorch, DoWhy/EconML and PySR are optional candidates. PostgreSQL and S3-compatible storage, pgvector, durable task engines and MLflow are considered when required. Docker Compose before orchestration clusters. Validate licenses, compatibility and performance before adopting dependencies. Build reusable scientific discovery, modeling, experimental design and optimization capabilities around industrial research needs.
 
-## 评估与交付
+## Evaluation and delivery
 
-首个纵向切片：授权或合成表格实验、质量报告、可复现基线分析、候选相关性、独立检验、证据报告及下一步建议。与简单统计基线及专家复核比较。衡量误发现、复现性、校准、按预定义标准的求解成功率、实验成本与时间；报告分母及不确定性。独立验证前不得宣称工业就绪或研发突破。高级机器学习、强化学习、多模态及自动化实验室集成须由具体问题驱动。
+First vertical slice: authorized or synthetic tabular experiments, quality report, reproducible baseline analysis, candidate associations, independent checks, evidence report and next-step recommendation. Compare against simple statistical baselines and expert review. Measure false discoveries, reproducibility, calibration, solution success on predefined criteria, experiment cost and time; report denominators and uncertainty. Do not claim industrial readiness or breakthroughs before independent validation. Add advanced ML, RL, multimodal and autonomous laboratory integrations only when a concrete problem warrants them.
