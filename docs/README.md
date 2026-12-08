@@ -2,8 +2,8 @@
 
 [简体中文](README.md)
 
-- [System architecture](../ARCHITECTURE.en.md)
-- [Research roadmap](roadmap.en.md)
-- [Engineering](engineering.en.md)
-- [Web research workbench](workbench.en.md)
-- [Scientific benchmarks](benchmark.en.md)
+- [System architecture](../ARCHITECTURE.md)
+- [Research roadmap](roadmap.md)
+- [Engineering](engineering.md)
+- [Web research workbench](workbench.md)
+- [Scientific benchmarks](benchmark.md)
