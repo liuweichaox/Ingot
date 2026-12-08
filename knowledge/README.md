@@ -1,6 +1,6 @@
 # knowledge — Scientific knowledge
 
-[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.md)
 
 Own sourced claims, literature references and evidence indexes; do not promote unreviewed hypotheses to knowledge.
 
