@@ -1,6 +1,6 @@
 # deploy — Deployment
 
-[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.md)
 
 Deployment recipes only when tested.
 
