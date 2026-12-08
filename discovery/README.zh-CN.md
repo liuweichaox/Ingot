@@ -1,6 +1,6 @@
 # discovery — 科学发现
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 拥有假设、证据评估、发现、验证和候选方案；区分计算结果与科学声明。
 
