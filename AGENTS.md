@@ -40,7 +40,7 @@ Use standard Python, pip and pyproject.toml as the default installation and exec
 - Remove superseded implementations, unused files, redundant documents, obsolete configuration, stale references and compatibility layers when replacing a design. Check dependents, tests, documentation and website routes before removal.
 - Keep formal documentation focused on current architecture, capabilities, usage, scientific requirements and research objectives. Omit migration narratives, change summaries, deprecated alternatives, rejected approaches and statements about features the project does not intend to build. Git history records changes.
 - Preserve scientific provenance, validation results, uncertainty, safety requirements and reproducibility evidence; these are substantive research records, not development clutter.
-- Use Chinese as the default documentation language and separate English counterparts with the .en.md suffix. Keep corresponding documents and same-language links synchronized.
+- Use English as the default language across the entire project, including documentation, source comments, UI, website, examples, and generated outputs. Use unsuffixed Markdown filenames for canonical English documents and .zh-CN.md for optional Simplified Chinese translations. Keep translations and same-language links synchronized. Default application and website locales to English; other languages are explicit opt-in choices.
 - Update affected documentation and diagrams in the same change as implementation. Check for stale references and run relevant tests and builds before reporting completion. Disclose any unverified or incomplete work.
 - Work directly on main for authorized repository changes; do not create branches or pull requests unless explicitly requested.
 
