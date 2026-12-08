@@ -1,12 +1,12 @@
-# scientist — 自主科研与问题求解
+# scientist — Autonomous research and problem solving
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-拥有研究问题、目标、策略、决策、实验提案和反馈；在约束下选择行动。
+Own research questions, objectives, strategy, decisions, experiment proposals and feedback; choose actions under constraints.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `research/`
 - `problem/`
