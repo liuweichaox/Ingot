@@ -1,25 +1,25 @@
-# 工业科研研发路线图
+# Industrial R&D roadmap
 
-工业研发是唯一产品范围。已有合成数据纵向切片不代表正式阶段验收。当前包版本仍为开发版本，尚无真实工业验收。
+Industrial R&D is the sole product scope. Existing synthetic vertical slices do not constitute formal stage acceptance. The package remains a development version without real industrial acceptance.
 
-| 版本 | 交付与验收 |
+| Version | Delivery and acceptance |
 | --- | --- |
-| V0.1 | 可信工业数据、基线统计、可复现证据；验证无效数据与独立检验 |
-| V0.2 | 工业规律、竞争性假设、证伪与方案评估；合成真值和独立数据验证 |
-| V0.3 | 有预算的自主工业研发、能力注册、持久状态与恢复；故障及越权测试 |
-| V0.4 | 受约束实验设计、人工审批、经核实反馈与策略更新；闭环审计 |
-| V0.5 | 真实工业试点；与基线及专家对照，独立批次前瞻验证 |
-| V1.0 | 独立科学评估、安全与部署验收 |
+| V0.1 | Trusted industrial data, baseline statistics and reproducible evidence; invalid-data and independent-check tests |
+| V0.2 | Industrial patterns, competing hypotheses, falsification and solution assessment; synthetic ground truth and independent data validation |
+| V0.3 | Budgeted autonomous industrial research, capability registration, durable state and recovery; failure and authorization tests |
+| V0.4 | Constrained experiment design, human approval, verified feedback and strategy updates; closed-loop audit |
+| V0.5 | Real industrial pilot; baseline and expert comparison, independent prospective batch validation |
+| V1.0 | Independent scientific evaluation, security and deployment acceptance |
 
-初期聚焦小样本、高成本、多变量工业实验。按实际需求扩展行业和方法，不建设独立基础学科平台，不替代工业数据库、MES、SCADA 或 LIMS，不自主控制设备。
+Initially focus on small-sample, expensive, multivariate industrial experiments. Expand industries and methods only when justified by concrete needs. No standalone basic-science platforms, replacement of industrial databases, MES, SCADA or LIMS, or autonomous equipment control.
 
-各阶段须记录实际测试、科学验证、限制和未通过项。
+Record actual tests, scientific validation, limitations and failed gates for each stage.
 
-## 工业科研验收条件
+## Industrial research acceptance requirements
 
-- 独立前瞻批次验证、经认证的测量来源与人工审批、校准的不确定性。
-- 科研证据须验证内容摘要、协议一致性、批次隔离、预算、状态连续性及原始 CSV 重建；摘要不证明真实性，标识不重叠不证明统计独立。
-- 基线统计须覆盖浮点表示上限附近的有限读数。合成 CSV 回归测试验证偶数样本的中位数、报告保存和原始数据重放。
-- 实验后的训练快照从父级 CSV 与经审核的实验反馈重建，比较完整 CSV、数据集引用和新增观测数。回归测试覆盖元数据篡改与替换为另一份完整但来源不符的数据集。
-- 重放要求兼容数值环境；环境指纹不等于完整依赖锁定或硬件证明。独占文件发布不保证多文件事务、断电持久性或防回滚。原始数据须受访问和保留策略保护。
-- 相关测试覆盖单变量及多变量科研、证据完整性、原始来源、并发发布和静态依赖边界；静态检查不证明全部运行时边界。以具体提交的 CI 结果为准。
+- Independent prospective batch validation, authenticated measurement provenance and human approvals, and calibrated uncertainty.
+- Evidence checks must cover content digests, protocol consistency, batch isolation, budgets, state continuity and raw CSV reconstruction. Digests do not establish authenticity; disjoint identifiers do not establish statistical independence.
+- Baseline statistics must cover finite readings near the floating-point limit. Synthetic CSV regression tests check the median for even sample sizes, report persistence and replay from the source data.
+- Post-experiment training snapshots are reconstructed from the parent CSV and reviewed experiment feedback. Verification compares the full CSV, dataset references and appended observation count. Regression tests cover altered metadata and substitution of an intact dataset with different lineage.
+- Replay requires a compatible numerical environment. Fingerprints are not complete dependency locks or hardware attestations. Exclusive publication does not guarantee multi-file transactions, power-loss durability or rollback protection. Raw data requires access and retention controls.
+- Tests cover single- and multivariate research, evidence integrity, raw sources, concurrent publication and static dependency boundaries. Static checks do not prove all runtime boundaries. Use CI results for the exact revision.
