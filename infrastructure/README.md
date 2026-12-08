@@ -1,12 +1,12 @@
-# infrastructure — 技术基础设施
+# infrastructure — Technical adapters
 
-[English](README.en.md) · [总体架构](../ARCHITECTURE.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
 
-实现存储、身份、授权和可观测性接口。
+Implement storage, identity, authorization and telemetry ports.
 
-状态：仅设计，尚未实现。
+Status: design only, not implemented.
 
-## 计划能力
+## Planned capabilities
 
 - `persistence/`
 - `storage/`
