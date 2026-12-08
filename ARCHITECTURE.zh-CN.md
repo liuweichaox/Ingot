@@ -1,6 +1,6 @@
 # Ingot 架构设计
 
-[English](ARCHITECTURE.en.md)
+[English](ARCHITECTURE.md)
 
 状态：八大核心子系统已有初始实现，工业合成实验闭环已实现；完整阶段验收和真实工业验证仍待完成。下文描述目标架构。八大核心子系统直接位于仓库根目录。
 
