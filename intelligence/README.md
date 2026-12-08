@@ -1,6 +1,6 @@
 # intelligence — General AI
 
-[简体中文](README.md) · [Architecture](../ARCHITECTURE.en.md)
+[简体中文](README.md) · [Architecture](../ARCHITECTURE.md)
 
 Provide model-neutral reasoning and tool primitives; no authority over scientific validity.
 
