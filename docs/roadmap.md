@@ -1,5 +1,7 @@
 # Industrial R&D roadmap
 
+[简体中文](roadmap.zh-CN.md)
+
 Industrial R&D is the sole product scope. Existing synthetic vertical slices do not constitute formal stage acceptance. The package remains a development version without real industrial acceptance.
 
 | Version | Delivery and acceptance |

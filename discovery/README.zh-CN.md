@@ -2,19 +2,8 @@
 
 [English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-拥有假设、证据评估、发现、验证和候选方案；区分计算结果与科学声明。
+拥有假设、证据评估、发现、验证与候选方案；区分数值结果与科学结论。
 
-状态：仅设计，尚未实现。
+已实现：带预设阈值的不可变方向性区间假设、基于区间估计的严格包含判定、探索与验证评估的组合、受证据约束的候选方案，以及显式 DAG 假设与经典后门可识别性判定。
 
-## 计划能力
-
-- `exploration/`
-- `pattern/`
-- `anomaly/`
-- `hypothesis/`
-- `causality/`
-- `mechanism/`
-- `falsification/`
-- `validation/`
-- `experiment_design/`
-- `solutions/`
+关联不是因果结论；每项评估都记录其局限，且不会授权物理执行。机制库、自动反证搜索与异常发现仍为设计目标。

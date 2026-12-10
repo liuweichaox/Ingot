@@ -2,12 +2,14 @@
 
 [English](benchmark.md)
 
-运行：
+在仓库根目录执行 `python -m pip install -e .` 后运行：
 
 ```bash
-ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
-ingot verify benchmark.json
+python -m pytest tests/benchmarks -q
+python -c "import json; from benchmarks.synthetic import benchmark; print(json.dumps(benchmark(20261204, 100)))"
 ```
+
+第一条命令验证可复现性与安全门禁，第二条输出同一个已验证产物。项目不提供命令行入口。
 
 公开合成基准：独立高斯模拟数据、每组 160 个观测，默认 100 次重复。固定随机种子；每次重复分别评估零相关下正向假设重复支持率、真实正相关重复支持率、相反相关方向冲突识别率、已知线性因果效应的区间覆盖率和绝对误差。
 

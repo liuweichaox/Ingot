@@ -1,6 +1,6 @@
 # tests — Software and scientific tests
 
-[简体中文](README.md) · [Architecture](../ARCHITECTURE.md)
+[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
 
 Use pytest to verify numerical behavior, scientific contracts, subsystem dependencies and industrial research workflows. Name tests `test_*.py` and organize them by actual responsibility; application API tests live in `apps/api/tests/`.
 

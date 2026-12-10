@@ -1,6 +1,6 @@
 # Documentation
 
-[简体中文](README.md)
+[简体中文](README.zh-CN.md)
 
 - [System architecture](../ARCHITECTURE.md)
 - [Research roadmap](roadmap.md)

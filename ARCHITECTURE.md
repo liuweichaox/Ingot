@@ -1,6 +1,6 @@
 # Ingot architecture
 
-[简体中文](ARCHITECTURE.md)
+[简体中文](ARCHITECTURE.zh-CN.md)
 
 Status: initial implementations exist for all eight core subsystems, and the synthetic industrial experiment loop is implemented. Full stage acceptance and validation with real industrial data remain pending. The rest of this document describes the target architecture. Eight core subsystems live directly at repository root.
 
@@ -80,9 +80,9 @@ Ingot/
 ├── website/
 ├── pyproject.toml
 ├── README.md
-├── README.md
+├── README.zh-CN.md
 ├── ARCHITECTURE.md
-├── ARCHITECTURE.md
+├── ARCHITECTURE.zh-CN.md
 └── AGENTS.md
 ```
 

@@ -1,14 +1,9 @@
 # benchmarks — 科学评估
 
-[English](README.zh-CN.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
+[English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
 版本化合成或公开数据、基线及评估协议。
 
-状态：仅设计，尚未实现。
+已实现：带随机种子的合成基准（`synthetic.py`），估计零假设下的重复支持率、正向复现率、冲突检出率与因果区间覆盖率，检查混杂、小样本、奇异设计和网格预算的确定性安全门，并由 `tests/benchmarks/` 覆盖。
 
-## 计划能力
-
-- `datasets/`
-- `baselines/`
-- `evaluations/`
-- `replay/`
+它是公开合成基准，不是独立盲评，也不是通用错误发现率，且不衡量真实工业或模型推理表现。公开夹具版本化与基线比较协议仍为设计目标。

@@ -1,5 +1,7 @@
 # Research workbench
 
+[简体中文](README.zh-CN.md)
+
 Local development slice: project creation, CSV upload, explicit variables and units, actual engine quality analysis, charts and report export. Projects, datasets and reports are persisted in a local SQLite database. Not for public or multi-user deployment.
 
 ## Run locally
@@ -22,7 +24,7 @@ Each workbench page has its own URL and supports direct access, reload, and brow
 
 ## Frontend development
 
-Start the API above on port 8000, then run:
+Start the API on port 8000 because the Vite dev server proxies `/api` there, then run:
 
 ```bash
 cd apps/web

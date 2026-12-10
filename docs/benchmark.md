@@ -2,12 +2,14 @@
 
 [简体中文](benchmark.zh-CN.md)
 
-Run:
+Run from the repository root after `python -m pip install -e .`:
 
 ```bash
-ingot benchmark --seed 20261204 --trials 100 --output benchmark.json
-ingot verify benchmark.json
+python -m pytest tests/benchmarks -q
+python -c "import json; from benchmarks.synthetic import benchmark; print(json.dumps(benchmark(20261204, 100)))"
 ```
+
+The first command asserts reproducibility and the safety gates; the second prints the same verified artifact. The project exposes no command-line entry point.
 
 Public synthetic suite: independent Gaussian simulated data, 160 observations per dataset and 100 trials by default. A fixed seed supports reproduction. Metrics include replicated positive support under zero correlation, positive replication, opposite-direction conflict detection, interval coverage and absolute error for a known linear causal effect.
 

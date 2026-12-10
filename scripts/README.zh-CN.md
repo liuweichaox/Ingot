@@ -4,5 +4,4 @@
 
 可重复的开发操作。
 
-状态：仅设计，尚未实现。
-
+状态：尚未实现，此处没有任何脚本。测试、构建与检查使用 `pyproject.toml`、`apps/web/package.json` 与 `website/` 中记录的命令。

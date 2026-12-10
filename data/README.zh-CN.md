@@ -2,16 +2,8 @@
 
 [English](README.md) · [总体架构](../ARCHITECTURE.zh-CN.md)
 
-拥有不可变数据版本、变量、观察、测量及质量记录。
+拥有不可变数据集版本、变量、观测、测量与质量记录。
 
-状态：仅设计，尚未实现。
+已实现：严格按模式解析 CSV，要求显式单位、恰好一个响应变量和声明的观测标识；不可变数值表快照记录 `missing`、`invalid_numeric`、`out_of_range` 三类问题；追加式训练快照把已接受的反馈写入新的 CSV 版本。
 
-## 计划能力
-
-- `ingestion/`
-- `datasets/`
-- `metadata/`
-- `quality/`
-- `preprocessing/`
-- `lineage/`
-- `versioning/`
+缺失或重复的观测标识会被拒绝而不是修补，数值不做插补。预处理、跨源去重、时序数据和数据库存储仍为设计目标。

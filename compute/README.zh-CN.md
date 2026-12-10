@@ -4,22 +4,14 @@
 
 执行数值方法并返回产物、假设和不确定性；独立于大模型和数据库。
 
-状态：仅设计，尚未实现。
+已实现能力：
 
-## 计划能力
+- 描述性剖析与两两关联，并显式给出分母
+- 单变量最小二乘及留出集误差指标
+- 多变量最小二乘、条件关联与共线性诊断
+- 预设相关性下的近似联合 Fisher 区间
+- 普通最小二乘标准误，以及带 HC3 稳健不确定性的线性调整
+- 两水平全因子设计、贪心成本感知 D 最优增补、固定超参数高斯过程采集
+- 二次响应曲面、在预测代理上的有界网格搜索与确定性 Pareto 前沿
 
-- `mathematics/`
-- `statistics/`
-- `machine_learning/`
-- `deep_learning/`
-- `reinforcement_learning/`
-- `scientific_ml/`
-- `causal_inference/`
-- `symbolic_regression/`
-- `simulation/`
-- `optimization/`
-- `active_learning/`
-- `signal_processing/`
-- `uncertainty/`
-- `explainability/`
-- `automl/`
+每个方法都返回含输入、参数、环境、假设与不确定性的产物，且该子系统不导入数据库、模型客户端或应用代码。这些是基线，不构成科学有效性的证据。深度学习、强化学习、符号回归与仿真仍为设计目标。

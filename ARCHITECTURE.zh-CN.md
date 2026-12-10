@@ -80,9 +80,9 @@ Ingot/
 ├── website/
 ├── pyproject.toml
 ├── README.md
-├── README.en.md
+├── README.zh-CN.md
 ├── ARCHITECTURE.md
-├── ARCHITECTURE.en.md
+├── ARCHITECTURE.zh-CN.md
 └── AGENTS.md
 ```
 

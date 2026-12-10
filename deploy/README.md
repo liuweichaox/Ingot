@@ -1,12 +1,9 @@
 # deploy — Deployment
 
-[简体中文](README.md) · [Architecture](../ARCHITECTURE.md)
+[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
 
 Deployment recipes only when tested.
 
-Status: design only, not implemented.
+Status: only the public website is deployed, through GitHub Pages as documented in `website/`. The research workbench is a local single-user application that is not packaged for deployment.
 
-## Planned capabilities
-
-- `docker/`
-- `kubernetes/`
+Container and cluster recipes remain design goals.

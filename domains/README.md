@@ -1,6 +1,6 @@
 # domains — Domain extensions
 
-[简体中文](README.md) · [Architecture](../ARCHITECTURE.md)
+[简体中文](README.zh-CN.md) · [Architecture](../ARCHITECTURE.md)
 
 The industrial extension provides batch-aware data splitting, training-only modeling, held-out batch error evaluation, unit-aware parameter constraints, cost budgets and Pareto screening. Grids are limited to 2000 points.
 

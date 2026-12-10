@@ -26,17 +26,15 @@ LABELS = {
 PAGES = {}
 SOURCES = {}
 for base, slug in [("docs/README", ""), ("ARCHITECTURE", "architecture/"), ("docs/roadmap", "roadmap/"), ("README", "overview/"), ("examples/industrial/README", "examples/industrial/"), ("docs/benchmark", "benchmark/"), ("docs/engineering", "engineering/"), ("docs/adr/0001-root-monorepo", "adr/root-monorepo/"), ("docs/workbench", "workbench/")] + [(f"{m}/README", f"modules/{m}/") for m in MODULES]:
-    canonical = base + ".md"
-    translated = base + ".zh-CN.md"
-    legacy = base + ".en.md"
-    migrated = (ROOT / translated).is_file()
-    en = canonical if migrated else legacy
-    zh = translated if migrated else canonical
-    for source, prefix in ((en, "docs/"), (zh, "docs/zh-CN/")):
+    english = base + ".md"
+    chinese = base + ".zh-CN.md"
+    for source in (english, chinese):
+        if not (ROOT / source).is_file():
+            raise ValueError(f"Missing bilingual document: {source}")
+    for source, prefix in ((english, "docs/"), (chinese, "docs/zh-CN/")):
         page = prefix + slug + "index.html"
         PAGES[source] = page
         SOURCES[page] = source
-    PAGES[legacy] = "docs/" + slug + "index.html"
 
 def is_docs(page):
     return page.startswith("docs/")

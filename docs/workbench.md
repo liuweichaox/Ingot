@@ -1,6 +1,6 @@
 # Web industrial research workbench
 
-[简体中文](workbench.md)
+[简体中文](workbench.zh-CN.md)
 
 ## Product scope
 
