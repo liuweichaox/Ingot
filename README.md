@@ -11,6 +11,7 @@
   <p>From industrial experimental data to scientific discovery and solutions.</p>
   <p><a href="https://liuweichaox.github.io/Ingot/">Website</a> · <a href="https://liuweichaox.github.io/Ingot/docs/">Docs</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="docs/roadmap.md">Roadmap</a> · <a href="https://github.com/liuweichaox/Ingot/issues">Issues</a></p>
   <p>
+    <a href="LICENSE"><img alt="Apache-2.0 license" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/liuweichaox/Ingot?style=flat-square"></a>
@@ -178,7 +179,7 @@ Discuss substantial changes in [Issues](https://github.com/liuweichaox/Ingot/iss
 
 ## License and contact
 
-The project aims to be open source, but no formal repository license has been selected or published yet. Public visibility does not grant permission to copy, modify or distribute; obtain authorization or wait for the formal license.
+Ingot's original project code and documentation are licensed under [Apache License 2.0](LICENSE), except where otherwise noted. Third-party materials retain their own licenses; see [third-party licensing review](THIRD_PARTY_LICENSES.md) and [NOTICE](NOTICE). See [contribution guidelines](CONTRIBUTING.md), [community conduct](CODE_OF_CONDUCT.md), [security policy](SECURITY.md) and [citation metadata](CITATION.cff).
 
 Project discussion and contact: [GitHub Issues](https://github.com/liuweichaox/Ingot/issues) · [GitHub](https://github.com/liuweichaox/Ingot).
 

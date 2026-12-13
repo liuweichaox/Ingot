@@ -11,6 +11,7 @@
   <p>从工业实验数据，到科学发现与问题解决。</p>
   <p><a href="https://liuweichaox.github.io/Ingot/zh-CN/">官网</a> · <a href="https://liuweichaox.github.io/Ingot/docs/zh-CN/">文档站</a> · <a href="README.md">English</a> · <a href="ARCHITECTURE.zh-CN.md">架构文档</a> · <a href="docs/roadmap.zh-CN.md">研发路线</a> · <a href="https://github.com/liuweichaox/Ingot/issues">问题与建议</a></p>
   <p>
+    <a href="LICENSE"><img alt="Apache-2.0 license" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/liuweichaox/Ingot?style=flat-square"></a>
     <a href="https://github.com/liuweichaox/Ingot/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/liuweichaox/Ingot?style=flat-square"></a>
@@ -178,7 +179,7 @@ V0.1、V0.2 的初始切片及 V0.3 的运行时、模型提案、知识引擎�
 
 ## 许可证与联系
 
-项目以开源为目标，但目前仓库尚未正式选定并发布许可证。公开可见不等于获得复制、修改或分发授权；请等待正式许可或取得权利人授权。
+Ingot 原创代码及文档采用 [Apache License 2.0](LICENSE)，另有声明的内容除外。第三方材料保留原许可证，参见[第三方授权核查](THIRD_PARTY_LICENSES.md)及 [NOTICE](NOTICE)。另见[贡献指南](CONTRIBUTING.md)、[社区行为准则](CODE_OF_CONDUCT.md)、[安全政策](SECURITY.md)及[引用信息](CITATION.cff)。
 
 项目讨论与联系渠道: [GitHub Issues](https://github.com/liuweichaox/Ingot/issues) · [GitHub](https://github.com/liuweichaox/Ingot).
 
