@@ -16,7 +16,7 @@ export interface WorkbenchState {
  run: (fn:()=>Promise<void>)=>Promise<void>;
  refresh: (key:string)=>Promise<void>;
  choose: (key:string)=>void;
- openNewProject: (key:string)=>Promise<void>;
+ openNewProject: (key:string, page?:"data" | "overview")=>Promise<void>;
  reloadProjects: ()=>Promise<void>;
  navigate: (key:string)=>void;
  openReport: (r:Evidence)=>void;

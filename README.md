@@ -128,6 +128,8 @@ Dependencies will be introduced according to research needs, with license, compa
 
 The Web research workbench is the unified user interface. See [workbench setup](apps/web/README.md). Python APIs support programmatic research and integration.
 
+In the workbench, [create a synthetic example](apps/web/README.md#run-the-synthetic-example) to inspect data quality, test hypotheses, compare models and replay four reports from the original CSVs.
+
 Git and Python 3.11 or later are required; 3.12 is recommended. Standard Python and pip are the default. The local research example needs no external services.
 
 ```bash

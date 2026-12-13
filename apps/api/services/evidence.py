@@ -11,9 +11,14 @@ def replay_baseline(record, datasets):
     if method not in ("profile", "regression", "multivariate", "hypotheses"):
         return None
     tables = [read_table(dataset) for dataset in datasets]
-    if "partition_columns_checked" in record:
-        if record["partition_columns_checked"] != check_partitions(*tables):
+    if method != "profile":
+        # Legacy reports lack column metadata. Still enforce isolation during replay.
+        columns = check_partitions(*tables)
+        if record.get("partition_columns_checked", columns) != columns:
             raise ValueError("Partition evidence mismatch")
+        if (record.get("independence_verified", False) is not False
+                or record.get("observation_overlap_checked", True) is not True):
+            raise ValueError("Invalid partition claims")
     if method == "profile":
         actual = services.profile(tables[0])
         saved = record["report"]

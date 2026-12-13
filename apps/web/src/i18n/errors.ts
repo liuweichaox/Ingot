@@ -1,6 +1,7 @@
 import {ApiError} from "../services/api";
 
 const messages: Record<string, string> = {
+  example_unavailable: "exampleUnavailable",
   project_not_found: "projectNotFound",
   project_has_active_jobs: "projectHasActiveJobs",
   project_limit_reached: "projectLimitReached",

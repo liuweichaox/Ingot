@@ -261,3 +261,13 @@ def test_dataset_import_inspection_reports_numeric_issues_without_saving():
     }
     assert client.get(base).json() == []
     assert client.post(base, json=payload).status_code == 201
+
+
+def test_legacy_replay_checks_batch_overlap_without_column_metadata():
+    from apps.api.services.evidence import replay_baseline
+    from apps.api.services.tables import PartitionError
+
+    data = partition_payload(batch="train")
+    record = {"method": "regression", "parameters": {"features": ["x"]}}
+    with pytest.raises(PartitionError, match="batch_id"):
+        replay_baseline(record, [data, {**data, "csv_text": data["validation_csv"]}])

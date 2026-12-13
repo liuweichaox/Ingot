@@ -1,6 +1,15 @@
 """Numeric CSV inputs and industrial partition checks for the workbench."""
+from hashlib import sha256
 from ingot_data.table import Schema, Variable, parse_table
 from ingot_industrial.splitting import PARTITION_COLUMNS, validate_identifier_partition
+
+
+def dataset_body(request, table):
+    # Source classification is part of the stored identity.
+    identity = sha256((table.snapshot_id + ":" + request.source_kind).encode()).hexdigest()
+    return {**request.model_dump(), "id": identity, "snapshot_id": table.snapshot_id,
+            "raw_sha256": table.ref.sha256, "schema_sha256": table.schema.digest,
+            "row_count": len(table.rows)}
 
 
 def schema_for(dataset):

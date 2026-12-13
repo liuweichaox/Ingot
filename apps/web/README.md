@@ -22,6 +22,14 @@ Open http://127.0.0.1:8080. The API and workbench share this address. The defaul
 
 Each workbench page has its own URL and supports direct access, reload, and browser back and forward navigation. The evidence register is available at `/reports`.
 
+## Run the synthetic example
+
+1. Select **Create synthetic example** from the empty overview or Research Projects. Each run creates a separate local project using two 24-row CSVs from the [industrial examples](../../examples/industrial/README.md). No model credentials are needed.
+2. Select **Review latest analysis** and compare validation RMSE for temperature and pressure against the training mean baseline. Check how many observations fall outside the training range. Lower error does not establish causation.
+3. In **Report Register**, select **Check all reports** to replay two quality reports, hypothesis testing and multivariate analysis from saved inputs. A failed check leaves the other checks running. Open a report to inspect the evidence and export JSON.
+
+The example uses synthetic observations. Both analyses share one validation set, so they count as a single holdout.
+
 ## Frontend development
 
 Start the API on port 8000 because the Vite dev server proxies `/api` there, then run:

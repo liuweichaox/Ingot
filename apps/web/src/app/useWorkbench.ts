@@ -96,9 +96,9 @@ export function useWorkbench(tab: string) {
     void run(() => selectProject(key));
   }
 
-  async function openNewProject(key: string) {
+  async function openNewProject(key: string, page: "data" | "overview" = "data") {
     await selectProject(key);
-    navigate("data");
+    if (projectKey.current === key) navigate(page);
   }
 
   async function reloadProjects() {

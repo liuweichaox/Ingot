@@ -105,7 +105,7 @@ export function App({page}: {page: string}){
   {t(errorMessageKey(error))}
   {error.message && <details><summary>{t("errorDetails")}</summary><p>{error.message}</p></details>}
  </Alert>}
- {tab==='overview'&&<Overview projects={projects} datasets={datasets} reports={reports} current={current} navigate={navigate} openReport={openReport}/>}
+ {tab==='overview'&&<Overview run={run} busy={busy} openNewProject={openNewProject} projects={projects} datasets={datasets} reports={reports} current={current} navigate={navigate} openReport={openReport}/>}
  <div className="workflow-content" hidden={tab !== 'projects'}>
   <Projects navigate={navigate} projects={projects} selected={selected} busy={busy} run={run} choose={choose} openNewProject={openNewProject} reloadProjects={reloadProjects}/>
  </div>

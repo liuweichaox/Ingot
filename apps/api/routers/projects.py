@@ -1,5 +1,8 @@
 """projects resource routes."""
+import csv
+from typing import Literal
 from uuid import uuid4
+from apps.api.services.example import example_evidence
 from apps.api.schemas.research import Project
 from fastapi import APIRouter, HTTPException
 from apps.api.schemas.errors import ApiError
@@ -69,3 +72,23 @@ def get_report(key: str, report_id: str):
     if report is None:
         raise HTTPException(404, "Report not found")
     return report
+
+
+@router.post("/api/projects/example", status_code=201)
+def create_example(locale: Literal["en", "zh-CN"] = "en"):
+    """Compute all evidence before committing a new, isolated project."""
+    project = {
+        "id": uuid4().hex, "status": "analyzed",
+        "title": "合成示例 · 工艺响应" if locale == "zh-CN" else "Synthetic example · Process response",
+        "question": ("温度和压力能否比训练集均值更准确地预测验证集的响应指数？"
+                     if locale == "zh-CN" else
+                     "Do temperature and pressure predict the held-out response index better than the training mean?"),
+    }
+    try:
+        datasets, reports = example_evidence()
+        state.store.create(project, datasets=datasets, reports=reports)
+    except ProjectLimitReached as error:
+        raise ApiError(409, "project_limit_reached", str(error)) from error
+    except (OSError, KeyError, ValueError, ArithmeticError, csv.Error) as error:
+        raise ApiError(500, "example_unavailable", "Could not build the synthetic example") from error
+    return project

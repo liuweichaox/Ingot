@@ -1,22 +1,14 @@
 """datasets resource routes."""
 import csv
 from dataclasses import asdict
-from hashlib import sha256
 from apps.api.schemas.research import DatasetRequest
-from apps.api.services.tables import read_table
+from apps.api.services.tables import dataset_body, read_table
 from .projects import get_project
 from fastapi import APIRouter
 from apps.api.schemas.errors import ApiError
 from apps.api import state
 
 router = APIRouter()
-
-def dataset_body(request, table):
-    # Source classification is part of the stored identity.
-    identity = sha256((table.snapshot_id + ":" + request.source_kind).encode()).hexdigest()
-    return {**request.model_dump(), "id": identity, "snapshot_id": table.snapshot_id,
-            "raw_sha256": table.ref.sha256, "schema_sha256": table.schema.digest,
-            "row_count": len(table.rows)}
 
 def save_checked_dataset(key, body):
     try:

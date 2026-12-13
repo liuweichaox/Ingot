@@ -10,6 +10,7 @@ import {Badge} from "../../components/ui/badge";
 import {Button} from "../../components/ui/button";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "../../components/ui/table";
 import type {Dataset, Evidence} from "../../types/research";
+import type {CheckStatus} from "./useReportChecks";
 import {methods, sourceLabel} from "../../types/labels";
 
 const column = createColumnHelper<Evidence>();
@@ -43,7 +44,7 @@ function reportColumns(t: TFunction, locale: string | undefined, datasets: Datas
   ];
 }
 
-export function ReportTable({reports, datasets, openReport}: {reports: Evidence[]; datasets: Dataset[]; openReport: (report: Evidence) => void}) {
+export function ReportTable({reports, datasets, openReport, checks}: {checks?: Map<string, CheckStatus>; reports: Evidence[]; datasets: Dataset[]; openReport: (report: Evidence) => void}) {
  const {t, i18n} = useTranslation();
   const locale = i18n.resolvedLanguage;
   const columns = useMemo(() => reportColumns(t, locale, datasets), [t, locale, datasets]);
@@ -79,6 +80,7 @@ export function ReportTable({reports, datasets, openReport}: {reports: Evidence[
                 </TableHead>
               );
             })}
+            {checks && <TableHead scope="col">{t("replayTitle")}</TableHead>}
             <TableHead scope="col" className="text-right">{t("actions")}</TableHead>
           </TableRow>
         ))}
@@ -89,6 +91,11 @@ export function ReportTable({reports, datasets, openReport}: {reports: Evidence[
             {row.getVisibleCells().map(cell => (
               <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
             ))}
+            {checks && <TableCell>
+              <Badge variant={checks.get(row.id) === "failed" ? "destructive" : "outline"}>
+                {t(checks.get(row.id) ?? "notChecked")}
+              </Badge>
+            </TableCell>}
             <TableCell className="text-right">
               <Button type="button" size="xs" variant="ghost" onClick={() => openReport(row.original)}>{t("viewEvidence")}</Button>
             </TableCell>

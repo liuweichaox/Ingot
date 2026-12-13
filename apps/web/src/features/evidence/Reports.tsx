@@ -9,6 +9,7 @@ import {api} from "../../services/api";
 import {methods, sourceLabel} from "../../types/labels";
 import type {Verification} from "../../types/research";
 import type {WorkbenchState} from "../../types/workbench";
+import {useReportChecks} from "./useReportChecks";
 import {ReportTable} from "./ReportTable";
 import {Results} from "./Results";
 
@@ -22,6 +23,7 @@ export function Reports({
   openReport, navigate, reportUnavailable,
 }: ReportsProps) {
   const {t} = useTranslation();
+  const batch = useReportChecks(path, reports);
   const detailTitle = useRef<HTMLHeadingElement>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
   const focusReportList = useRef(false);
@@ -38,8 +40,21 @@ export function Reports({
     return (
       <section aria-labelledby="report-list-title">
         {reportUnavailable && <p role="status">{t("reportUnavailable")}</p>}
-        <h2 id="report-list-title" ref={listTitle} tabIndex={-1}>{t("reportRegister")}</h2>
-        <ReportTable datasets={datasets} reports={reports} openReport={openReport}/>
+        <div className="section-head">
+          <h2 id="report-list-title" ref={listTitle} tabIndex={-1}>{t("reportRegister")}</h2>
+          {reports.length > 0 && <Button type="button" size="sm" variant="outline"
+            disabled={busy && !batch.running}
+            onClick={() => batch.running ? batch.stop() : void batch.start()}>
+            <ShieldCheck aria-hidden="true"/>{t(batch.running ? "stopChecking" : "verifyAll")}
+          </Button>}
+        </div>
+        {(batch.running || batch.checks.size > 0) && (
+          <p role="status">{t("batchStatus", batch.summary)}. {t("validityUnverified")}</p>
+        )}
+        <ReportTable datasets={datasets} reports={reports} openReport={report => {
+          batch.stop();
+          openReport(report);
+        }} checks={batch.checks}/>
       </section>
     );
   }

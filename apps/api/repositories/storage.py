@@ -85,21 +85,35 @@ class Store:
         if count >= 100:
             raise ProjectLimitReached("Local project limit reached")
 
-    def create(self, body):
+    def create(self, body, *, datasets=(), reports=()):
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             self._require_project_capacity(db)
             db.execute("INSERT INTO projects VALUES (?,?)", (body["id"], json.dumps(body)))
+
+            for dataset in datasets:
+                self._save_dataset(db, body["id"], dataset)
+            for result in reports:
+                self._insert_report(db, self._report_record(body["id"], result))
 
     @staticmethod
     def digest(record):
         body = {k:v for k,v in record.items() if k != "sha256"}
         return sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
-    def record(self, key, status, result, *, datasets=(), validate_dataset=None):
+    def _report_record(self, key, result):
         record = {**result, "id": uuid4().hex, "project_id": key,
                   "created_at": datetime.now(timezone.utc).isoformat()}
         record["sha256"] = self.digest(record)
+        return record
+
+    @staticmethod
+    def _insert_report(db, record):
+        db.execute("INSERT INTO reports VALUES (?,?,?)",
+                   (record["id"], record["project_id"], json.dumps(record, allow_nan=False)))
+
+    def record(self, key, status, result, *, datasets=(), validate_dataset=None):
+        record = self._report_record(key, result)
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT body FROM projects WHERE id=?", (key,)).fetchone()
@@ -110,7 +124,7 @@ class Store:
                 stored = self._save_dataset(db, key, dataset)
                 validate_dataset(dataset["id"], stored)
             project["status"] = status
-            db.execute("INSERT INTO reports VALUES (?,?,?)", (record["id"], key, json.dumps(record, allow_nan=False)))
+            self._insert_report(db, record)
             db.execute("UPDATE projects SET body=? WHERE id=?", (json.dumps(project), key))
         return record
 

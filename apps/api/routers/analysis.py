@@ -1,9 +1,9 @@
 """analysis resource routes."""
 import csv
 from apps.api.schemas.research import ProfileRequest, AnalysisRequest, DatasetRequest, DatasetPair, StoredAnalysis
-from apps.api.services.tables import PartitionError, check_partitions, read_table
-from apps.api.services.computation import profile as profile_service
-from .datasets import get_dataset, checked_dataset, dataset_body
+from apps.api.services.tables import PartitionError, check_partitions, dataset_body, read_table
+from apps.api.services.computation import profile as profile_service, analyze_pair
+from .datasets import get_dataset, checked_dataset
 from fastapi import APIRouter, HTTPException
 from apps.api.schemas.errors import ApiError
 from apps.api import state
@@ -36,25 +36,14 @@ def profile(key: str, request: ProfileRequest):
 
 @router.post("/api/projects/{key}/analysis")
 def analysis(key: str, request: AnalysisRequest):
-    from apps.api.services import computation as services
     if state.store.project(key) is None:
         raise ApiError(404, "project_not_found", "Project not found")
     try:
         data = request.model_dump()
-        allowed = {v.name for v in request.variables if v.role == "feature"}
-        if len(set(request.features)) != len(request.features) or not set(request.features) <= allowed:
-            raise ValueError("Select distinct schema features")
-        if request.method == "regression" and len(request.features) != 1:
-            raise ValueError("Regression requires one feature")
         train = read_table(data)
         validate = read_table({**data, "csv_text": request.validation_csv})
-        partition_columns = check_partitions(train, validate)
-        if request.method == "regression":
-            report = services.regress(train, validate, request.features[0])
-        elif request.method == "multivariate":
-            report = services.adjust(train, validate, tuple(request.features))
-        else:
-            report = services.hypotheses(train, validate, tuple(request.features), request.threshold)
+        report = analyze_pair(train, validate, request.method, request.features,
+                              request.threshold, request.source_kind)
     except PartitionError as error:
         raise ApiError(422, error.code, str(error), error.context) from error
     except (ValueError, ArithmeticError, csv.Error) as error:
@@ -64,10 +53,8 @@ def analysis(key: str, request: AnalysisRequest):
         data = DatasetRequest(name=label, csv_text=content, observation_id=request.observation_id,
                               variables=request.variables, source_kind=request.source_kind)
         inputs.append(dataset_body(data, table))
-    return publish(key, "analyzed", {"method": request.method, "source_kind": request.source_kind,
-            "independence_verified": False, "observation_overlap_checked": True,
-            "partition_columns_checked": partition_columns,
-            "parameters": {"features": request.features, "threshold": request.threshold}, "report": report}, inputs)
+    return publish(key, "analyzed", report, inputs)
+
 
 @router.post("/api/projects/{key}/datasets/{dataset_id}/profile")
 def profile_dataset(key: str, dataset_id: str):

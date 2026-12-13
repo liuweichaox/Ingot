@@ -1,3 +1,4 @@
+import {ExampleProjectButton} from "./ExampleProjectButton";
 import {ArrowUpRight, Folder, Plus, Trash2} from "lucide-react";
 import {Badge} from "../../components/ui/badge";
 import {Alert} from "../../components/ui/alert";
@@ -83,6 +84,7 @@ export function Projects({projects, selected, busy, run, choose, openNewProject,
               if (deleted !== null) setDeleted(null);
               else void run(loadDeletedProjects);
             }}><Trash2 aria-hidden="true"/>{t("trash")}</Button>
+          <ExampleProjectButton run={run} busy={busy} openNewProject={openNewProject} variant="outline"/>
           <Dialog open={createOpen} onOpenChange={open => {
             if (busy) return;
             setCreateOpen(open);

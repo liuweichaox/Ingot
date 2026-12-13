@@ -73,7 +73,7 @@ def verify_report(key: str, report_id: str):
                 verify_report=verify_report, list_reports=state.store.reports)
     except (ValueError, KeyError, TypeError, AttributeError, ArithmeticError, csv.Error) as error:
         raise ApiError(409, "report_integrity_failure", "Report integrity check failed") from error
-    return {"report_id": report_id, "report_integrity": True,
+    return {"report_id": report_id, "sha256": record["sha256"], "report_integrity": True,
             "artifact_integrity": artifact_integrity,
             "replay_verified": replay_verified,
             "dataset_integrity": bool(ids), "dataset_ids": ids,

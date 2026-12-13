@@ -4,11 +4,12 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "../../comp
 import { Button } from "../../components/ui/button";
 import type {WorkbenchState} from "../../types/workbench";
 import {sourceLabel} from "../../types/labels";
+import {ExampleProjectButton} from "../projects/ExampleProjectButton";
 import {ReportTable} from "../evidence/ReportTable";
 
-type OverviewProps = Pick<WorkbenchState, "projects" | "current" | "datasets" | "reports" | "navigate" | "openReport">;
+type OverviewProps = Pick<WorkbenchState, "projects" | "current" | "datasets" | "reports" | "navigate" | "openReport" | "run" | "busy" | "openNewProject">;
 
-export function Overview({projects, current, datasets, reports, navigate, openReport}: OverviewProps) {
+export function Overview({projects, current, datasets, reports, navigate, openReport, run, busy, openNewProject}: OverviewProps) {
  const {t, i18n} = useTranslation();
  const number = new Intl.NumberFormat(i18n.resolvedLanguage);
   if (!current) {
@@ -18,7 +19,11 @@ export function Overview({projects, current, datasets, reports, navigate, openRe
         <div className="overview-empty-content">
           <FolderOpen size={24} aria-hidden="true"/>
           <h2 id="overview-empty-title">{t(hasProjects ? "selectAResearchProject253" : "noResearchProjectsYet")}</h2>
-          <Button size="sm" type="button" onClick={() => navigate("projects")}>
+          {!hasProjects && <>
+            <p>{t("exampleDescription")}</p>
+            <ExampleProjectButton run={run} busy={busy} openNewProject={openNewProject}/>
+          </>}
+          <Button size="sm" variant={hasProjects ? "default" : "outline"} type="button" onClick={() => navigate("projects")}>
             {t("researchProjects")}<ArrowUpRight aria-hidden="true"/>
           </Button>
         </div>
