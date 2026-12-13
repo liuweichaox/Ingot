@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use Ingot, please cite this repository."
+title: Ingot
+type: software
+authors:
+  - name: Ingot contributors
+repository-code: https://github.com/liuweichaox/Ingot
+license: Apache-2.0
