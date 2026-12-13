@@ -1,7 +1,8 @@
 """Public synthetic scientific benchmark, not a real-world or LLM evaluation."""
+import json
 import platform
 import numpy as np
-from ingot_core.artifacts import Capability,envelope
+from ingot_core.artifacts import Capability, envelope, verify
 from ingot_compute.inference import estimate as correlation
 from ingot_discovery.hypotheses import Hypothesis,assess_interval,combine
 from ingot_compute.causal import estimate as causal
@@ -77,3 +78,15 @@ def benchmark(seed=20261204,trials=100):
           "Causal coverage assumes the supplied structural model and independent rows",
           "No evaluation of real LLM reasoning, real experimental outcomes, or resource isolation"]},
         {"python":platform.python_version(),"numpy":np.__version__,"platform":platform.system()})
+
+
+def main():
+    report = benchmark()
+    if not verify(report):
+        raise ValueError("Synthetic benchmark report failed digest verification")
+    print(json.dumps(report, indent=2, allow_nan=False))
+    return 0 if report["body"]["result"]["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

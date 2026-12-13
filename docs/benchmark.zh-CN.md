@@ -2,14 +2,16 @@
 
 [English](benchmark.md)
 
-在仓库根目录执行 `python -m pip install -e .` 后运行：
+按照[开始使用](../README.zh-CN.md)安装项目后，在仓库根目录运行以下命令。无需开发依赖、模型密钥或工业数据。
 
 ```bash
-python -m pytest tests/benchmarks -q
-python -c "import json; from benchmarks.synthetic import benchmark; print(json.dumps(benchmark(20261204, 100)))"
+git rev-parse HEAD
+python -m benchmarks.synthetic
 ```
 
-第一条命令验证可复现性与安全门禁，第二条输出同一个已验证产物。项目不提供命令行入口。
+第一条命令显示代码版本。第二条命令使用种子 `20261204` 运行 100 次试验，校验报告摘要后输出 JSON。五项检查全部通过时退出码为 0。若有检查失败，命令仍输出报告并以 1 退出。环境信息参与摘要计算，跨环境比较时应查看参数、检查项和指标。
+
+可通过[复现反馈](https://github.com/liuweichaox/Ingot/issues/new?template=reproduction.md)分享独立运行结果或差异。请勿上传私有数据。安装开发依赖后，可运行 `python -m pytest tests/benchmarks -q` 测试报告输出及失败处理，其中重复性测试使用种子 42 和 20 次试验。
 
 公开合成基准：独立高斯模拟数据、每组 160 个观测，默认 100 次重复。固定随机种子；每次重复分别评估零相关下正向假设重复支持率、真实正相关重复支持率、相反相关方向冲突识别率、已知线性因果效应的区间覆盖率和绝对误差。
 

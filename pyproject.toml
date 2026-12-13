@@ -1,13 +1,21 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ingot-research"
 version = "0.1.0.dev0"
-description = "Evidence-driven scientific research engine, initial vertical slice"
+description = "Evidence-driven analysis of industrial experiments"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md"]
 requires-python = ">=3.11"
 dependencies = ["numpy==2.2.6"]
+
+[project.urls]
+Repository = "https://github.com/liuweichaox/Ingot"
+Documentation = "https://liuweichaox.github.io/Ingot/docs/"
+Issues = "https://github.com/liuweichaox/Ingot/issues"
 
 [tool.setuptools]
 packages = ["ingot_core", "ingot_data", "ingot_compute", "ingot_discovery", "ingot_scientist", "ingot_runtime", "ingot_intelligence", "ingot_knowledge", "ingot_industrial"]

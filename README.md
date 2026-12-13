@@ -137,12 +137,18 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -e .
+python -m benchmarks.synthetic
+```
+
+The last command runs 100 synthetic trials and prints JSON. Inspect the five checks in `body.result.gates` and the limitations in `body.result.limitations`. See [reproduction and feedback](docs/benchmark.md) or try the [workbench example data](examples/industrial/README.md).
+
+To run the research engine tests in the same environment:
+
+```bash
 python -m pip install --upgrade pip
 python -m pip install --group dev
 python -m pytest
 ```
-
-Run the [synthetic industrial example](examples/industrial/README.md).
 
 Start with [Architecture](ARCHITECTURE.md), [Documentation index](docs/README.md) and [Engineering rules](docs/engineering.md).
 

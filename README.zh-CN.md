@@ -137,12 +137,18 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -e .
+python -m benchmarks.synthetic
+```
+
+最后一条命令运行 100 次合成试验并输出 JSON。查看 `body.result.gates` 中的五项检查和 `body.result.limitations` 中的适用限制。参见[复现说明与反馈入口](docs/benchmark.zh-CN.md)或[工作台示例数据](examples/industrial/README.zh-CN.md)。
+
+如需运行科研引擎测试，请在同一虚拟环境执行：
+
+```bash
 python -m pip install --upgrade pip
 python -m pip install --group dev
 python -m pytest
 ```
-
-运行示例：[合成工业实验与证据报告](examples/industrial/README.zh-CN.md)。
 
 建议首先阅读 [架构](ARCHITECTURE.zh-CN.md), [文档索引](docs/README.zh-CN.md) 与 [工程规范](docs/engineering.zh-CN.md)。
 
