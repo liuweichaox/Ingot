@@ -1,4 +1,5 @@
 export default {
+  "molding": "模压台账", "lensLab": "非球面玻璃镜片",
   "runExample": "创建合成示例",
   "exampleDescription": "用 48 条合成观测比较两个工艺变量的预测效果与均值基线。工作台会在本地保存两份数据集和四份报告。",
   "exampleUnavailable": "示例运行失败，请检查 examples/industrial 中的文件。",

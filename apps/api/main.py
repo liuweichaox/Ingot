@@ -8,10 +8,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException
 from apps.api.schemas.errors import ApiError, STATUS_CODES
 from fastapi.staticfiles import StaticFiles
-from apps.api.routers import projects, datasets, analysis, reports, experiments, tasks, knowledge, assistant, jobs
+from apps.api.routers import molding, projects, datasets, analysis, reports, experiments, tasks, knowledge, assistant, jobs
 
 app = FastAPI(title="Ingot Research API", version="0.1")
-for resource in (projects, datasets, analysis, reports, experiments, tasks, knowledge, assistant, jobs):
+for resource in (molding, projects, datasets, analysis, reports, experiments, tasks, knowledge, assistant, jobs):
     app.include_router(resource.router)
 
 @app.exception_handler(HTTPException)
@@ -39,7 +39,7 @@ if workbench_index.is_file():
     def workbench_page():
         return FileResponse(workbench_index, headers={"Cache-Control": "no-cache"})
 
-    for path in ("/", "/projects", "/datasets", "/analysis", "/knowledge", "/discovery",
+    for path in ("/", "/overview", "/projects", "/datasets", "/analysis", "/knowledge", "/discovery",
                  "/research-tasks", "/experiments", "/runs", "/settings", "/reports"):
         app.add_api_route(path, workbench_page, methods=["GET", "HEAD"], include_in_schema=False)
     app.mount("/assets", StaticFiles(directory=workbench_dist / "assets"), name="workbench-assets")

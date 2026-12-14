@@ -1,3 +1,4 @@
+import {Molding} from "../features/molding/Molding";
 import {NavLink, useLocation, useNavigationType} from "react-router";
 import {useTranslation} from "react-i18next";
 import {PanelRight, X} from "lucide-react";
@@ -36,7 +37,7 @@ export function App({page}: {page: string}){
  const currentPage = tab;
  const heading = modules.find(module => module.key === currentPage)?.label;
  const showSettings = tab === "settings";
- const showAssistant = assistant && !showSettings;
+ const showAssistant = assistant && tab !== "molding" && !showSettings;
 
  useEffect(() => {
   if (previousPathname.current !== pathname && navigationType === "PUSH") {
@@ -88,16 +89,16 @@ export function App({page}: {page: string}){
      ))}
     </nav>
    </aside>
- <main><header className="topbar"><div className="topbar-inner"><div className="context"><small>{t("currentProject")}</small><NativeSelect aria-label={t("currentProject")} className="project-select" size="sm" disabled={busy}
+ <main><header className="topbar"><div className="topbar-inner">{tab==="molding"?<strong>{t("lensLab")}</strong>:<div className="context"><small>{t("currentProject")}</small><NativeSelect aria-label={t("currentProject")} className="project-select" size="sm" disabled={busy}
    value={selected} onChange={event => choose(event.target.value)}>
    <NativeSelectOption value="">{t("selectAProject")}</NativeSelectOption>
    {projects.map(project => <NativeSelectOption key={project.id} value={project.id}>{project.title}</NativeSelectOption>)}
-  </NativeSelect></div><div className="actions topbar-actions">
+  </NativeSelect></div>}<div className="actions topbar-actions">
    <NativeSelect size="sm" aria-label={t("language")} value={i18n.resolvedLanguage}
     onChange={event => void i18n.changeLanguage(event.target.value)}>
     <NativeSelectOption value="en">English</NativeSelectOption>
     <NativeSelectOption value="zh-CN">简体中文</NativeSelectOption>
-   </NativeSelect>{!showSettings&&<Button size="sm" variant="outline" type="button" onClick={()=>setAssistant(!assistant)} aria-expanded={showAssistant} aria-controls={showAssistant ? "model-tools-panel" : undefined}><PanelRight aria-hidden="true"/>{t("modelTools")}</Button>}</div></div></header>
+   </NativeSelect>{tab!=="molding"&&!showSettings&&<Button size="sm" variant="outline" type="button" onClick={()=>setAssistant(!assistant)} aria-expanded={showAssistant} aria-controls={showAssistant ? "model-tools-panel" : undefined}><PanelRight aria-hidden="true"/>{t("modelTools")}</Button>}</div></div></header>
  <div className="workspace" data-page={currentPage}><div className="heading"><h1 ref={pageTitle} tabIndex={-1}>{heading && t(heading)}</h1>{!showSettings&&busy&&<span role="status">{t("working")}</span>}</div>
  {showSettings&&<Settings/>}
  <div className="workspace-content" hidden={showSettings}>
@@ -105,6 +106,7 @@ export function App({page}: {page: string}){
   {t(errorMessageKey(error))}
   {error.message && <details><summary>{t("errorDetails")}</summary><p>{error.message}</p></details>}
  </Alert>}
+ {tab==="molding"&&<Molding/>}
  {tab==='overview'&&<Overview run={run} busy={busy} openNewProject={openNewProject} projects={projects} datasets={datasets} reports={reports} current={current} navigate={navigate} openReport={openReport}/>}
  <div className="workflow-content" hidden={tab !== 'projects'}>
   <Projects navigate={navigate} projects={projects} selected={selected} busy={busy} run={run} choose={choose} openNewProject={openNewProject} reloadProjects={reloadProjects}/>

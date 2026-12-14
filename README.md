@@ -7,8 +7,8 @@
     </picture>
   </a>
   <h1>Ingot</h1>
-  <p><strong>Open-source Industrial Scientific Discovery Engine</strong></p>
-  <p>From industrial experimental data to scientific discovery and solutions.</p>
+  <p><strong>Aspheric Glass Lens Molding and Research Platform</strong></p>
+  <p>Trace drawing tolerances through molding and inspection</p>
   <p><a href="https://liuweichaox.github.io/Ingot/">Website</a> · <a href="https://liuweichaox.github.io/Ingot/docs/">Docs</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="docs/roadmap.md">Roadmap</a> · <a href="https://github.com/liuweichaox/Ingot/issues">Issues</a></p>
   <p>
     <a href="LICENSE"><img alt="Apache-2.0 license" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square"></a>
@@ -40,7 +40,7 @@
 
 ## Project overview
 
-Ingot is an open-source industrial scientific discovery engine combining artificial intelligence, scientific computing, industrial data and domain knowledge. It aims to advance verifiable industrial scientific discovery through pattern discovery, mechanistic exploration, scientific modeling, autonomous R&D, experimental design and continuous optimization. Its initial focus is small-sample, expensive, multivariate industrial experiments.
+Ingot focuses on non-isothermal molding of transparent aspheric glass lenses. Glass is heated in the mold before pressing. Drawing revisions and tolerances define the goal. Each cycle links materials, tooling, equipment, the complete recipe, samples and measurements.
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
@@ -57,7 +57,7 @@ Ingot is an open-source industrial scientific discovery engine combining artific
 | Scientific discovery | Seek counterevidence and test causal and mechanistic hypotheses |
 | Experimental feedback | Design discriminating experiments and revise findings using verified feedback |
 
-Target industries: biomanufacturing, chemicals, advanced materials, pharmaceuticals, manufacturing, energy and food. Expand only in response to concrete industrial research needs; each industry requires independent validation.
+
 
 <p align="right"><a href="#ingot-home">Back to top ↑</a></p>
 
@@ -125,6 +125,10 @@ Dependencies will be introduced according to research needs, with license, compa
 ---
 
 ## Getting started
+
+The workbench opens on the molding log. Select Record cycle, enter the drawing revision, center thickness and symmetric tolerance, both PV limits and equipment details. Enter one name=value with units per line in a single recipe. Include the revision in the recipe ID. Optional UTF-8 CSV files start with strictly increasing nonnegative time_s in seconds followed by numeric signals with units in the headers. Limit files to five million characters. Choose a process signal after saving to inspect and zoom its time series.
+
+Register samples by cavity for completed cycles. Interrupted cycles remain on file. Record the instrument, method and value for each measurement. Thickness uses mm and PV uses μm. An out-of-range value flags the sample. Conflicting retests require review. Passing all three inclusive limits is preliminary screening only. Check aperture, reference, instrument comparability and remaining acceptance criteria manually. Entries are append-only with unique IDs. JSON export includes all raw signals. The research overview lives at /overview. Modeling datasets are still separate from the log. Local single-user use only.
 
 The Web research workbench is the unified user interface. See [workbench setup](apps/web/README.md). Python APIs support programmatic research and integration.
 

@@ -1,8 +1,8 @@
-# Industrial R&D roadmap
+# Aspheric Glass Lens Molding and Research Platform
 
 [简体中文](roadmap.zh-CN.md)
 
-Industrial R&D is the sole product scope. Existing synthetic vertical slices do not constitute formal stage acceptance. The package remains a development version without real industrial acceptance.
+Ingot focuses on non-isothermal molding of transparent aspheric glass lenses. Glass is heated in the mold before pressing. Drawing revisions and tolerances define the goal. Each cycle links materials, tooling, equipment, the complete recipe, samples and measurements.
 
 | Version | Delivery and acceptance |
 | --- | --- |
@@ -13,7 +13,7 @@ Industrial R&D is the sole product scope. Existing synthetic vertical slices do 
 | V0.5 | Real industrial pilot; baseline and expert comparison, independent prospective batch validation |
 | V1.0 | Independent scientific evaluation, security and deployment acceptance |
 
-Initially focus on small-sample, expensive, multivariate industrial experiments. Expand industries and methods only when justified by concrete needs. No standalone basic-science platforms, replacement of industrial databases, MES, SCADA or LIMS, or autonomous equipment control.
+Validate drawing-to-inspection traceability on authorized lens runs first. Then check signal comparisons, surface analysis, independent batch prediction and human-reviewed optimization. Evaluate external integrations after validation. Scope stays with lens molding. Equipment control remains external.
 
 Record actual tests, scientific validation, limitations and failed gates for each stage.
 

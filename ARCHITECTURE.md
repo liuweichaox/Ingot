@@ -6,7 +6,7 @@ Status: initial implementations exist for all eight core subsystems, and the syn
 
 ## Mission
 
-Use AI, scientific computing, industrial data and domain knowledge to explore and solve complex industrial R&D problems and enable verifiable discoveries. Science first. AI native. Evidence driven.
+Ingot focuses on non-isothermal molding of transparent aspheric glass lenses. Glass is heated in the mold before pressing. Drawing revisions and tolerances define the goal. Each cycle links materials, tooling, equipment, the complete recipe, samples and measurements.
 
 ## Module responsibilities
 

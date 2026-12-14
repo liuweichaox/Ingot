@@ -9,7 +9,7 @@
 - Never commit secrets or confidential data.
 - Report actual verification and distinguish planned from implemented capabilities.
 
-- Industrial R&D is the sole product scope; prioritize stage acceptance and concrete industrial research needs.
+- Non-isothermal molding of transparent aspheric glass lenses is the sole product scope. Keep recipes flat and use drawing tolerances as goals. Validate locally before adding external integrations; prioritize stage acceptance and concrete industrial research needs.
 
 ## UI styling
 

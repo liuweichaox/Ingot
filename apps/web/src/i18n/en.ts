@@ -1,4 +1,5 @@
 export default {
+  "molding": "Molding log", "lensLab": "Aspheric glass lenses",
   "runExample": "Create synthetic example",
   "exampleDescription": "Compare two process variables against a simple baseline using 48 synthetic observations. Ingot saves two datasets and four reports locally.",
   "exampleUnavailable": "Could not run the example. Check the files in examples/industrial.",

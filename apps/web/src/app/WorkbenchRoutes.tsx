@@ -5,7 +5,7 @@ import {modules} from "./navigation";
 function WorkbenchPage({page}: {page: string}) {
   const {hash, search} = useLocation();
 
-  if (page === "overview" && hash === "#settings") {
+  if (page === "molding" && hash === "#settings") {
     return <Navigate to={{pathname: "/settings", search}} replace/>;
   }
 

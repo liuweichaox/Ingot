@@ -1,10 +1,14 @@
-# Web industrial research workbench
+# Aspheric Glass Lens Molding and Research Platform
 
 [简体中文](workbench.zh-CN.md)
 
 ## Product scope
 
-Ingot Web is a professional industrial scientific discovery workbench organized around research projects, industrial data, computation, domain knowledge, hypotheses, experiments and evidence. The AI assistant supports research without replacing scientific validation. The public website and documentation remain separate.
+Ingot focuses on non-isothermal molding of transparent aspheric glass lenses. Glass is heated in the mold before pressing. Drawing revisions and tolerances define the goal. Each cycle links materials, tooling, equipment, the complete recipe, samples and measurements.
+
+The workbench opens on the molding log. Select Record cycle, enter the drawing revision, center thickness and symmetric tolerance, both PV limits and equipment details. Enter one name=value with units per line in a single recipe. Include the revision in the recipe ID. Optional UTF-8 CSV files start with strictly increasing nonnegative time_s in seconds followed by numeric signals with units in the headers. Limit files to five million characters. Choose a process signal after saving to inspect and zoom its time series.
+
+Register samples by cavity for completed cycles. Interrupted cycles remain on file. Record the instrument, method and value for each measurement. Thickness uses mm and PV uses μm. An out-of-range value flags the sample. Conflicting retests require review. Passing all three inclusive limits is preliminary screening only. Check aperture, reference, instrument comparability and remaining acceptance criteria manually. Entries are append-only with unique IDs. JSON export includes all raw signals. The research overview lives at /overview. Modeling datasets are still separate from the log. Local single-user use only.
 
 ## Interface
 

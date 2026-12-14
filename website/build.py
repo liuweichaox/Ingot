@@ -92,8 +92,8 @@ def write(page,html):
 def landing(zh):
     page = "zh-CN/index.html" if zh else "index.html"
     docs = "docs/zh-CN/" if zh else "docs/"
-    eyebrow = "工业科学智能" if zh else "INDUSTRIAL SCIENTIFIC INTELLIGENCE"
-    headline = "开源工业<em>科学发现引擎</em>" if zh else "Open-source industrial<br><em>scientific discovery</em>"
+    eyebrow = "非等温模压" if zh else "NON-ISOTHERMAL MOLDING"
+    headline = "非球面玻璃镜片<em>模压与科研</em>" if zh else "Aspheric glass lenses<br><em>molding and research</em>"
     lead = ("融合人工智能、科学计算与工业知识，探索规律、机理与可验证的科学发现。" if zh else "AI, scientific computing and industrial knowledge for exploring patterns, mechanisms and verifiable discoveries.")
     status = ("研究系统的开放架构 · 当前处于早期建设阶段" if zh else "OPEN RESEARCH ARCHITECTURE · EARLY DEVELOPMENT")
     cards = [
@@ -139,7 +139,7 @@ def landing(zh):
   <div class="roadmap-copy"><p>{"从可信数据与科学计算，逐步迈向自主研究和实验闭环。真实工业验证仍待完成。" if zh else "From trusted data and computation toward autonomous research and experimental loops. Industrial validation remains pending."}</p>{link(page, docs+"roadmap/index.html", "阅读研发路线 ↗" if zh else "READ THE ROADMAP ↗", "text-link")}</div>
 </section>
 </main>"""
-    write(page, shell(page, zh, "工业科学发现引擎" if zh else "Industrial Scientific Discovery Engine", body))
+    write(page, shell(page, zh, "光学镜片模压与科研平台" if zh else "Lens Molding and Research", body))
 
 def rewrite(html,source,page):
     # Canonical Markdown is trusted repository content; rewrite relative asset and page links.

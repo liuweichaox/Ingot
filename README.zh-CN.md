@@ -7,8 +7,8 @@
     </picture>
   </a>
   <h1>Ingot</h1>
-  <p><strong>开源工业科学发现引擎</strong></p>
-  <p>从工业实验数据，到科学发现与问题解决。</p>
+  <p><strong>非球面玻璃镜片模压与科研平台</strong></p>
+  <p>从图纸公差到模压与检测追溯</p>
   <p><a href="https://liuweichaox.github.io/Ingot/zh-CN/">官网</a> · <a href="https://liuweichaox.github.io/Ingot/docs/zh-CN/">文档站</a> · <a href="README.md">English</a> · <a href="ARCHITECTURE.zh-CN.md">架构文档</a> · <a href="docs/roadmap.zh-CN.md">研发路线</a> · <a href="https://github.com/liuweichaox/Ingot/issues">问题与建议</a></p>
   <p>
     <a href="LICENSE"><img alt="Apache-2.0 license" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square"></a>
@@ -40,7 +40,7 @@
 
 ## 项目概览
 
-Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、工业数据与领域知识，面向复杂工业科学问题，致力于规律发现、机理探索、科学建模、自主研发、实验设计与持续优化，推动可验证的工业科学发现。 初期聚焦小样本、高成本、多变量工业实验研发。
+Ingot 专注于透明非球面玻璃镜片的非等温模压。玻璃在模具内加热后压制。产品图纸和公差定义目标，每次模压关联材料、模具、设备、整套工艺参数、样品和实测结果。
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
@@ -57,7 +57,7 @@ Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、�
 | 科学发现 | 寻找反证、检验因果与机制假设 |
 | 实验闭环 | 设计区分性实验，并依据经核实的反馈更新判断 |
 
-目标行业：生物制造、化工、新材料、制药、制造、能源与食品工业。按实际工业问题逐步扩展，各行业能力须经独立验证。
+
 
 <p align="right"><a href="#ingot-home">返回顶部 ↑</a></p>
 
@@ -125,6 +125,10 @@ Ingot 是开源工业科学发现引擎，融合人工智能、科学计算、�
 ---
 
 ## 开始使用
+
+工作台首页是模压台账。选择“登记模压”，填写图纸版本、中心厚度与对称公差、两面 PV 上限和设备信息。整套配方每行填写一个“参数名=值 单位”。配方编号须包含版本。可附 UTF-8 CSV，首列 time_s 为非负、严格递增的秒数，其余列为数值信号，列名请注明单位。文件最多 500 万字符。保存后从模压曲线选择通道查看并缩放时间序列。
+
+完成的循环可按模穴登记样品，中断的循环保留记录。按样品逐次登记仪器、方法与测量值。中心厚度用 mm，两面 PV 用 μm。超限标记超差，同项复测结论不一致时提示复核。三项均在闭区间内仅表示初筛达标。需人工确认口径、基准、仪器可比性及其他验收条件。记录只追加，编号唯一，导出 JSON 包含全部原始曲线。科研概览位于 /overview，台账尚未自动转入建模数据集。仅供本地单用户使用。
 
 Web 科研工作台是统一用户入口。通过 [工作台启动说明](apps/web/README.zh-CN.md) 开展研究；Python API 面向程序化科研与集成。
 

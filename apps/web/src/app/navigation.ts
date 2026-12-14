@@ -1,10 +1,11 @@
-import { LayoutDashboard, FolderOpen, Database, ChartNoAxesCombined, BookOpen, FlaskConical, ListChecks, TestTubes, Activity, Settings2 } from "lucide-react";
+import { Factory, LayoutDashboard, FolderOpen, Database, ChartNoAxesCombined, BookOpen, FlaskConical, ListChecks, TestTubes, Activity, Settings2 } from "lucide-react";
 
 export const navigation = [
   {
     label: "workspace",
     items: [
-      {key: "overview", icon: LayoutDashboard, path: "/", label: "researchOverview"},
+      {key: "molding", icon: Factory, path: "/", label: "molding"},
+      {key: "overview", icon: LayoutDashboard, path: "/overview", label: "researchOverview"},
       {key: "projects", icon: FolderOpen, path: "/projects", label: "researchProjects"},
       {key: "data", icon: Database, path: "/datasets", label: "industrialData"},
     ],
